@@ -25,6 +25,7 @@ export type Database = {
           name: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           brief: string
           consent_at?: string
@@ -60,6 +61,7 @@ export type Database = {
           service: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           about?: string | null
           consent_version?: string
@@ -98,6 +100,7 @@ export type Database = {
           name: string
           service: string | null
         }
+        ComputedFields: never
         Insert: {
           about: string
           consent?: boolean
@@ -129,6 +132,7 @@ export type Database = {
           full_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -149,6 +153,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
