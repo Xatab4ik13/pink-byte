@@ -18,6 +18,7 @@ import { Route as OKompaniiRouteImport } from './routes/o-kompanii'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
+import { Route as PortfolioAquariusRouteImport } from './routes/portfolio_.aquarius'
 import { Route as PortfolioBrioniluxRouteImport } from './routes/portfolio_.brionilux'
 import { Route as PortfolioChinarRouteImport } from './routes/portfolio_.chinar'
 import { Route as PortfolioCitymebelRouteImport } from './routes/portfolio_.citymebel'
@@ -71,6 +72,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
 const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/blog_/$slug',
   path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortfolioAquariusRoute = PortfolioAquariusRouteImport.update({
+  id: '/portfolio_/aquarius',
+  path: '/portfolio/aquarius',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PortfolioBrioniluxRoute = PortfolioBrioniluxRouteImport.update({
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/portfolio': typeof PortfolioRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/portfolio/aquarius': typeof PortfolioAquariusRoute
   '/portfolio/brionilux': typeof PortfolioBrioniluxRoute
   '/portfolio/chinar': typeof PortfolioChinarRoute
   '/portfolio/citymebel': typeof PortfolioCitymebelRoute
@@ -155,6 +162,7 @@ export interface FileRoutesByTo {
   '/portfolio': typeof PortfolioRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/portfolio/aquarius': typeof PortfolioAquariusRoute
   '/portfolio/brionilux': typeof PortfolioBrioniluxRoute
   '/portfolio/chinar': typeof PortfolioChinarRoute
   '/portfolio/citymebel': typeof PortfolioCitymebelRoute
@@ -177,6 +185,7 @@ export interface FileRoutesById {
   '/portfolio': typeof PortfolioRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/blog_/$slug': typeof BlogSlugRoute
+  '/portfolio_/aquarius': typeof PortfolioAquariusRoute
   '/portfolio_/brionilux': typeof PortfolioBrioniluxRoute
   '/portfolio_/chinar': typeof PortfolioChinarRoute
   '/portfolio_/citymebel': typeof PortfolioCitymebelRoute
@@ -199,6 +208,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/admin'
     | '/blog/$slug'
+    | '/portfolio/aquarius'
     | '/portfolio/brionilux'
     | '/portfolio/chinar'
     | '/portfolio/citymebel'
@@ -219,6 +229,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/admin'
     | '/blog/$slug'
+    | '/portfolio/aquarius'
     | '/portfolio/brionilux'
     | '/portfolio/chinar'
     | '/portfolio/citymebel'
@@ -240,6 +251,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/_authenticated/admin'
     | '/blog_/$slug'
+    | '/portfolio_/aquarius'
     | '/portfolio_/brionilux'
     | '/portfolio_/chinar'
     | '/portfolio_/citymebel'
@@ -261,6 +273,7 @@ export interface RootRouteChildren {
   OKompaniiRoute: typeof OKompaniiRoute
   PortfolioRoute: typeof PortfolioRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  PortfolioAquariusRoute: typeof PortfolioAquariusRoute
   PortfolioBrioniluxRoute: typeof PortfolioBrioniluxRoute
   PortfolioChinarRoute: typeof PortfolioChinarRoute
   PortfolioCitymebelRoute: typeof PortfolioCitymebelRoute
@@ -336,6 +349,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/$slug'
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portfolio_/aquarius': {
+      id: '/portfolio_/aquarius'
+      path: '/portfolio/aquarius'
+      fullPath: '/portfolio/aquarius'
+      preLoaderRoute: typeof PortfolioAquariusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portfolio_/brionilux': {
@@ -431,6 +451,7 @@ const rootRouteChildren: RootRouteChildren = {
   OKompaniiRoute: OKompaniiRoute,
   PortfolioRoute: PortfolioRoute,
   BlogSlugRoute: BlogSlugRoute,
+  PortfolioAquariusRoute: PortfolioAquariusRoute,
   PortfolioBrioniluxRoute: PortfolioBrioniluxRoute,
   PortfolioChinarRoute: PortfolioChinarRoute,
   PortfolioCitymebelRoute: PortfolioCitymebelRoute,

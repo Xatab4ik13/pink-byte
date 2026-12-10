@@ -32,3 +32,4 @@
 - Blog articles live in a browser-safe editorial data module with stable slugs and explicit publication dates; /blog provides search and category filtering, and the un-nested /blog/$slug loader rejects unknown records and supplies per-article head metadata and BlogPosting JSON-LD, keeping list and article rendering independent.
 - The site is deployed by building directly on the production server: git pull, bun install, NITRO_PRESET=node-server bun run build, then restart the pinkbyte systemd unit (nginx proxies 127.0.0.1:3000, certbot handles HTTPS). GitHub Actions is not used; the npm registry is reachable from the current server, so no CI build step or deploy key is needed.
 
+- Portfolio case pages are standalone portfolio_.<slug>.tsx routes reusing Header, Contact and Footer, with assets in src/assets/<slug>/ and an entry in the portfolio WORKS list plus sitemap; case metrics come only from the owner.
