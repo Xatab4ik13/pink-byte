@@ -7,25 +7,18 @@ import { Reveal, btn } from "@/components/pinkbyte/primitives";
 import { useOpenBrief } from "@/components/pinkbyte/brief-context";
 import { cn } from "@/lib/utils";
 import site from "@/assets/aquarius/aquarius-site-desktop.webp.asset.json";
-import siteMobile from "@/assets/aquarius/aquarius-site-mobile.webp.asset.json";
 import iphones from "@/assets/aquarius/aquarius-app-iphones.webp.asset.json";
 import crm from "@/assets/aquarius/aquarius-crm-schedule.webp.asset.json";
 import card from "@/assets/aquarius/aquarius-yandex-card.webp.asset.json";
 import parking from "@/assets/aquarius/aquarius-parking-map-aquarius.webp.asset.json";
 import r1 from "@/assets/aquarius/aquarius-rustore-1.webp.asset.json";
-import r2 from "@/assets/aquarius/aquarius-rustore-2.webp.asset.json";
-import r3 from "@/assets/aquarius/aquarius-rustore-3.webp.asset.json";
-import r4 from "@/assets/aquarius/aquarius-rustore-4.webp.asset.json";
-import r5 from "@/assets/aquarius/aquarius-rustore-5.webp.asset.json";
 
 const URL_PATH = "/portfolio/aquarius";
 const TITLE = "Кейс автомойки Aquarius: сайт, приложение и CRM для автомойки · Pink Byte";
 const DESC =
   "Как за 3 недели мы запустили автомойке Aquarius в Санкт-Петербурге сайт, приложения в RuStore и App Store, бонусы, онлайн-запись, CRM и карточку в Яндекс Картах. Загрузка боксов выросла с 30-40% до 70-80%.";
 const SITE = "https://aquariuswash.ru/";
-const APPSTORE = "https://apps.apple.com/ru/app/aquarius-%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%BE%D0%B9%D0%BA%D0%B0/id6835844181";
 const RUSTORE = "https://www.rustore.ru/catalog/app/ru.aquariuswash.app";
-const YANDEX = "https://yandex.ru/maps/org/aquarius/146663317716/";
 
 const FAQ = [
   { q: "Сколько стоит сайт для автомойки?", a: "Сайт для автомойки с прайсом, конструктором услуг и схемой заезда стоит от 30 000 ₽. Точная цена зависит от числа услуг, онлайн-записи и интеграций." },
@@ -33,6 +26,19 @@ const FAQ = [
   { q: "Что даёт CRM автомойке?", a: "Владелец видит расписание всех боксов, записи из сайта, приложения и по телефону, клиентов, бонусы и выручку. Пустые окна заметны сразу, поэтому их проще заполнить." },
   { q: "Сколько времени занимает запуск?", a: "Для Aquarius весь комплекс, от сайта до CRM и карточки в Яндексе, мы запустили за 3 недели. Сроки другого проекта считаем после брифа." },
   { q: "Зачем оформлять карточку в Яндекс Картах?", a: "Многие водители ищут мойку в Картах и Навигаторе по пути. Оформленная карточка с ценами, фото, записью и акцией превращает этот поиск в запись, а не в звонок наугад." },
+];
+
+const FACTS = [
+  { k: "Клиент", v: "Автомойка Aquarius" },
+  { k: "Тип проекта", v: "Сайт, приложение и CRM" },
+  { k: "Что делали", v: "Дизайн, разработка, Яндекс Карты" },
+  { k: "Сайт", v: "aquariuswash.ru" },
+];
+
+const METRICS = [
+  { v: "70-80%", k: "загрузка боксов вместо 30-40%, за полтора месяца" },
+  { v: "2 200 ₽", k: "средний чек вместо 1 700 ₽" },
+  { v: "LTV ↑", k: "клиенты возвращаются чаще благодаря бонусам" },
 ];
 
 const BEFORE_AFTER = [
@@ -73,12 +79,16 @@ const Shot = ({ src, alt, w, h, className }: { src: string; alt: string; w: numb
   <img src={src} alt={alt} width={w} height={h} loading="lazy" decoding="async" className={cn("h-auto w-full rounded-2xl border border-border shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--ink)_45%,transparent)]", className)} />
 );
 
-const Part = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
-    <h2 className="font-display text-3xl font-extrabold md:text-5xl">{title}</h2>
-    <div className="space-y-4 text-lg leading-relaxed text-muted-foreground">{children}</div>
-  </div>
+const Block = ({ src, alt, title, w, h, children }: { src: string; alt: string; title: string; w: number; h: number; children: React.ReactNode }) => (
+  <section className="container-pb mt-16">
+    <Reveal><Shot src={src} w={w} h={h} alt={alt} /></Reveal>
+    <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
+      <h2 className="font-display text-3xl font-extrabold md:text-5xl">{title}</h2>
+      <p className="text-lg leading-relaxed text-muted-foreground">{children}</p>
+    </div>
+  </section>
 );
+
 
 function AquariusCase() {
   const openBrief = useOpenBrief();
@@ -89,77 +99,50 @@ function AquariusCase() {
       <article>
         <header className="container-pb pt-8 md:pt-10">
           <Link to="/portfolio" preload="intent" className="text-sm font-semibold text-muted-foreground underline underline-offset-4">Все проекты</Link>
-          <h1 className="pb-service-title mt-4 font-display font-extrabold">Aquarius</h1>
-          <p className="mt-4 max-w-4xl text-2xl font-semibold leading-tight md:text-4xl">Сайт, приложение и CRM для автомойки в Санкт-Петербурге. За 3 недели мойка без сайта получила свою систему записи, бонусов и управления.</p>
-          <dl className="mt-10 grid gap-px overflow-hidden rounded-[1.75rem] bg-ink text-ink-foreground sm:grid-cols-3">
-            {[
-              { v: "70-80%", k: "загрузка боксов вместо 30-40%, за полтора месяца" },
-              { v: "2 200 ₽", k: "средний чек вместо 1 700 ₽" },
-              { v: "LTV ↑", k: "клиенты возвращаются чаще благодаря бонусам" },
-            ].map((m) => <div key={m.v} className="bg-ink p-7 md:p-9">
-              <dd className="font-display text-5xl font-extrabold text-primary md:text-6xl">{m.v}</dd>
+          <h1 className="mt-4 font-display font-extrabold"><span className="pb-service-title block">Aquarius</span><span className="mt-3 block text-2xl leading-tight md:text-4xl">Сайт, приложение и CRM для автомойки</span></h1>
+          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">Автомойка на проспекте Большевиков в Санкт-Петербурге. За 3 недели мойка без своего сайта получила онлайн-запись, бонусы, приложения и систему управления.</p>
+          <dl className="mt-8 grid gap-4 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4">
+            {FACTS.map((f) => <div key={f.k}><dt className="text-sm text-muted-foreground">{f.k}</dt><dd className="mt-1 font-semibold">{f.v}</dd></div>)}
+          </dl>
+          <dl className="mt-8 grid gap-px overflow-hidden rounded-[1.75rem] bg-ink text-ink-foreground sm:grid-cols-3">
+            {METRICS.map((m) => <div key={m.v} className="flex flex-col-reverse justify-end bg-ink p-7 md:p-9">
               <dt className="mt-3 text-base text-ink-muted">{m.k}</dt>
+              <dd className="font-display text-5xl font-extrabold text-primary md:text-6xl">{m.v}</dd>
             </div>)}
           </dl>
           <figure className="mt-10"><Shot src={site.url} w={1600} h={1000} alt="Главный экран сайта автомойки Aquarius на Большевиков с кнопкой записи и комплексами мойки" /></figure>
         </header>
 
-        <section className="container-pb mt-20">
-          <Part title="Что было до нас">
+        <section className="container-pb mt-16 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
+          <h2 className="font-display text-3xl font-extrabold md:text-5xl">Что было до нас</h2>
+          <div className="space-y-4 text-lg leading-relaxed text-muted-foreground">
             <p>Aquarius работает на 4-м уровне паркинга на проспекте Большевиков, 18к2. Мойка была, клиенты были, но своего сайта не было. В Яндекс Картах висела неоформленная карточка, и заявок с неё не приходило.</p>
-            <p>Записаться можно было только по телефону. Бонусов, истории визитов и понятного расписания не было, а новые клиенты путались на подъезде к паркингу. В итоге боксы были заняты на 30-40%.</p>
-          </Part>
-        </section>
-
-        <section className="container-pb mt-20">
-          <Part title="Сайт для автомойки">
-            <p>На сайте сразу видно три комплекса с ценой и временем: «Стандарт» от 1 200 ₽, «Комфорт» от 1 600 ₽ и «Люкс» от 1 900 ₽. Клиент знает стоимость ещё до записи.</p>
-            <p>Конструктор «Ваша мойка» предлагает уход к комплексу: воск, антидождь, чернение резины, кондиционер кожи. Итоговая цена и время пересчитываются сразу, и именно это подняло средний чек с 1 700 до 2 200 ₽.</p>
-            <p>Отдельный блок с картой и пошаговым маршрутом объясняет, как заехать в паркинг и подняться на 4-й уровень.</p>
-          </Part>
-          <div className="mt-10 grid items-start gap-6 md:grid-cols-[1.6fr_1fr]">
-            <Reveal><Shot src={parking.url} w={1200} h={689} alt="Схема заезда в паркинг Aquarius от улицы Дыбенко на 4-й уровень" /></Reveal>
-            <Reveal><Shot src={siteMobile.url} w={1170} h={2532} alt="Мобильная версия сайта автомойки Aquarius" className="mx-auto max-w-[300px]" /></Reveal>
+            <p>Записаться можно было только по телефону. Бонусов, истории визитов и общего расписания не было, а новые клиенты путались на подъезде к паркингу. В итоге боксы были заняты на 30-40%.</p>
           </div>
         </section>
 
-        <section className="container-pb mt-20">
-          <Part title="Приложение для автомойки">
-            <p>Приложения Aquarius опубликованы в RuStore и App Store. Запись занимает меньше минуты: машина из своего «гаража», услуги и свободное время. Занятые окна скрыты, выбранное держится 15 минут.</p>
-            <p>Приложение напоминает о мойке, сообщает, когда машина готова, и принимает оплату через СБП. Повторить прошлую мойку можно в пару касаний.</p>
-          </Part>
-          <div className="mt-10 flex snap-x gap-4 overflow-x-auto pb-2 [scrollbar-width:none]">
-            {[r1, r2, r3, r4, r5].map((r, i) => <img key={r.url} src={r.url} width={1080} height={1920} loading="lazy" decoding="async" alt={`Экран приложения автомойки Aquarius в RuStore, ${i + 1} из 5`} className="w-[220px] shrink-0 snap-start rounded-2xl md:w-[260px]" />)}
-          </div>
-        </section>
+        <Block src={parking.url} w={1200} h={689} alt="Схема заезда в паркинг Aquarius от улицы Дыбенко на 4-й уровень" title="Сайт для автомойки">
+          На сайте сразу видно три комплекса с ценой и временем: «Стандарт» от 1 200 ₽, «Комфорт» от 1 600 ₽ и «Люкс» от 1 900 ₽. Конструктор «Ваша мойка» предлагает уход к комплексу: воск, антидождь, чернение резины, кондиционер кожи, и сразу пересчитывает цену и время. Именно это подняло средний чек с 1 700 до 2 200 ₽. Схема и пошаговый маршрут объясняют, как заехать в паркинг и подняться на 4-й уровень.
+        </Block>
 
-        <section className="container-pb mt-20 grid items-center gap-10 lg:grid-cols-[1.4fr_1fr]">
+        <Block src={iphones.url} w={900} h={822} alt="Приложение Aquarius на двух iPhone: главный экран и бонусная карта" title="Приложение для автомойки">
+          Приложения Aquarius опубликованы в RuStore и App Store. Запись занимает меньше минуты: машина из своего «гаража», услуги и свободное время, выбранное окно держится 15 минут. Приложение напоминает о мойке, сообщает, когда машина готова, и принимает оплату через СБП.
+        </Block>
+
+        <Block src={crm.url} w={1920} h={970} alt="Расписание CRM автомойки Aquarius: два бокса по часам, свободные окна и запись в статусе «Не подтверждена»" title="Онлайн-запись и CRM">
+          Все записи с сайта, из приложения, из Яндекса и по телефону попадают в одну CRM. Расписание показывает каждый бокс по часам: свободно, не подтверждена, в работе, ждёт оплаты, завершена. Там же мойщики, клиенты, бонусы, услуги, финансы и уведомления, поэтому пустые окна видны заранее.
+        </Block>
+
+        <section className="container-pb mt-16 grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <h2 className="font-display text-3xl font-extrabold md:text-5xl">Система лояльности</h2>
-            <div className="mt-6 space-y-4 text-lg leading-relaxed text-muted-foreground">
-              <p>Бонусная карта живёт в приложении: 5% с каждой оплаты возвращается бонусами, 200 бонусов дарим за регистрацию, бонусами можно оплатить до 20% заказа. 1 бонус равен 1 ₽, списывать можно с первого визита.</p>
-              <p>У клиента появляется причина вернуться именно сюда, а не в ближайшую мойку по пути. Поэтому вырос LTV: постоянные клиенты приезжают чаще и тратят больше за всё время.</p>
-            </div>
+            <p className="mt-6 text-lg leading-relaxed text-muted-foreground">5% с каждой оплаты возвращается бонусами, 200 бонусов за регистрацию, бонусами можно оплатить до 20% заказа. У клиента появляется причина вернуться именно сюда, поэтому вырос LTV.</p>
+            <h2 className="mt-12 font-display text-3xl font-extrabold md:text-5xl">Карточка в Яндекс Картах</h2>
+            <p className="mt-6 text-lg leading-relaxed text-muted-foreground">Водители часто ищут мойку прямо в Навигаторе. Мы оформили карточку: услуги и цены, фото, онлайн-запись, схему заезда и акцию на 200 бонусов. Раньше с карточки не было заявок, теперь она приводит клиентов на запись. Рейтинг 4,8.</p>
           </div>
-          <Reveal><img src={iphones.url} width={900} height={822} loading="lazy" decoding="async" alt="Приложение Aquarius на двух iPhone: главный экран и бонусная карта" className="h-auto w-full" /></Reveal>
-        </section>
-
-        <section className="container-pb mt-20">
-          <Part title="Онлайн-запись и CRM для автомойки">
-            <p>Все записи с сайта, из приложения, из Яндекса и по телефону попадают в одну CRM. Расписание показывает каждый бокс по часам: свободно, не подтверждена, в работе, ждёт оплаты, завершена.</p>
-            <p>Там же мойщики, клиенты, бонусы, услуги, финансы и уведомления. Владелец видит пустые окна заранее и заполняет их.</p>
-          </Part>
-          <Reveal className="mt-10"><Shot src={crm.url} w={1920} h={970} alt="Расписание CRM автомойки Aquarius: два бокса по часам, свободные окна и запись в статусе «Не подтверждена»" /></Reveal>
-        </section>
-
-        <section className="container-pb mt-20 grid items-center gap-10 lg:grid-cols-[1fr_1.4fr]">
-          <Reveal><Shot src={card.url} w={720} h={1000} alt="Оформленная карточка автомойки Aquarius в Яндекс Картах с рейтингом 4,8, онлайн-записью и акцией 200 бонусов" className="mx-auto max-w-[440px]" /></Reveal>
-          <div>
-            <h2 className="font-display text-3xl font-extrabold md:text-5xl">Карточка в Яндекс Картах и Навигаторе</h2>
-            <div className="mt-6 space-y-4 text-lg leading-relaxed text-muted-foreground">
-              <p>Водители часто ищут мойку прямо в Навигаторе. Мы оформили карточку: услуги и цены, фото комплексов, кнопку онлайн-записи, схему заезда и акцию на 200 бонусов за первую мойку в приложении.</p>
-              <p>Раньше с карточки не было заявок, теперь она приводит клиентов на запись. Сейчас у Aquarius рейтинг 4,8.</p>
-            </div>
+          <div className="grid grid-cols-2 items-start gap-4">
+            <Shot src={r1.url} w={1080} h={1920} alt="Экран приложения Aquarius с бонусной картой и статусом мойки" />
+            <Shot src={card.url} w={720} h={1000} alt="Оформленная карточка автомойки Aquarius в Яндекс Картах с рейтингом 4,8 и акцией 200 бонусов" />
           </div>
         </section>
 
@@ -190,11 +173,11 @@ function AquariusCase() {
         </section>
 
         <section className="container-pb mt-16 flex flex-col items-start gap-6 border-t border-border pt-10 md:flex-row md:items-center md:justify-between">
-          <p className="max-w-xl text-2xl font-semibold leading-tight">Хотите так же загрузить свою мойку или сервис?</p>
+          <p className="max-w-2xl text-2xl font-semibold leading-tight">Нужен сайт, приложение или CRM для автомойки?</p>
           <div className="flex flex-wrap gap-3">
             <Button onClick={openBrief} className={`${btn.lime} h-auto px-10 py-4`}>Обсудить проект</Button>
-            {[{ h: SITE, l: "Сайт" }, { h: RUSTORE, l: "RuStore" }, { h: APPSTORE, l: "App Store" }, { h: YANDEX, l: "Яндекс Карты" }].map((x) =>
-              <Button key={x.l} asChild variant="outline" className="h-auto rounded-full px-7 py-4 font-semibold"><a href={x.h} target="_blank" rel="noreferrer">{x.l}</a></Button>)}
+            <Button asChild variant="outline" className="h-auto rounded-full px-8 py-4 font-semibold"><a href={SITE} target="_blank" rel="noreferrer">Смотреть сайт</a></Button>
+            <Button asChild variant="outline" className="h-auto rounded-full px-8 py-4 font-semibold"><a href={RUSTORE} target="_blank" rel="noreferrer">Приложение</a></Button>
           </div>
         </section>
       </article>
