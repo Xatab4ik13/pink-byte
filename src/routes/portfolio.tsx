@@ -14,6 +14,7 @@ import citymebel from "@/assets/slide-citymebel.webp.asset.json";
 import bron from "@/assets/app-booking-panels.webp.asset.json";
 import nikitsky from "@/assets/slide-nikitsky.webp.asset.json";
 import aquarius from "@/assets/aquarius/aquarius-site-desktop.webp.asset.json";
+import gortrans from "@/assets/gortrans/gortrans-cover.webp.asset.json";
 
 const TITLE = "Портфолио Pink Byte · сайты и приложения, которые мы разработали";
 const DESC =
@@ -28,8 +29,9 @@ const FILTERS: { id: Cat | "all"; label: string }[] = [
 ];
 const TAG: Record<Cat, string> = { shop: "Интернет-магазин", corp: "Корпоративный сайт", app: "Мобильное приложение" };
 
-const WORKS: { title: string; desc: string; cat: Cat; src: string; to?: "/portfolio/brionilux" | "/portfolio/chinar" | "/portfolio/citymebel" | "/portfolio/konczentracziya" | "/portfolio/nikitsky-6" | "/portfolio/moya-bron" | "/portfolio/aquarius" | "/uslugi/korporativny-sait" | "/uslugi/mobilnoe-prilozhenie" }[] = [
+const WORKS: { title: string; desc: string; cat: Cat; src: string; to?: "/portfolio/brionilux" | "/portfolio/chinar" | "/portfolio/citymebel" | "/portfolio/konczentracziya" | "/portfolio/nikitsky-6" | "/portfolio/moya-bron" | "/portfolio/aquarius" | "/portfolio/gortrans" | "/uslugi/korporativny-sait" | "/uslugi/mobilnoe-prilozhenie" }[] = [
   { title: "Aquarius", desc: "Сайт, приложение и CRM для автомойки", cat: "app", src: aquarius.url, to: "/portfolio/aquarius" },
+  { title: "ГорТранс", desc: "Telegram Mini App «Бюро находок»", cat: "app", src: gortrans.url, to: "/portfolio/gortrans" },
   { title: "Brionilux", desc: "Интернет-магазин электрофурнитуры", cat: "shop", src: brionilux.url, to: "/portfolio/brionilux" },
   { title: "Концентрация", desc: "Сайт компании в области химии и фармацевтики", cat: "corp", src: conc.url, to: "/portfolio/konczentracziya" },
   { title: "CHINAR", desc: "Сайт центра китайского языка", cat: "corp", src: chinar.url, to: "/portfolio/chinar" },
