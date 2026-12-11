@@ -22,6 +22,7 @@ import { Route as PortfolioAquariusRouteImport } from './routes/portfolio_.aquar
 import { Route as PortfolioBrioniluxRouteImport } from './routes/portfolio_.brionilux'
 import { Route as PortfolioChinarRouteImport } from './routes/portfolio_.chinar'
 import { Route as PortfolioCitymebelRouteImport } from './routes/portfolio_.citymebel'
+import { Route as PortfolioGortransRouteImport } from './routes/portfolio_.gortrans'
 import { Route as PortfolioKonczentracziyaRouteImport } from './routes/portfolio_.konczentracziya'
 import { Route as PortfolioMoyaBronRouteImport } from './routes/portfolio_.moya-bron'
 import { Route as PortfolioNikitsky6RouteImport } from './routes/portfolio_.nikitsky-6'
@@ -94,6 +95,11 @@ const PortfolioCitymebelRoute = PortfolioCitymebelRouteImport.update({
   path: '/portfolio/citymebel',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PortfolioGortransRoute = PortfolioGortransRouteImport.update({
+  id: '/portfolio_/gortrans',
+  path: '/portfolio/gortrans',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortfolioKonczentracziyaRoute =
   PortfolioKonczentracziyaRouteImport.update({
     id: '/portfolio_/konczentracziya',
@@ -145,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/portfolio/brionilux': typeof PortfolioBrioniluxRoute
   '/portfolio/chinar': typeof PortfolioChinarRoute
   '/portfolio/citymebel': typeof PortfolioCitymebelRoute
+  '/portfolio/gortrans': typeof PortfolioGortransRoute
   '/portfolio/konczentracziya': typeof PortfolioKonczentracziyaRoute
   '/portfolio/moya-bron': typeof PortfolioMoyaBronRoute
   '/portfolio/nikitsky-6': typeof PortfolioNikitsky6Route
@@ -166,6 +173,7 @@ export interface FileRoutesByTo {
   '/portfolio/brionilux': typeof PortfolioBrioniluxRoute
   '/portfolio/chinar': typeof PortfolioChinarRoute
   '/portfolio/citymebel': typeof PortfolioCitymebelRoute
+  '/portfolio/gortrans': typeof PortfolioGortransRoute
   '/portfolio/konczentracziya': typeof PortfolioKonczentracziyaRoute
   '/portfolio/moya-bron': typeof PortfolioMoyaBronRoute
   '/portfolio/nikitsky-6': typeof PortfolioNikitsky6Route
@@ -189,6 +197,7 @@ export interface FileRoutesById {
   '/portfolio_/brionilux': typeof PortfolioBrioniluxRoute
   '/portfolio_/chinar': typeof PortfolioChinarRoute
   '/portfolio_/citymebel': typeof PortfolioCitymebelRoute
+  '/portfolio_/gortrans': typeof PortfolioGortransRoute
   '/portfolio_/konczentracziya': typeof PortfolioKonczentracziyaRoute
   '/portfolio_/moya-bron': typeof PortfolioMoyaBronRoute
   '/portfolio_/nikitsky-6': typeof PortfolioNikitsky6Route
@@ -212,6 +221,7 @@ export interface FileRouteTypes {
     | '/portfolio/brionilux'
     | '/portfolio/chinar'
     | '/portfolio/citymebel'
+    | '/portfolio/gortrans'
     | '/portfolio/konczentracziya'
     | '/portfolio/moya-bron'
     | '/portfolio/nikitsky-6'
@@ -233,6 +243,7 @@ export interface FileRouteTypes {
     | '/portfolio/brionilux'
     | '/portfolio/chinar'
     | '/portfolio/citymebel'
+    | '/portfolio/gortrans'
     | '/portfolio/konczentracziya'
     | '/portfolio/moya-bron'
     | '/portfolio/nikitsky-6'
@@ -255,6 +266,7 @@ export interface FileRouteTypes {
     | '/portfolio_/brionilux'
     | '/portfolio_/chinar'
     | '/portfolio_/citymebel'
+    | '/portfolio_/gortrans'
     | '/portfolio_/konczentracziya'
     | '/portfolio_/moya-bron'
     | '/portfolio_/nikitsky-6'
@@ -277,6 +289,7 @@ export interface RootRouteChildren {
   PortfolioBrioniluxRoute: typeof PortfolioBrioniluxRoute
   PortfolioChinarRoute: typeof PortfolioChinarRoute
   PortfolioCitymebelRoute: typeof PortfolioCitymebelRoute
+  PortfolioGortransRoute: typeof PortfolioGortransRoute
   PortfolioKonczentracziyaRoute: typeof PortfolioKonczentracziyaRoute
   PortfolioMoyaBronRoute: typeof PortfolioMoyaBronRoute
   PortfolioNikitsky6Route: typeof PortfolioNikitsky6Route
@@ -379,6 +392,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortfolioCitymebelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/portfolio_/gortrans': {
+      id: '/portfolio_/gortrans'
+      path: '/portfolio/gortrans'
+      fullPath: '/portfolio/gortrans'
+      preLoaderRoute: typeof PortfolioGortransRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portfolio_/konczentracziya': {
       id: '/portfolio_/konczentracziya'
       path: '/portfolio/konczentracziya'
@@ -455,6 +475,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortfolioBrioniluxRoute: PortfolioBrioniluxRoute,
   PortfolioChinarRoute: PortfolioChinarRoute,
   PortfolioCitymebelRoute: PortfolioCitymebelRoute,
+  PortfolioGortransRoute: PortfolioGortransRoute,
   PortfolioKonczentracziyaRoute: PortfolioKonczentracziyaRoute,
   PortfolioMoyaBronRoute: PortfolioMoyaBronRoute,
   PortfolioNikitsky6Route: PortfolioNikitsky6Route,
