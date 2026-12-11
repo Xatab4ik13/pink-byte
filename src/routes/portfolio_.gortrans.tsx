@@ -43,15 +43,15 @@ export const Route = createFileRoute("/portfolio_/gortrans")({
   component: GorTransCase,
 });
 
-const Shot = ({ src, alt, w, h, priority = false }: { src: string; alt: string; w: number; h: number; priority?: boolean }) => (
-  <img src={src} alt={alt} width={w} height={h} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" className="mx-auto block h-auto w-full max-w-[480px] object-contain" />
+const Shot = ({ src, alt, w, h }: { src: string; alt: string; w: number; h: number }) => (
+  <img src={src} alt={alt} width={w} height={h} loading="lazy" decoding="async" className="mx-auto block h-auto w-full max-w-[480px] object-contain" />
 );
 
 const Block = ({ src, alt, title, w, h, children }: { src: string; alt: string; title: string; w: number; h: number; children: React.ReactNode }) => (
   <section className="container-pb mt-16 grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
     <div className="min-w-0">
       <h2 className="font-display text-3xl font-extrabold md:text-5xl">{title}</h2>
-      <p className="mt-6 text-lg leading-relaxed text-muted-foreground">{children}</p>
+      <div className="mt-6 space-y-4 text-lg leading-relaxed text-muted-foreground">{children}</div>
     </div>
     <Reveal><Shot src={src} w={w} h={h} alt={alt} /></Reveal>
   </section>
@@ -66,13 +66,8 @@ function GorTransCase() {
       <article>
         <header className="container-pb pt-8 md:pt-10">
           <Link to="/portfolio" preload="intent" className="text-sm font-semibold text-muted-foreground underline underline-offset-4">Все проекты</Link>
-          <div className="mt-4 grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
-          <div className="min-w-0">
-          <h1 className="font-display font-extrabold"><span className="pb-service-title block">ГорТранс</span><span className="mt-3 block text-2xl leading-tight md:text-4xl">Telegram Mini App «Бюро находок» для поиска забытых вещей</span></h1>
+          <h1 className="mt-4 font-display font-extrabold"><span className="pb-service-title block">ГорТранс</span><span className="mt-3 block text-2xl leading-tight md:text-4xl">Telegram Mini App «Бюро находок» для поиска забытых вещей</span></h1>
           <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">Автобусы, троллейбусы и трамваи Калининграда. Пассажиры каждый день оставляют вещи в салоне, и раньше за ними звонили в бюро находок. Мы собрали приложение внутри Telegram за 2 недели: человек выбирает маршрут и дату поездки и сразу видит, что нашли в этот день, с фотографиями.</p>
-          </div>
-          <figure><Shot src={duo1.url} w={1080} h={1103} priority alt="Два телефона с приложением «Бюро находок»: выбор транспорта и выбор маршрута" /></figure>
-          </div>
           <dl className="mt-8 grid gap-4 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4">
             {FACTS.map((f) => <div key={f.k} className="min-w-0"><dt className="text-sm text-muted-foreground">{f.k}</dt><dd className="mt-1 flex items-center gap-3 font-semibold">{f.k === "Клиент" && <img src={logo.url} width={512} height={512} alt="Логотип АО «Калининград-ГорТранс»" className="size-12 shrink-0" />}<span>{f.v}</span></dd></div>)}
           </dl>
@@ -84,13 +79,10 @@ function GorTransCase() {
           </dl>
         </header>
 
-        <section className="container-pb mt-16 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
-          <h2 className="font-display text-3xl font-extrabold md:text-5xl">Что было до нас</h2>
-          <div className="space-y-4 text-lg leading-relaxed text-muted-foreground">
+        <Block src={duo1.url} w={1080} h={1103} alt="Два телефона с приложением «Бюро находок»: выбор транспорта и выбор маршрута" title="Что было до нас">
             <p>Вещи в транспорте теряют каждый день. До приложения человек звонил в бюро находок или приходил лично, а иногда просто махал рукой и забывал про вещь. Понять, нашли ли её, сидя дома, было нельзя.</p>
             <p>Сотрудник бюро был постоянно на телефоне и параллельно перебирал камеры хранения: искал, запоминал, отвечал на одни и те же вопросы. Обращений в месяц набиралось на 600-800, и почти каждое требовало человека посередине.</p>
-          </div>
-        </section>
+        </Block>
 
         <Block src={duo2.url} w={1080} h={1154} alt="Два телефона с приложением «Бюро находок»: календарь с выбранной датой и карточки найденных вещей с фото" title="Дата поездки и фото находок">
           После маршрута человек выбирает дату, когда ехал, и видит вещи, которые нашли на этом маршруте в этот день. У каждой вещи фото и подпись: очки, мешок с кроссовками, пакет с тапками, сразу понятно, своё или нет. Если вещи в списке нет, значит в бюро она ещё не появилась. Так пассажир понимает, ехать за ней или не стоит, ещё из дома.
