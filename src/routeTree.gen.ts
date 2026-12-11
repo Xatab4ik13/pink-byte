@@ -26,6 +26,7 @@ import { Route as PortfolioGortransRouteImport } from './routes/portfolio_.gortr
 import { Route as PortfolioKonczentracziyaRouteImport } from './routes/portfolio_.konczentracziya'
 import { Route as PortfolioMoyaBronRouteImport } from './routes/portfolio_.moya-bron'
 import { Route as PortfolioNikitsky6RouteImport } from './routes/portfolio_.nikitsky-6'
+import { Route as PortfolioRusdoorsRouteImport } from './routes/portfolio_.rusdoors'
 import { Route as PortfolioVoxRouteImport } from './routes/portfolio_.vox'
 import { Route as UslugiCrmSistemaRouteImport } from './routes/uslugi.crm-sistema'
 import { Route as UslugiInternetMagazinRouteImport } from './routes/uslugi.internet-magazin'
@@ -117,6 +118,11 @@ const PortfolioNikitsky6Route = PortfolioNikitsky6RouteImport.update({
   path: '/portfolio/nikitsky-6',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PortfolioRusdoorsRoute = PortfolioRusdoorsRouteImport.update({
+  id: '/portfolio_/rusdoors',
+  path: '/portfolio/rusdoors',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortfolioVoxRoute = PortfolioVoxRouteImport.update({
   id: '/portfolio_/vox',
   path: '/portfolio/vox',
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/portfolio/konczentracziya': typeof PortfolioKonczentracziyaRoute
   '/portfolio/moya-bron': typeof PortfolioMoyaBronRoute
   '/portfolio/nikitsky-6': typeof PortfolioNikitsky6Route
+  '/portfolio/rusdoors': typeof PortfolioRusdoorsRoute
   '/portfolio/vox': typeof PortfolioVoxRoute
   '/uslugi/crm-sistema': typeof UslugiCrmSistemaRoute
   '/uslugi/internet-magazin': typeof UslugiInternetMagazinRoute
@@ -184,6 +191,7 @@ export interface FileRoutesByTo {
   '/portfolio/konczentracziya': typeof PortfolioKonczentracziyaRoute
   '/portfolio/moya-bron': typeof PortfolioMoyaBronRoute
   '/portfolio/nikitsky-6': typeof PortfolioNikitsky6Route
+  '/portfolio/rusdoors': typeof PortfolioRusdoorsRoute
   '/portfolio/vox': typeof PortfolioVoxRoute
   '/uslugi/crm-sistema': typeof UslugiCrmSistemaRoute
   '/uslugi/internet-magazin': typeof UslugiInternetMagazinRoute
@@ -209,6 +217,7 @@ export interface FileRoutesById {
   '/portfolio_/konczentracziya': typeof PortfolioKonczentracziyaRoute
   '/portfolio_/moya-bron': typeof PortfolioMoyaBronRoute
   '/portfolio_/nikitsky-6': typeof PortfolioNikitsky6Route
+  '/portfolio_/rusdoors': typeof PortfolioRusdoorsRoute
   '/portfolio_/vox': typeof PortfolioVoxRoute
   '/uslugi/crm-sistema': typeof UslugiCrmSistemaRoute
   '/uslugi/internet-magazin': typeof UslugiInternetMagazinRoute
@@ -234,6 +243,7 @@ export interface FileRouteTypes {
     | '/portfolio/konczentracziya'
     | '/portfolio/moya-bron'
     | '/portfolio/nikitsky-6'
+    | '/portfolio/rusdoors'
     | '/portfolio/vox'
     | '/uslugi/crm-sistema'
     | '/uslugi/internet-magazin'
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/portfolio/konczentracziya'
     | '/portfolio/moya-bron'
     | '/portfolio/nikitsky-6'
+    | '/portfolio/rusdoors'
     | '/portfolio/vox'
     | '/uslugi/crm-sistema'
     | '/uslugi/internet-magazin'
@@ -281,6 +292,7 @@ export interface FileRouteTypes {
     | '/portfolio_/konczentracziya'
     | '/portfolio_/moya-bron'
     | '/portfolio_/nikitsky-6'
+    | '/portfolio_/rusdoors'
     | '/portfolio_/vox'
     | '/uslugi/crm-sistema'
     | '/uslugi/internet-magazin'
@@ -305,6 +317,7 @@ export interface RootRouteChildren {
   PortfolioKonczentracziyaRoute: typeof PortfolioKonczentracziyaRoute
   PortfolioMoyaBronRoute: typeof PortfolioMoyaBronRoute
   PortfolioNikitsky6Route: typeof PortfolioNikitsky6Route
+  PortfolioRusdoorsRoute: typeof PortfolioRusdoorsRoute
   PortfolioVoxRoute: typeof PortfolioVoxRoute
   UslugiCrmSistemaRoute: typeof UslugiCrmSistemaRoute
   UslugiInternetMagazinRoute: typeof UslugiInternetMagazinRoute
@@ -433,6 +446,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortfolioNikitsky6RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/portfolio_/rusdoors': {
+      id: '/portfolio_/rusdoors'
+      path: '/portfolio/rusdoors'
+      fullPath: '/portfolio/rusdoors'
+      preLoaderRoute: typeof PortfolioRusdoorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portfolio_/vox': {
       id: '/portfolio_/vox'
       path: '/portfolio/vox'
@@ -499,6 +519,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortfolioKonczentracziyaRoute: PortfolioKonczentracziyaRoute,
   PortfolioMoyaBronRoute: PortfolioMoyaBronRoute,
   PortfolioNikitsky6Route: PortfolioNikitsky6Route,
+  PortfolioRusdoorsRoute: PortfolioRusdoorsRoute,
   PortfolioVoxRoute: PortfolioVoxRoute,
   UslugiCrmSistemaRoute: UslugiCrmSistemaRoute,
   UslugiInternetMagazinRoute: UslugiInternetMagazinRoute,
