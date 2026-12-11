@@ -16,14 +16,16 @@ import bron from "@/assets/app-booking-panels.webp.asset.json";
 import nikitsky from "@/assets/slide-nikitsky.webp.asset.json";
 import aquarius from "@/assets/aquarius/aquarius-site-desktop.webp.asset.json";
 import gortrans from "@/assets/gortrans/gortrans-cover.webp.asset.json";
+import vox from "@/assets/vox/vox-site-desktop.webp.asset.json";
 
 const TITLE = "Портфолио Pink Byte · сайты и приложения, которые мы разработали";
 const DESC =
   "Портфолио студии Pink Byte: интернет-магазины, корпоративные сайты и мобильные приложения. В каждом кейсе задача, интерфейсы и выполненная работа.";
 
-const WORKS: { title: string; desc: string; cat: PortfolioCategory; categories?: PortfolioCategory[]; src: string; to?: "/portfolio/brionilux" | "/portfolio/chinar" | "/portfolio/citymebel" | "/portfolio/konczentracziya" | "/portfolio/nikitsky-6" | "/portfolio/moya-bron" | "/portfolio/aquarius" | "/portfolio/gortrans" | "/uslugi/korporativny-sait" | "/uslugi/mobilnoe-prilozhenie" }[] = [
+const WORKS: { title: string; desc: string; cat: PortfolioCategory; categories?: PortfolioCategory[]; src: string; to?: "/portfolio/brionilux" | "/portfolio/chinar" | "/portfolio/citymebel" | "/portfolio/konczentracziya" | "/portfolio/nikitsky-6" | "/portfolio/moya-bron" | "/portfolio/aquarius" | "/portfolio/gortrans" | "/portfolio/vox" | "/uslugi/korporativny-sait" | "/uslugi/mobilnoe-prilozhenie" }[] = [
   { title: "Aquarius", desc: "Сайт, приложение и CRM для автомойки", cat: "app", categories: AQUARIUS_CATEGORIES, src: aquarius.url, to: "/portfolio/aquarius" },
   { title: "ГорТранс", desc: "Telegram Mini App «Бюро находок»", cat: "app", src: gortrans.url, to: "/portfolio/gortrans" },
+  { title: "VOX", desc: "Интернет-магазин бренда женской одежды", cat: "shop", src: vox.url, to: "/portfolio/vox" },
   { title: "Brionilux", desc: "Интернет-магазин электрофурнитуры", cat: "shop", src: brionilux.url, to: "/portfolio/brionilux" },
   { title: "Концентрация", desc: "Сайт компании в области химии и фармацевтики", cat: "corp", src: conc.url, to: "/portfolio/konczentracziya" },
   { title: "CHINAR", desc: "Сайт центра китайского языка", cat: "corp", src: chinar.url, to: "/portfolio/chinar" },

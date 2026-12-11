@@ -11,7 +11,8 @@ import { postBySlug } from "@/components/pinkbyte/blog-data";
 describe("App routing", () => {
   it("matches the requested CRM entry at /admin", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
-    expect(router.matchRoutes('/admin').at(-1)?.routeId).toBe('/admin');
+    // /admin lives inside the authenticated layout, so the match carries the layout id.
+    expect(router.matchRoutes('/admin').at(-1)?.routeId).toBe('/_authenticated/admin');
   });
   it("matches a page for / instead of falling back to not found", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });

@@ -26,6 +26,7 @@ import { Route as PortfolioGortransRouteImport } from './routes/portfolio_.gortr
 import { Route as PortfolioKonczentracziyaRouteImport } from './routes/portfolio_.konczentracziya'
 import { Route as PortfolioMoyaBronRouteImport } from './routes/portfolio_.moya-bron'
 import { Route as PortfolioNikitsky6RouteImport } from './routes/portfolio_.nikitsky-6'
+import { Route as PortfolioVoxRouteImport } from './routes/portfolio_.vox'
 import { Route as UslugiCrmSistemaRouteImport } from './routes/uslugi.crm-sistema'
 import { Route as UslugiInternetMagazinRouteImport } from './routes/uslugi.internet-magazin'
 import { Route as UslugiKorporativnySaitRouteImport } from './routes/uslugi.korporativny-sait'
@@ -116,6 +117,11 @@ const PortfolioNikitsky6Route = PortfolioNikitsky6RouteImport.update({
   path: '/portfolio/nikitsky-6',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PortfolioVoxRoute = PortfolioVoxRouteImport.update({
+  id: '/portfolio_/vox',
+  path: '/portfolio/vox',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UslugiCrmSistemaRoute = UslugiCrmSistemaRouteImport.update({
   id: '/uslugi/crm-sistema',
   path: '/uslugi/crm-sistema',
@@ -155,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/portfolio/konczentracziya': typeof PortfolioKonczentracziyaRoute
   '/portfolio/moya-bron': typeof PortfolioMoyaBronRoute
   '/portfolio/nikitsky-6': typeof PortfolioNikitsky6Route
+  '/portfolio/vox': typeof PortfolioVoxRoute
   '/uslugi/crm-sistema': typeof UslugiCrmSistemaRoute
   '/uslugi/internet-magazin': typeof UslugiInternetMagazinRoute
   '/uslugi/korporativny-sait': typeof UslugiKorporativnySaitRoute
@@ -177,6 +184,7 @@ export interface FileRoutesByTo {
   '/portfolio/konczentracziya': typeof PortfolioKonczentracziyaRoute
   '/portfolio/moya-bron': typeof PortfolioMoyaBronRoute
   '/portfolio/nikitsky-6': typeof PortfolioNikitsky6Route
+  '/portfolio/vox': typeof PortfolioVoxRoute
   '/uslugi/crm-sistema': typeof UslugiCrmSistemaRoute
   '/uslugi/internet-magazin': typeof UslugiInternetMagazinRoute
   '/uslugi/korporativny-sait': typeof UslugiKorporativnySaitRoute
@@ -201,6 +209,7 @@ export interface FileRoutesById {
   '/portfolio_/konczentracziya': typeof PortfolioKonczentracziyaRoute
   '/portfolio_/moya-bron': typeof PortfolioMoyaBronRoute
   '/portfolio_/nikitsky-6': typeof PortfolioNikitsky6Route
+  '/portfolio_/vox': typeof PortfolioVoxRoute
   '/uslugi/crm-sistema': typeof UslugiCrmSistemaRoute
   '/uslugi/internet-magazin': typeof UslugiInternetMagazinRoute
   '/uslugi/korporativny-sait': typeof UslugiKorporativnySaitRoute
@@ -225,6 +234,7 @@ export interface FileRouteTypes {
     | '/portfolio/konczentracziya'
     | '/portfolio/moya-bron'
     | '/portfolio/nikitsky-6'
+    | '/portfolio/vox'
     | '/uslugi/crm-sistema'
     | '/uslugi/internet-magazin'
     | '/uslugi/korporativny-sait'
@@ -247,6 +257,7 @@ export interface FileRouteTypes {
     | '/portfolio/konczentracziya'
     | '/portfolio/moya-bron'
     | '/portfolio/nikitsky-6'
+    | '/portfolio/vox'
     | '/uslugi/crm-sistema'
     | '/uslugi/internet-magazin'
     | '/uslugi/korporativny-sait'
@@ -270,6 +281,7 @@ export interface FileRouteTypes {
     | '/portfolio_/konczentracziya'
     | '/portfolio_/moya-bron'
     | '/portfolio_/nikitsky-6'
+    | '/portfolio_/vox'
     | '/uslugi/crm-sistema'
     | '/uslugi/internet-magazin'
     | '/uslugi/korporativny-sait'
@@ -293,6 +305,7 @@ export interface RootRouteChildren {
   PortfolioKonczentracziyaRoute: typeof PortfolioKonczentracziyaRoute
   PortfolioMoyaBronRoute: typeof PortfolioMoyaBronRoute
   PortfolioNikitsky6Route: typeof PortfolioNikitsky6Route
+  PortfolioVoxRoute: typeof PortfolioVoxRoute
   UslugiCrmSistemaRoute: typeof UslugiCrmSistemaRoute
   UslugiInternetMagazinRoute: typeof UslugiInternetMagazinRoute
   UslugiKorporativnySaitRoute: typeof UslugiKorporativnySaitRoute
@@ -420,6 +433,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortfolioNikitsky6RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/portfolio_/vox': {
+      id: '/portfolio_/vox'
+      path: '/portfolio/vox'
+      fullPath: '/portfolio/vox'
+      preLoaderRoute: typeof PortfolioVoxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/uslugi/crm-sistema': {
       id: '/uslugi/crm-sistema'
       path: '/uslugi/crm-sistema'
@@ -479,6 +499,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortfolioKonczentracziyaRoute: PortfolioKonczentracziyaRoute,
   PortfolioMoyaBronRoute: PortfolioMoyaBronRoute,
   PortfolioNikitsky6Route: PortfolioNikitsky6Route,
+  PortfolioVoxRoute: PortfolioVoxRoute,
   UslugiCrmSistemaRoute: UslugiCrmSistemaRoute,
   UslugiInternetMagazinRoute: UslugiInternetMagazinRoute,
   UslugiKorporativnySaitRoute: UslugiKorporativnySaitRoute,
