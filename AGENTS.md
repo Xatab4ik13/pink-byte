@@ -33,4 +33,4 @@
 - The site is deployed by building directly on the production server: git pull, bun install, NITRO_PRESET=node-server bun run build, then restart the pinkbyte systemd unit (nginx proxies 127.0.0.1:3000, certbot handles HTTPS). GitHub Actions is not used; the npm registry is reachable from the current server, so no CI build step or deploy key is needed.
 
 - Portfolio case pages are standalone portfolio_.<slug>.tsx routes reusing Header, Contact and Footer, with assets in src/assets/<slug>/ and an entry in the portfolio WORKS list plus sitemap; case metrics come only from the owner.
-- GorTrans transparent phone pairs share one contained image frame with a common height cap and Aquarius-style graphite spacing; this prevents inconsistent device scale and borders around transparent renders.
+- GorTrans phone renders stay transparent without frames or backgrounds, in the right column beside left-aligned text, with a shared width cap; this keeps device scale consistent with the copy.

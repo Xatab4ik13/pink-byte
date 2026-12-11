@@ -44,18 +44,16 @@ export const Route = createFileRoute("/portfolio_/gortrans")({
 });
 
 const Shot = ({ src, alt, w, h, priority = false }: { src: string; alt: string; w: number; h: number; priority?: boolean }) => (
-  <div className="flex aspect-[4/3] items-center justify-center rounded-[1.75rem] bg-ink p-4 sm:aspect-[16/10] sm:p-8 md:px-16 md:py-12">
-    <img src={src} alt={alt} width={w} height={h} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" className="h-full max-h-[560px] w-auto max-w-full object-contain" />
-  </div>
+  <img src={src} alt={alt} width={w} height={h} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" className="mx-auto block h-auto w-full max-w-[480px] object-contain" />
 );
 
 const Block = ({ src, alt, title, w, h, children }: { src: string; alt: string; title: string; w: number; h: number; children: React.ReactNode }) => (
-  <section className="container-pb mt-16">
-    <Reveal><Shot src={src} w={w} h={h} alt={alt} /></Reveal>
-    <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
+  <section className="container-pb mt-16 grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
+    <div className="min-w-0">
       <h2 className="font-display text-3xl font-extrabold md:text-5xl">{title}</h2>
-      <p className="text-lg leading-relaxed text-muted-foreground">{children}</p>
+      <p className="mt-6 text-lg leading-relaxed text-muted-foreground">{children}</p>
     </div>
+    <Reveal><Shot src={src} w={w} h={h} alt={alt} /></Reveal>
   </section>
 );
 
@@ -68,8 +66,13 @@ function GorTransCase() {
       <article>
         <header className="container-pb pt-8 md:pt-10">
           <Link to="/portfolio" preload="intent" className="text-sm font-semibold text-muted-foreground underline underline-offset-4">Все проекты</Link>
-          <h1 className="mt-4 font-display font-extrabold"><span className="pb-service-title block">ГорТранс</span><span className="mt-3 block text-2xl leading-tight md:text-4xl">Telegram Mini App «Бюро находок» для поиска забытых вещей</span></h1>
+          <div className="mt-4 grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
+          <div className="min-w-0">
+          <h1 className="font-display font-extrabold"><span className="pb-service-title block">ГорТранс</span><span className="mt-3 block text-2xl leading-tight md:text-4xl">Telegram Mini App «Бюро находок» для поиска забытых вещей</span></h1>
           <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">Автобусы, троллейбусы и трамваи Калининграда. Пассажиры каждый день оставляют вещи в салоне, и раньше за ними звонили в бюро находок. Мы собрали приложение внутри Telegram за 2 недели: человек выбирает маршрут и дату поездки и сразу видит, что нашли в этот день, с фотографиями.</p>
+          </div>
+          <figure><Shot src={duo1.url} w={1080} h={1103} priority alt="Два телефона с приложением «Бюро находок»: выбор транспорта и выбор маршрута" /></figure>
+          </div>
           <dl className="mt-8 grid gap-4 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4">
             {FACTS.map((f) => <div key={f.k} className="min-w-0"><dt className="text-sm text-muted-foreground">{f.k}</dt><dd className="mt-1 flex items-center gap-3 font-semibold">{f.k === "Клиент" && <img src={logo.url} width={512} height={512} alt="Логотип АО «Калининград-ГорТранс»" className="size-12 shrink-0" />}<span>{f.v}</span></dd></div>)}
           </dl>
@@ -79,7 +82,6 @@ function GorTransCase() {
               <dd className="font-display text-4xl font-extrabold text-primary md:text-5xl">{m.v}</dd>
             </div>)}
           </dl>
-          <figure className="mt-10"><Shot src={duo1.url} w={1080} h={1103} priority alt="Два телефона с приложением «Бюро находок»: выбор транспорта и выбор маршрута" /></figure>
         </header>
 
         <section className="container-pb mt-16 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
