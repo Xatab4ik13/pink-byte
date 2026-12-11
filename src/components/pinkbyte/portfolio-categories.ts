@@ -6,7 +6,7 @@ export const PORTFOLIO_FILTERS: { id: PortfolioCategory | "all"; label: string }
   { id: "corp", label: "Корпоративные сайты" },
   { id: "app", label: "Мобильные приложения" },
   { id: "crm", label: "CRM" },
-  { id: "landing", label: "Landing page" },
+  { id: "landing", label: "Лендинги" },
 ];
 
 export const PORTFOLIO_TAGS: Record<PortfolioCategory, string> = {
