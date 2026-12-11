@@ -6,6 +6,7 @@ import { Header } from "@/components/pinkbyte/Hero";
 import { Contact, Footer } from "@/components/pinkbyte/Closing";
 import { Reveal } from "@/components/pinkbyte/primitives";
 import { cn } from "@/lib/utils";
+import { AQUARIUS_CATEGORIES, PORTFOLIO_FILTERS, PORTFOLIO_TAGS, matchesPortfolioCategory, type PortfolioCategory } from "@/components/pinkbyte/portfolio-categories";
 import folio from "@/assets/portfolio-folio.webp.asset.json";
 import brionilux from "@/assets/slide-gold.webp.asset.json";
 import conc from "@/assets/corporate-conc-case.webp.asset.json";
@@ -20,17 +21,8 @@ const TITLE = "Портфолио Pink Byte · сайты и приложени�
 const DESC =
   "Портфолио студии Pink Byte: интернет-магазины, корпоративные сайты и мобильные приложения. В каждом кейсе задача, интерфейсы и выполненная работа.";
 
-type Cat = "shop" | "corp" | "app";
-const FILTERS: { id: Cat | "all"; label: string }[] = [
-  { id: "all", label: "Все проекты" },
-  { id: "shop", label: "Интернет-магазины" },
-  { id: "corp", label: "Корпоративные сайты" },
-  { id: "app", label: "Мобильные приложения" },
-];
-const TAG: Record<Cat, string> = { shop: "Интернет-магазин", corp: "Корпоративный сайт", app: "Мобильное приложение" };
-
-const WORKS: { title: string; desc: string; cat: Cat; src: string; to?: "/portfolio/brionilux" | "/portfolio/chinar" | "/portfolio/citymebel" | "/portfolio/konczentracziya" | "/portfolio/nikitsky-6" | "/portfolio/moya-bron" | "/portfolio/aquarius" | "/portfolio/gortrans" | "/uslugi/korporativny-sait" | "/uslugi/mobilnoe-prilozhenie" }[] = [
-  { title: "Aquarius", desc: "Сайт, приложение и CRM для автомойки", cat: "app", src: aquarius.url, to: "/portfolio/aquarius" },
+const WORKS: { title: string; desc: string; cat: PortfolioCategory; categories?: PortfolioCategory[]; src: string; to?: "/portfolio/brionilux" | "/portfolio/chinar" | "/portfolio/citymebel" | "/portfolio/konczentracziya" | "/portfolio/nikitsky-6" | "/portfolio/moya-bron" | "/portfolio/aquarius" | "/portfolio/gortrans" | "/uslugi/korporativny-sait" | "/uslugi/mobilnoe-prilozhenie" }[] = [
+  { title: "Aquarius", desc: "Сайт, приложение и CRM для автомойки", cat: "app", categories: AQUARIUS_CATEGORIES, src: aquarius.url, to: "/portfolio/aquarius" },
   { title: "ГорТранс", desc: "Telegram Mini App «Бюро находок»", cat: "app", src: gortrans.url, to: "/portfolio/gortrans" },
   { title: "Brionilux", desc: "Интернет-магазин электрофурнитуры", cat: "shop", src: brionilux.url, to: "/portfolio/brionilux" },
   { title: "Концентрация", desc: "Сайт компании в области химии и фармацевтики", cat: "corp", src: conc.url, to: "/portfolio/konczentracziya" },
@@ -41,6 +33,8 @@ const WORKS: { title: string; desc: string; cat: Cat; src: string; to?: "/portfo
 ];
 
 export const Route = createFileRoute("/portfolio")({
+  validateSearch: (search: Record<string, unknown>): { filter?: string } =>
+    typeof search["filter"] === "string" ? { filter: search["filter"] } : {},
   head: () => ({
     meta: [
       { title: TITLE },
@@ -55,10 +49,12 @@ export const Route = createFileRoute("/portfolio")({
 });
 
 function PortfolioPage() {
-  const [filter, setFilter] = useState<Cat | "all">("all");
+  const search = Route.useSearch();
+  const filter = PORTFOLIO_FILTERS.some((f) => f.id === search.filter) ? search.filter ?? "all" : "all";
+  const navigateFilter = Route.useNavigate();
   const [view, setView] = useState<(typeof WORKS)[number] | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const list = WORKS.filter((w) => filter === "all" || w.cat === filter);
+  const list = WORKS.filter((w) => matchesPortfolioCategory(w.categories ?? [w.cat], filter));
   const navigate = useNavigate();
   const open = (w: (typeof WORKS)[number]) => { if (w.to) { navigate({ to: w.to }); return; } setView(w); dialog.current?.showModal(); };
 
@@ -78,8 +74,8 @@ function PortfolioPage() {
         </div>
 
         <div role="tablist" aria-label="Категории проектов" className="mt-10 flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none]">
-          {FILTERS.map((f) => (
-            <button key={f.id} role="tab" aria-selected={filter === f.id} type="button" onClick={() => setFilter(f.id)}
+          {PORTFOLIO_FILTERS.map((f) => (
+            <button key={f.id} role="tab" aria-selected={filter === f.id} type="button" onClick={() => navigateFilter({ search: f.id === "all" ? {} : { filter: f.id }, resetScroll: false })}
               className={cn("shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors", filter === f.id ? "bg-primary text-primary-foreground" : "border border-foreground/15 bg-background text-foreground hover:border-foreground/40")}>
               {f.label}
             </button>
@@ -97,7 +93,9 @@ function PortfolioPage() {
                   <div>
                     <h2 className="text-2xl font-extrabold">{w.title}</h2>
                     <p className="mt-1 text-muted-foreground">{w.desc}</p>
-                    <span className="mt-3 inline-block rounded-full border border-foreground/15 px-3 py-1 text-sm text-muted-foreground">{TAG[w.cat]}</span>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {(w.categories ?? [w.cat]).map((category) => <span key={category} className="inline-block rounded-full border border-foreground/15 px-3 py-1 text-sm text-muted-foreground">{PORTFOLIO_TAGS[category]}</span>)}
+                    </div>
                   </div>
                   {w.to
                     ? <Link to={w.to} preload="intent" className="shrink-0 pt-2 text-sm font-semibold underline underline-offset-4">Смотреть кейс</Link>

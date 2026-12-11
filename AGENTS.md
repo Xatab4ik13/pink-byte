@@ -34,3 +34,4 @@
 
 - Portfolio case pages are standalone portfolio_.<slug>.tsx routes reusing Header, Contact and Footer, with assets in src/assets/<slug>/ and an entry in the portfolio WORKS list plus sitemap; case metrics come only from the owner.
 - GorTrans opens with full-width title, description, facts and metrics; transparent phone renders belong only to the sections below, right of text with a shared width cap and no frames or backgrounds, preserving the case-page hierarchy.
+- Portfolio category labels and matching live in portfolio-categories.ts; cards support multiple categories and filters use URL search state so shared links preserve the selection.
