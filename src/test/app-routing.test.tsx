@@ -45,12 +45,12 @@ describe("App routing", () => {
   it("provides all four service destinations", () => {
     expect(SERVICE_LINKS.map((item) => item.href)).toEqual([
       "/uslugi/internet-magazin", "/uslugi/korporativny-sait",
-      "/uslugi/crm-sistema", "/uslugi/mobilnoe-prilozhenie",
+      "/uslugi/crm-sistema", "/uslugi/mobilnoe-prilozhenie", "/uslugi/kontekstnaya-reklama",
     ]);
   });
   it.each([
     "/uslugi/internet-magazin", "/uslugi/korporativny-sait",
-    "/uslugi/crm-sistema", "/uslugi/mobilnoe-prilozhenie",
+    "/uslugi/crm-sistema", "/uslugi/mobilnoe-prilozhenie", "/uslugi/kontekstnaya-reklama",
   ])("matches the service page at %s", (path) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);

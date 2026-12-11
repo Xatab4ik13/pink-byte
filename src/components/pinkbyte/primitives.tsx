@@ -6,12 +6,14 @@ import shopIcon from "@/assets/nav-shop.webp.asset.json";
 import corporateIcon from "@/assets/nav-corporate.webp.asset.json";
 import crmIcon from "@/assets/nav-crm.webp.asset.json";
 import appIcon from "@/assets/nav-app.webp.asset.json";
+import contextIcon from "@/assets/nav-context.webp.asset.json";
 
 export const SERVICE_LINKS = [
   { href: "/uslugi/internet-magazin", label: "Интернет-магазин", image: shopIcon.url },
   { href: "/uslugi/korporativny-sait", label: "Корпоративный сайт", image: corporateIcon.url },
   { href: "/uslugi/crm-sistema", label: "CRM-система", image: crmIcon.url },
   { href: "/uslugi/mobilnoe-prilozhenie", label: "Мобильное приложение", image: appIcon.url },
+  { href: "/uslugi/kontekstnaya-reklama", label: "Контекстная реклама", image: contextIcon.url },
 ] as const;
 
 export const NAV: { href: string; label: string; children?: typeof SERVICE_LINKS }[] = [

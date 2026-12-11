@@ -30,6 +30,7 @@ import { Route as PortfolioRusdoorsRouteImport } from './routes/portfolio_.rusdo
 import { Route as PortfolioVoxRouteImport } from './routes/portfolio_.vox'
 import { Route as UslugiCrmSistemaRouteImport } from './routes/uslugi.crm-sistema'
 import { Route as UslugiInternetMagazinRouteImport } from './routes/uslugi.internet-magazin'
+import { Route as UslugiKontekstnayaReklamaRouteImport } from './routes/uslugi.kontekstnaya-reklama'
 import { Route as UslugiKorporativnySaitRouteImport } from './routes/uslugi.korporativny-sait'
 import { Route as UslugiMobilnoePrilozhenieRouteImport } from './routes/uslugi.mobilnoe-prilozhenie'
 
@@ -138,6 +139,12 @@ const UslugiInternetMagazinRoute = UslugiInternetMagazinRouteImport.update({
   path: '/uslugi/internet-magazin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UslugiKontekstnayaReklamaRoute =
+  UslugiKontekstnayaReklamaRouteImport.update({
+    id: '/uslugi/kontekstnaya-reklama',
+    path: '/uslugi/kontekstnaya-reklama',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const UslugiKorporativnySaitRoute = UslugiKorporativnySaitRouteImport.update({
   id: '/uslugi/korporativny-sait',
   path: '/uslugi/korporativny-sait',
@@ -171,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/portfolio/vox': typeof PortfolioVoxRoute
   '/uslugi/crm-sistema': typeof UslugiCrmSistemaRoute
   '/uslugi/internet-magazin': typeof UslugiInternetMagazinRoute
+  '/uslugi/kontekstnaya-reklama': typeof UslugiKontekstnayaReklamaRoute
   '/uslugi/korporativny-sait': typeof UslugiKorporativnySaitRoute
   '/uslugi/mobilnoe-prilozhenie': typeof UslugiMobilnoePrilozhenieRoute
 }
@@ -195,6 +203,7 @@ export interface FileRoutesByTo {
   '/portfolio/vox': typeof PortfolioVoxRoute
   '/uslugi/crm-sistema': typeof UslugiCrmSistemaRoute
   '/uslugi/internet-magazin': typeof UslugiInternetMagazinRoute
+  '/uslugi/kontekstnaya-reklama': typeof UslugiKontekstnayaReklamaRoute
   '/uslugi/korporativny-sait': typeof UslugiKorporativnySaitRoute
   '/uslugi/mobilnoe-prilozhenie': typeof UslugiMobilnoePrilozhenieRoute
 }
@@ -221,6 +230,7 @@ export interface FileRoutesById {
   '/portfolio_/vox': typeof PortfolioVoxRoute
   '/uslugi/crm-sistema': typeof UslugiCrmSistemaRoute
   '/uslugi/internet-magazin': typeof UslugiInternetMagazinRoute
+  '/uslugi/kontekstnaya-reklama': typeof UslugiKontekstnayaReklamaRoute
   '/uslugi/korporativny-sait': typeof UslugiKorporativnySaitRoute
   '/uslugi/mobilnoe-prilozhenie': typeof UslugiMobilnoePrilozhenieRoute
 }
@@ -247,6 +257,7 @@ export interface FileRouteTypes {
     | '/portfolio/vox'
     | '/uslugi/crm-sistema'
     | '/uslugi/internet-magazin'
+    | '/uslugi/kontekstnaya-reklama'
     | '/uslugi/korporativny-sait'
     | '/uslugi/mobilnoe-prilozhenie'
   fileRoutesByTo: FileRoutesByTo
@@ -271,6 +282,7 @@ export interface FileRouteTypes {
     | '/portfolio/vox'
     | '/uslugi/crm-sistema'
     | '/uslugi/internet-magazin'
+    | '/uslugi/kontekstnaya-reklama'
     | '/uslugi/korporativny-sait'
     | '/uslugi/mobilnoe-prilozhenie'
   id:
@@ -296,6 +308,7 @@ export interface FileRouteTypes {
     | '/portfolio_/vox'
     | '/uslugi/crm-sistema'
     | '/uslugi/internet-magazin'
+    | '/uslugi/kontekstnaya-reklama'
     | '/uslugi/korporativny-sait'
     | '/uslugi/mobilnoe-prilozhenie'
   fileRoutesById: FileRoutesById
@@ -321,6 +334,7 @@ export interface RootRouteChildren {
   PortfolioVoxRoute: typeof PortfolioVoxRoute
   UslugiCrmSistemaRoute: typeof UslugiCrmSistemaRoute
   UslugiInternetMagazinRoute: typeof UslugiInternetMagazinRoute
+  UslugiKontekstnayaReklamaRoute: typeof UslugiKontekstnayaReklamaRoute
   UslugiKorporativnySaitRoute: typeof UslugiKorporativnySaitRoute
   UslugiMobilnoePrilozhenieRoute: typeof UslugiMobilnoePrilozhenieRoute
 }
@@ -474,6 +488,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UslugiInternetMagazinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/uslugi/kontekstnaya-reklama': {
+      id: '/uslugi/kontekstnaya-reklama'
+      path: '/uslugi/kontekstnaya-reklama'
+      fullPath: '/uslugi/kontekstnaya-reklama'
+      preLoaderRoute: typeof UslugiKontekstnayaReklamaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/uslugi/korporativny-sait': {
       id: '/uslugi/korporativny-sait'
       path: '/uslugi/korporativny-sait'
@@ -523,6 +544,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortfolioVoxRoute: PortfolioVoxRoute,
   UslugiCrmSistemaRoute: UslugiCrmSistemaRoute,
   UslugiInternetMagazinRoute: UslugiInternetMagazinRoute,
+  UslugiKontekstnayaReklamaRoute: UslugiKontekstnayaReklamaRoute,
   UslugiKorporativnySaitRoute: UslugiKorporativnySaitRoute,
   UslugiMobilnoePrilozhenieRoute: UslugiMobilnoePrilozhenieRoute,
 }
