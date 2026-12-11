@@ -73,13 +73,11 @@ function ContextPage() {
             <p className="text-base leading-relaxed text-muted-foreground md:text-lg">Настраиваем рекламу в Яндекс Директе. Подбираем запросы под ваши услуги и географию, готовим объявления и отслеживаем обращения с сайта.</p>
             <div className="mt-7 flex flex-wrap items-center gap-6">
               <Button onClick={openBrief} className="h-auto rounded-full bg-foreground px-8 py-4 text-base font-semibold text-background hover:bg-foreground/90 max-sm:w-full">Обсудить проект</Button>
-              <a href="#case" className="text-base font-semibold underline underline-offset-4">Посмотреть кейс</a>
             </div>
           </div>
         </div>
         <figure className="mt-6 md:mt-4">
           <img src={hero.url} width={1800} height={773} alt="Серебряный мегафон и поисковое объявление «Доставка цветов» по запросу «Букет с доставкой»" fetchPriority="high" decoding="async" className="mx-auto h-auto w-full" />
-          <figcaption className="mt-2 text-center text-sm text-muted-foreground">Пример поискового объявления</figcaption>
         </figure>
       </section>
 
@@ -108,8 +106,7 @@ function ContextPage() {
         <div className="mt-12">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">СТО «Автомото»</p>
           <h3 className="font-display mt-1 text-3xl font-extrabold md:text-5xl">Статистика Яндекс Директа</h3>
-          <div className="mt-5 overflow-x-auto"><img src={stats.url} width={1284} height={305} loading="lazy" decoding="async" alt="Статистика Яндекс Директа: расход 229 991,46 ₽, CPC 39,92, показы 581 427, клики 5 762, CTR 0,99%, отказы 19,03%" className="h-auto w-full min-w-[640px]" /></div>
-          <p className="mt-2 text-xs text-muted-foreground">Фрагмент отчёта рекламного кабинета. Период на скриншоте не указан.</p>
+          <div className="mt-5"><img src={stats.url} width={1284} height={305} loading="lazy" decoding="async" alt="Статистика Яндекс Директа: расход 229 991,46 ₽, CPC 39,92, показы 581 427, клики 5 762, CTR 0,99%, отказы 19,03%" className="h-auto w-full" /></div>
         </div>
       </section>
 
