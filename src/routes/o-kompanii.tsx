@@ -4,8 +4,8 @@ import { Header } from "@/components/pinkbyte/Hero";
 import { Projects } from "@/components/pinkbyte/Projects";
 import { Contact, Footer } from "@/components/pinkbyte/Closing";
 import { Reveal, btn } from "@/components/pinkbyte/primitives";
-import team from "@/assets/about-team.webp.asset.json";
-import teamMobile from "@/assets/about-team-m.webp.asset.json";
+import team from "@/assets/pinkbyte-about-hero.webp.asset.json";
+import teamMobile from "@/assets/pinkbyte-about-hero-mobile.webp.asset.json";
 import award from "@/assets/about-award.webp.asset.json";
 import handoff from "@/assets/about-handoff.webp.asset.json";
 
@@ -81,8 +81,8 @@ function AboutPage() {
           </div>
         </div>
         <picture className="block">
-          <source media="(max-width: 767px)" srcSet={teamMobile.url} />
-          <img src={team.url} width={1920} height={720} alt="Команда Pink Byte обсуждает интерфейс проекта у монитора" fetchPriority="high" decoding="async" className="relative -mb-[clamp(3.5rem,9vw,8rem)] mt-10 block h-auto w-full rounded-3xl object-cover grayscale shadow-2xl" />
+          <source media="(max-width: 767px)" srcSet={teamMobile.url} width={960} height={960} />
+          <img src={team.url} width={1920} height={720} alt="Надпись Pink Byte из рабочих инструментов с лаймовыми акцентами" fetchPriority="high" decoding="async" className="relative -mb-[clamp(3.5rem,9vw,8rem)] mt-10 block h-auto w-full rounded-3xl object-cover shadow-2xl" />
         </picture>
       </section>
     </div>
