@@ -146,12 +146,11 @@ function AboutPage() {
       </section>
 
       <section className="container-pb pt-14 md:pt-20" aria-labelledby="leaders-title">
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+        <div>
           <div>
             <Accent />
             <h2 id="leaders-title" className="font-display mt-5 text-4xl font-extrabold leading-[1.02] md:text-6xl">Кто отвечает<br />за ваш проект.</h2>
           </div>
-          <p className="max-w-lg text-base leading-relaxed text-muted-foreground md:text-lg">Александр ведёт сделки, Андрей с командой разрабатывает продукт, Иван занимается продвижением. Задачи и ТЗ обсуждаем вместе с вами.</p>
         </div>
         <ul className="mt-10 grid gap-x-8 gap-y-12 border-b border-border pb-12 md:grid-cols-3">
           {LEADERS.map((person) => (
