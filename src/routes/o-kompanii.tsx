@@ -8,6 +8,9 @@ import team from "@/assets/pinkbyte-about-hero.webp.asset.json";
 import teamMobile from "@/assets/pinkbyte-about-hero-mobile.webp.asset.json";
 import award from "@/assets/about-award.webp.asset.json";
 import handoff from "@/assets/about-handoff.webp.asset.json";
+import ivan from "@/assets/team/ivan-salkutsan.webp.asset.json";
+import alexander from "@/assets/team/alexander-derevnin.webp.asset.json";
+import andrey from "@/assets/team/andrey-khodotovich.webp.asset.json";
 
 const TITLE = "О компании Pink Byte · студия разработки сайтов и приложений";
 const DESC =
@@ -31,6 +34,33 @@ const SKILLS = [
   {
     title: "Мобильные приложения",
     text: "Создаём приложения для iOS и Android, включая кроссплатформенные решения. Разрабатываем экраны, серверную часть и панель управления, подключаем авторизацию, уведомления и необходимые интеграции.",
+  },
+];
+
+const LEADERS = [
+  {
+    name: "Салкуцан Иван Владимирович",
+    surname: "Салкуцан",
+    givenName: "Иван Владимирович",
+    role: "Руководитель отдела маркетинга",
+    text: "Занимается маркетингом, SMM и рекламой. Вместе со своей командой ведёт рекламные проекты клиентов.",
+    image: ivan,
+  },
+  {
+    name: "Деревнин Александр Андреевич",
+    surname: "Деревнин",
+    givenName: "Александр Андреевич",
+    role: "Коммерческий директор",
+    text: "Ведёт переговоры с заказчиками, отвечает за сделки и финансы. Вместе с клиентом и техническим директором согласовывает техническое задание.",
+    image: alexander,
+  },
+  {
+    name: "Ходотович Андрей Андреевич",
+    surname: "Ходотович",
+    givenName: "Андрей Андреевич",
+    role: "Технический директор",
+    text: "Full-stack разработчик. Вместе со своей командой разрабатывает продукты и согласовывает техническое задание с клиентом и коммерческим директором.",
+    image: andrey,
   },
 ];
 
@@ -113,6 +143,26 @@ function AboutPage() {
         <p className="mt-10 border-b border-border pb-10 text-xl font-bold md:text-2xl">
           <span className="bg-[linear-gradient(transparent_78%,var(--lime)_78%)]">Репутацию строим</span> на проектах, за которые готовы отвечать.
         </p>
+      </section>
+
+      <section className="container-pb pt-14 md:pt-20" aria-labelledby="leaders-title">
+        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+          <div>
+            <Accent />
+            <h2 id="leaders-title" className="font-display mt-5 text-4xl font-extrabold leading-[1.02] md:text-6xl">Кто отвечает<br />за ваш проект.</h2>
+          </div>
+          <p className="max-w-lg text-base leading-relaxed text-muted-foreground md:text-lg">В Pink Byte за маркетинг, работу с заказчиками и разработку отвечают три руководителя. Каждый ведёт своё направление, а техническое задание согласовываем вместе с клиентом.</p>
+        </div>
+        <ul className="mt-10 grid gap-x-8 gap-y-12 border-b border-border pb-12 md:grid-cols-3">
+          {LEADERS.map((person) => (
+            <li key={person.name} className="min-w-0">
+              <img src={person.image.url} width={768} height={960} alt={person.name} loading="lazy" decoding="async" className="block h-auto w-full rounded-2xl" />
+              <h3 className="mt-6 text-2xl font-bold leading-tight"><span className="block">{person.surname}</span><span className="block">{person.givenName}</span></h3>
+              <p className="mt-3 min-h-12 text-base font-semibold leading-6">{person.role}</p>
+              <p className="mt-3 text-base leading-relaxed text-muted-foreground">{person.text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="container-pb pt-14 md:pt-20" aria-labelledby="skills-title">
