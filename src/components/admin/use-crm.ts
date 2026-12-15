@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import type { CardFocus } from './crm-actions';
 import { supabase } from '@/integrations/supabase/client';
 import type {
@@ -14,28 +14,85 @@ const CHANGE_EVENT = 'crm:changed';
 /** Сообщает всем разделам, что данные поменялись: они перечитывают их сразу, не дожидаясь таймера. */
 export const announceCrmChange = () => { window.dispatchEvent(new Event(CHANGE_EVENT)); };
 
-/** Обновляет данные при монтировании, по таймеру и когда вкладка снова видна. */
-function usePolled<T>(fetcher: () => Promise<T>, intervalMs = POLL_MS) {
-  const [data, setData] = useState<T | null>(null);
-  const load = useCallback(async () => {
-    const next = await fetcher();
-    setData(next);
-  }, [fetcher]);
+type Store = {
+  data: unknown;
+  json: string;
+  fetcher: () => Promise<unknown>;
+  listeners: Set<() => void>;
+  inflight: Promise<void> | null;
+  dirty: boolean;
+  timer: number;
+};
 
-  useEffect(() => {
-    void load();
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void load();
+// Один набор данных на ресурс: все разделы смонтированы одновременно, и без общего
+// хранилища каждый из них сам ходил бы в базу и перерисовывался на каждый ответ.
+const stores = new Map<string, Store>();
+let listening = false;
+
+function refresh(key: string): Promise<void> {
+  const store = stores.get(key);
+  if (!store) return Promise.resolve();
+  if (store.inflight) {
+    // Изменение пришло во время чтения: перечитываем ещё раз, чтобы не показать старое.
+    store.dirty = true;
+    return store.inflight;
+  }
+  store.inflight = (async () => {
+    try {
+      do {
+        store.dirty = false;
+        const next = await store.fetcher();
+        const json = JSON.stringify(next);
+        if (json === store.json) continue;
+        store.json = json;
+        store.data = next;
+        store.listeners.forEach(notify => notify());
+      } while (store.dirty);
+    } finally {
+      store.inflight = null;
+    }
+  })();
+  return store.inflight;
+}
+
+function subscribeStore(key: string, fetcher: () => Promise<unknown>, intervalMs: number, notify: () => void) {
+  if (!listening) {
+    listening = true;
+    window.addEventListener(CHANGE_EVENT, () => { stores.forEach((_, name) => { void refresh(name); }); });
+  }
+  let store = stores.get(key);
+  if (!store) {
+    store = { data: null, json: '', fetcher, listeners: new Set(), inflight: null, dirty: false, timer: 0 };
+    store.timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void refresh(key);
     }, intervalMs);
-    const onChange = () => { void load(); };
-    window.addEventListener(CHANGE_EVENT, onChange);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener(CHANGE_EVENT, onChange);
-    };
-  }, [load, intervalMs]);
+    stores.set(key, store);
+    void refresh(key);
+  }
+  store.fetcher = fetcher;
+  store.listeners.add(notify);
+  const current = store;
+  return () => {
+    current.listeners.delete(notify);
+    if (current.listeners.size > 0 || stores.get(key) !== current) return;
+    window.clearInterval(current.timer);
+    stores.delete(key);
+  };
+}
 
-  return { data, reload: load };
+/** Общие данные ресурса: читаются один раз на всех, обновляются по таймеру и после изменений. */
+function usePolled<T>(key: string, fetcher: () => Promise<T>, intervalMs = POLL_MS) {
+  const subscribe = useCallback(
+    (notify: () => void) => subscribeStore(key, fetcher, intervalMs, notify),
+    [key, fetcher, intervalMs],
+  );
+  const data = useSyncExternalStore(
+    subscribe,
+    () => (stores.get(key)?.data ?? null) as T | null,
+    () => null,
+  );
+  const reload = useCallback(() => refresh(key), [key]);
+  return { data, reload };
 }
 
 const LEAD_COLUMNS = 'id, created_at, name, contact, company, message, status, owner_id, owner_name, deal_id, source_kind, notes, next_step, next_step_at, client_id';
@@ -50,7 +107,7 @@ export function useLeads() {
     const { data } = await supabase.from('crm_leads').select(LEAD_COLUMNS).order('created_at', { ascending: false }).limit(300);
     return (data ?? []) as LeadRow[];
   }, []);
-  return usePolled(fetcher);
+  return usePolled('leads', fetcher);
 }
 
 export function useTenders() {
@@ -58,7 +115,7 @@ export function useTenders() {
     const { data } = await supabase.from('crm_tenders').select(TENDER_COLUMNS).order('deadline', { ascending: true, nullsFirst: false }).order('created_at', { ascending: false }).limit(300);
     return (data ?? []) as TenderRow[];
   }, []);
-  return usePolled(fetcher);
+  return usePolled('tenders', fetcher);
 }
 
 export function useCold() {
@@ -66,7 +123,7 @@ export function useCold() {
     const { data } = await supabase.from('crm_cold_companies').select(COLD_COLUMNS).order('next_contact_at', { ascending: true, nullsFirst: false }).order('created_at', { ascending: false }).order('id', { ascending: true }).limit(1000);
     return (data ?? []) as unknown as ColdRow[];
   }, []);
-  return usePolled(fetcher);
+  return usePolled('cold', fetcher);
 }
 
 export function useClients() {
@@ -74,7 +131,7 @@ export function useClients() {
     const { data } = await supabase.from('crm_clients').select(CLIENT_COLUMNS).order('created_at', { ascending: false }).limit(1000);
     return (data ?? []) as ClientRow[];
   }, []);
-  return usePolled(fetcher);
+  return usePolled('clients', fetcher);
 }
 
 export function useDeals() {
@@ -82,7 +139,7 @@ export function useDeals() {
     const { data } = await supabase.from('crm_deals').select(DEAL_COLUMNS).order('created_at', { ascending: false }).limit(300);
     return (data ?? []) as DealRow[];
   }, []);
-  return usePolled(fetcher);
+  return usePolled('deals', fetcher);
 }
 
 export function usePayments() {
@@ -91,7 +148,7 @@ export function usePayments() {
       .order('position', { ascending: true }).order('created_at', { ascending: true }).limit(2000);
     return (data ?? []) as DealPaymentRow[];
   }, []);
-  return usePolled(fetcher);
+  return usePolled('payments', fetcher);
 }
 
 export function useProjects() {
@@ -110,7 +167,7 @@ export function useProjects() {
       payments: paymentRows.filter(payment => payment.project_id === project.id),
     })) as ProjectWithDetails[];
   }, []);
-  return usePolled(fetcher);
+  return usePolled('projects', fetcher);
 }
 
 export function useExpenses() {
@@ -120,7 +177,7 @@ export function useExpenses() {
       .order('spent_on', { ascending: false }).order('id', { ascending: true }).limit(2000);
     return (data ?? []) as ExpenseRow[];
   }, []);
-  return usePolled(fetcher);
+  return usePolled('expenses', fetcher);
 }
 
 /** Шаблоны и все файлы клиентов, их сделок и проектов для раздела «Документы». */
@@ -132,7 +189,7 @@ export function useDocuments() {
       .order('created_at', { ascending: false }).order('id', { ascending: true }).limit(1000);
     return (data ?? []) as DocumentRow[];
   }, []);
-  return usePolled(fetcher);
+  return usePolled('documents', fetcher);
 }
 
 export function useActivities() {
@@ -142,7 +199,7 @@ export function useActivities() {
       .order('created_at', { ascending: false }).limit(30);
     return (data ?? []) as ActivityRow[];
   }, []);
-  return usePolled(fetcher);
+  return usePolled('activities', fetcher);
 }
 
 /** Записывает, кто и когда поменял статус или взял запись в работу. */
@@ -178,7 +235,7 @@ export function useRecordActivities(entity: ActivityEntity, id: string | null, r
     const { data } = await scoped.order('created_at', { ascending: false }).limit(200);
     return (data ?? []) as ActivityRow[];
   }, [entity, id, related]);
-  return usePolled(fetcher);
+  return usePolled(`activities:${entity}:${id ?? ''}:${related}`, fetcher);
 }
 
 /** Файлы, прикреплённые к одной записи. */
@@ -191,7 +248,7 @@ export function useRecordFiles(entity: ActivityEntity, id: string | null) {
       .order('created_at', { ascending: false });
     return (data ?? []) as FileRow[];
   }, [entity, id]);
-  return usePolled(fetcher, 120000);
+  return usePolled(`files:${entity}:${id ?? ''}`, fetcher, 120000);
 }
 
 /** Какая карточка открыта в разделе; дашборд и колокольчик открывают её через focus. */
