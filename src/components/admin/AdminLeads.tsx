@@ -2,12 +2,12 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
-import { CrmDialog, Empty, OwnerTag, Panel, StatusFilter, StatusSelect, Toolbar } from './crm-ui';
+import { ClientLink, CrmDialog, Empty, OwnerTag, Panel, StatusFilter, StatusSelect, Toolbar } from './crm-ui';
 import {
-  LEAD_STATUSES, formatDate, formatDateTime, isStepDue, statusOption,
+  LEAD_STATUSES, contactParts, formatDate, leadBelongsToClient, formatDateTime, isStepDue, statusOption,
   type CardField, type LeadRow, type LeadStatus,
 } from './crm-model';
-import { logActivity, useLeads, useOpenCard } from './use-crm';
+import { logActivity, useClients, useLeads, useOpenCard } from './use-crm';
 import { createDealFromRecord, deleteRecord, type SectionProps } from './crm-actions';
 import { RecordCard } from './RecordCard';
 
@@ -24,7 +24,7 @@ const LEAD_FIELDS: CardField[] = [
   { key: 'next_step_at', label: 'Когда', type: 'date', group: 'step' },
 ];
 
-export function AdminLeads({ staff, search, notify, focus, onFocusDone }: SectionProps) {
+export function AdminLeads({ staff, search, notify, focus, onFocusDone, onOpen }: SectionProps) {
   const { data, reload } = useLeads();
   const leads = data ?? [];
   const [filter, setFilter] = useState<LeadStatus | 'all'>('all');
@@ -32,6 +32,8 @@ export function AdminLeads({ staff, search, notify, focus, onFocusDone }: Sectio
   const [busy, setBusy] = useState(false);
   const [openId, setOpenId] = useOpenCard('lead', focus, onFocusDone);
   const opened = leads.find(lead => lead.id === openId) ?? null;
+  const { data: clientData } = useClients();
+  const client = opened ? (clientData ?? []).find(item => leadBelongsToClient(item, opened)) ?? null : null;
 
   const counts = useMemo(
     () => Object.fromEntries(LEAD_STATUSES.map(status => [status.value, leads.filter(lead => lead.status === status.value).length])),
@@ -68,16 +70,19 @@ export function AdminLeads({ staff, search, notify, focus, onFocusDone }: Sectio
 
   const toDeal = async (lead: LeadRow) => {
     setBusy(true);
-    const dealId = await createDealFromRecord(staff, {
-      title: lead.company?.trim() || lead.name,
+    const title = lead.company?.trim() || lead.name;
+    const created = await createDealFromRecord(staff, {
+      title,
       contact: lead.contact,
       source: 'lead',
       sourceId: lead.id,
+      client: { name: title, contact_person: lead.company?.trim() ? lead.name : null, ...contactParts(lead.contact) },
+      origin: `Из заявки: ${title}`,
     });
     setBusy(false);
-    if (!dealId) { notify('Не удалось создать сделку.'); return; }
-    await update(lead, { deal_id: dealId, status: 'deal' }, 'Стала сделкой', lead.name);
-    notify('Сделка появилась в воронке.');
+    if (!created) { notify('Не удалось создать сделку.'); return; }
+    await update(lead, { deal_id: created.dealId, client_id: created.clientId, status: 'deal' }, 'Стала сделкой', lead.name);
+    notify('Сделка появилась в воронке, клиент в разделе «Клиенты».');
   };
 
   const create = async (event: FormEvent<HTMLFormElement>) => {
@@ -152,9 +157,12 @@ export function AdminLeads({ staff, search, notify, focus, onFocusDone }: Sectio
       onSave={(patch, labels) => opened ? update(opened, patch as Partial<LeadRow>, 'Изменил карточку', labels.join(', ')) : Promise.resolve(false)}
       {...(staff.isAdmin && opened ? { onDelete: () => { void remove(opened); } } : {})}
       intro={opened?.message ? <div className="crm-card-intro"><small>Что написал клиент</small><p>{opened.message.replace(/\n{2,}/g, '\n')}</p></div> : null}
-      actions={opened && !opened.deal_id && opened.status !== 'deal'
-        ? <Button className="crm-button" size="sm" disabled={busy} onClick={() => toDeal(opened)}>В сделку</Button>
-        : opened?.deal_id ? <span className="crm-badge crm-badge-violet">Сделка в воронке</span> : null}
+      actions={<>
+        {client && <ClientLink name={client.name} onOpen={() => onOpen('clients', 'client', client.id)} />}
+        {opened && !opened.deal_id && opened.status !== 'deal'
+          ? <Button className="crm-button" size="sm" disabled={busy} onClick={() => toDeal(opened)}>В сделку</Button>
+          : opened?.deal_id ? <span className="crm-badge crm-badge-violet">Сделка в воронке</span> : null}
+      </>}
       staff={staff}
     />
 

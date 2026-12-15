@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, Check, Send, Trash2 } from 'lucide-react';
 import { OwnerTag } from './crm-ui';
 import {
-  cardPatch, cardValues, formatDateTime,
+  ENTITY_LABELS, cardPatch, cardValues, formatDateTime,
   type ActivityEntity, type CardField, type CardPatch, type StatusOption,
 } from './crm-model';
 import { logActivity, useRecordActivities } from './use-crm';
@@ -28,16 +28,20 @@ type Props<T extends string> = {
   onDelete?: () => void;
   intro?: ReactNode;
   actions?: ReactNode;
+  /** Записи, чью историю показываем вместе с историей самой карточки. */
+  relatedIds?: string[];
+  /** Подпись кнопки для записи без хозяина. */
+  claimLabel?: string;
   staff: StaffUser;
 };
 
 /** Страница записи CRM: открывается вместо списка раздела, со статусами, полями, файлами, комментариями и историей. */
 export function RecordCard<T extends string>({
   record, onClose, entity, backLabel = 'Назад к списку', title, subtitle, statusOptions, status, onStatus, onClaim,
-  fields, onSave, onDelete, intro, actions, staff,
+  fields, onSave, onDelete, intro, actions, relatedIds, claimLabel = 'Взять в работу', staff,
 }: Props<T>) {
   const id = record?.id ?? null;
-  const { data: feed, reload } = useRecordActivities(entity, id);
+  const { data: feed, reload } = useRecordActivities(entity, id, relatedIds);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -116,7 +120,7 @@ export function RecordCard<T extends string>({
           <div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>
           <div className="crm-record-actions">
             <OwnerTag name={record.owner_name} />
-            {!mine && <Button variant="outline" size="sm" onClick={onClaim}>{record.owner_id ? 'Забрать себе' : 'Взять в работу'}</Button>}
+            {!mine && <Button variant="outline" size="sm" onClick={onClaim}>{record.owner_id ? 'Забрать себе' : claimLabel}</Button>}
             {actions}
           </div>
         </div>
@@ -160,7 +164,7 @@ export function RecordCard<T extends string>({
               {item.action === COMMENT
                 ? <p>{item.detail}</p>
                 : <p><strong>{item.action}</strong>{item.detail ? `: ${item.detail}` : ''}</p>}
-              <small>{item.user_name ?? 'Сайт'} · {formatDateTime(item.created_at)}</small>
+              <small>{item.entity_id !== record.id ? `${ENTITY_LABELS[item.entity]} · ` : ''}{item.user_name ?? 'Сайт'} · {formatDateTime(item.created_at)}</small>
             </li>)}
             {(feed ?? []).length === 0 && <li className="crm-subtle">Пока пусто</li>}
           </ul>

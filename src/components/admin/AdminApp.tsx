@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { Link, useNavigate, useRouteContext, useSearch } from '@tanstack/react-router';
 import { supabase } from '@/integrations/supabase/client';
 import { canOpenSection, roleLabels } from './staff-access';
-import { Bell, CalendarDays, ChartNoAxesColumnIncreasing, Folder, Gavel, Inbox, MoreHorizontal, PhoneCall, Search, Settings, X } from 'lucide-react';
+import { Bell, CalendarDays, ChartNoAxesColumnIncreasing, Folder, Gavel, Inbox, MoreHorizontal, PhoneCall, Search, Settings, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Logo } from '@/components/pinkbyte/primitives';
@@ -11,6 +11,7 @@ import { AdminLeads } from './AdminLeads';
 import { AdminTenders } from './AdminTenders';
 import { AdminCold } from './AdminCold';
 import { AdminDeals } from './AdminDeals';
+import { AdminClients } from './AdminClients';
 import { AdminProjects } from './AdminProjects';
 import { AdminSettings } from './AdminSettings';
 import { Notice } from './crm-ui';
@@ -24,6 +25,7 @@ const navigation: { label: string; icon: typeof Folder; section: AdminSection }[
   { label: 'Тендеры', icon: Gavel, section: 'tenders' },
   { label: 'Холодная база', icon: PhoneCall, section: 'cold' },
   { label: 'Сделки', icon: ChartNoAxesColumnIncreasing, section: 'deals' },
+  { label: 'Клиенты', icon: Users, section: 'clients' },
   { label: 'Проекты', icon: Folder, section: 'projects' },
   { label: 'Настройки', icon: Settings, section: 'settings' },
 ];
@@ -50,7 +52,7 @@ export function AdminApp() {
     setFocus({ entity, id });
     void navigate({ to: '/admin', search: { section: target } });
   };
-  const shared = { staff: user, search, notify, focus, onFocusDone: clearFocus };
+  const shared = { staff: user, search, notify, focus, onFocusDone: clearFocus, onOpen: openRecord };
 
   return <div className="crm-app">
     <aside className="crm-sidebar">
@@ -87,6 +89,7 @@ export function AdminApp() {
         <div hidden={section !== 'tenders'}><AdminTenders {...shared} /></div>
         <div hidden={section !== 'cold'}><AdminCold {...shared} /></div>
         <div hidden={section !== 'deals'}><AdminDeals {...shared} /></div>
+        <div hidden={section !== 'clients'}><AdminClients {...shared} /></div>
         <div hidden={section !== 'projects'}><AdminProjects {...shared} /></div>
         <div hidden={section !== 'settings'}><AdminSettings /></div>
       </main>

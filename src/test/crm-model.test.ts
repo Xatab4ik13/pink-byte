@@ -9,19 +9,21 @@ const lead = (over: Partial<LeadRow>): LeadRow => ({
   id: "l1", created_at: "2026-12-01T10:00:00Z", name: "Иван", contact: "ivan@mail.ru",
   company: null, message: null, status: "new",
   owner_id: null, owner_name: null, deal_id: null, source_kind: "site_form",
-  notes: null, next_step: null, next_step_at: null, ...over,
+  notes: null, next_step: null, next_step_at: null, client_id: null, ...over,
 });
 
 const deal = (over: Partial<DealRow>): DealRow => ({
   id: "d1", created_at: "2026-12-01T10:00:00Z", title: "Сайт", company: null, contact: null,
   amount: 100000, stage: "paid", refuse_reason: null, owner_id: null, owner_name: null,
-  source: "lead", source_id: "l1", notes: null, next_step: null, next_step_at: null, service: null, ...over,
+  source: "lead", source_id: "l1", notes: null, next_step: null, next_step_at: null, service: null, client_id: null, ...over,
 });
 
 const cold = (over: Partial<ColdRow>): ColdRow => ({
   id: "c1", created_at: "2026-12-01T10:00:00Z", name: "Ромашка", contact: null, region: null,
   notes: null, status: "call_later", next_contact_at: "2026-12-01", owner_id: null, owner_name: null,
-  deal_id: null, next_step: null, ...over,
+  deal_id: null, next_step: null, client_id: null, phone: null, niche: null, segment: null, address: null,
+  site: null, site_url: null, observation: null, question: null, call_result: null, app: null, launch: null,
+  launch_type: null, check_reason: null, check_note: null, links: [], list: null, batch: null, ...over,
 });
 
 describe("форматирование", () => {
@@ -81,6 +83,7 @@ describe("разделы CRM", () => {
   it("не знает про старые разделы и падает на дашборд", () => {
     expect(parseAdminSection("agents")).toBe("today");
     expect(parseAdminSection("leads")).toBe("leads");
+    expect(parseAdminSection("clients")).toBe("clients");
     expect(parseAdminSection(undefined)).toBe("today");
   });
 });
@@ -132,5 +135,53 @@ describe("карточка записи", () => {
   it("не даёт очистить обязательное поле и ввести не число", () => {
     expect(cardPatch(fields, saved, { ...saved, name: "" })).toEqual({ error: "Заполните поле «Имя»." });
     expect(cardPatch(fields, saved, { ...saved, amount: "много" })).toEqual({ error: "В поле «Сумма» должно быть число." });
+  });
+});
+
+import { contactParts, findClient, leadBelongsToClient, phoneKey, type ClientRow } from "@/components/admin/crm-model";
+
+const client = (over: Partial<ClientRow>): ClientRow => ({
+  id: "k1", created_at: "2026-12-01T10:00:00Z", name: "Вологда", contact_person: null, position: null,
+  phone: "+7 (911) 832-11-88", email: "hello@vologda.ru", messenger: null, site: null, legal_name: null, inn: null,
+  address: null, niche: null, notes: null, status: "active", owner_id: null, owner_name: null, ...over,
+});
+
+describe("клиенты", () => {
+  it("сравнивает телефоны независимо от +7, 8 и скобок", () => {
+    expect(phoneKey("+7 (911) 832-11-88")).toBe("9118321188");
+    expect(phoneKey("8 911 832 11 88")).toBe("9118321188");
+    expect(phoneKey("@pinkbyt")).toBe("");
+  });
+
+  it("раскладывает контакт на почту, телефон или мессенджер", () => {
+    expect(contactParts("Ivan@Mail.ru")).toEqual({ phone: null, email: "ivan@mail.ru", messenger: null });
+    expect(contactParts("89118321188")).toEqual({ phone: "89118321188", email: null, messenger: null });
+    expect(contactParts("@pinkbyt")).toEqual({ phone: null, email: null, messenger: "@pinkbyt" });
+  });
+
+  it("не заводит дубль, если совпал телефон или почта, даже при другом названии", () => {
+    const list = [client({})];
+    expect(findClient(list, { name: "Ресторан Вологда", phone: "8 911 832 11 88" })?.id).toBe("k1");
+    expect(findClient(list, { name: "Другое", email: "HELLO@vologda.ru" })?.id).toBe("k1");
+    expect(findClient(list, { name: "Вологда", phone: "+7 (999) 000-00-00" })).toBeNull();
+  });
+
+  it("ищет по названию только когда у записи нет телефона и почты", () => {
+    expect(findClient([client({})], { name: " вологда " })?.id).toBe("k1");
+    expect(findClient([client({})], { name: "Поляна" })).toBeNull();
+  });
+
+  it("дописывает к клиенту заявку с сайта с тем же телефоном или почтой", () => {
+    expect(leadBelongsToClient(client({}), lead({ contact: "8 (911) 832-11-88" }))).toBe(true);
+    expect(leadBelongsToClient(client({}), lead({ contact: "other@mail.ru" }))).toBe(false);
+    expect(leadBelongsToClient(client({}), lead({ contact: "other@mail.ru", client_id: "k1" }))).toBe(true);
+  });
+});
+
+describe("холодная база", () => {
+  it("не напоминает о компаниях со статусами «Не подходит» и «Не звонить»", () => {
+    const today = new Date(2026, 11, 15);
+    expect(overdueContacts([cold({ status: "not_fit" }), cold({ status: "do_not_call" })], today)).toHaveLength(0);
+    expect(overdueContacts([cold({ status: "call_later" })], today)).toHaveLength(1);
   });
 });

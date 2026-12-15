@@ -68,4 +68,9 @@ export function Notice({ message, onClose }: { message: string; onClose: () => v
   return <div className="crm-notice" role="status"><span>{message}</span><Button variant="ghost" size="icon-xs" aria-label="Закрыть уведомление" onClick={onClose}><X /></Button></div>;
 }
 
+/** Кнопка перехода к карточке клиента из заявки, компании или сделки. */
+export function ClientLink({ name, onOpen }: { name: string; onOpen: () => void }) {
+  return <Button variant="outline" size="sm" className="crm-client-link" onClick={onOpen}>Клиент: {name}</Button>;
+}
+
 export const toneClass = (tone: Tone) => `crm-badge crm-badge-${tone}`;

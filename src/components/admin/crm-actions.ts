@@ -1,6 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { logActivity } from './use-crm';
-import type { ActivityEntity, DealRow, DealSource } from './crm-model';
+import { findClient, type ActivityEntity, type AdminSection, type ClientSeed, type DealRow, type DealSource } from './crm-model';
 
 export type StaffUser = { id: string; name: string; isAdmin: boolean };
 
@@ -13,16 +13,46 @@ export type SectionProps = {
   notify: (message: string) => void;
   focus: CardFocus | null;
   onFocusDone: () => void;
+  /** Открывает запись в другом разделе, например клиента из заявки. */
+  onOpen: (section: AdminSection, entity: ActivityEntity, id: string) => void;
 };
 
 export const DEFAULT_PROJECT_STAGES = ['Старт', 'Дизайн', 'Разработка', 'Проверка', 'Сдан'];
 
-/** Превращает заявку, тендер или компанию из холодной базы в сделку общей воронки. */
+/**
+ * Находит клиента по телефону, почте или названию, а если его нет, заводит нового.
+ * Клиентом становится только тот, с кем начали работу: вызывается при интересе и при создании сделки.
+ */
+export async function ensureClient(user: StaffUser, seed: ClientSeed, origin: string): Promise<string | null> {
+  const existing = await supabase.from('crm_clients').select('id, name, phone, email').limit(1000);
+  if (existing.error) return null;
+  const match = findClient(existing.data ?? [], seed);
+  if (match) return match.id;
+  const { data, error } = await supabase.from('crm_clients').insert({
+    name: seed.name.trim().slice(0, 200),
+    phone: seed.phone ?? null,
+    email: seed.email ?? null,
+    messenger: seed.messenger ?? null,
+    contact_person: seed.contact_person ?? null,
+    site: seed.site ?? null,
+    address: seed.address ?? null,
+    niche: seed.niche ?? null,
+    owner_id: user.id,
+    owner_name: user.name,
+  }).select('id').single();
+  if (error || !data) return null;
+  await logActivity(user, 'client', data.id as string, 'Клиент заведён', origin);
+  return data.id as string;
+}
+
+/** Превращает заявку, тендер или компанию из холодной базы в сделку общей воронки и привязывает клиента. */
 export async function createDealFromRecord(
   user: StaffUser,
-  record: { title: string; contact: string | null; source: Extract<DealSource, 'lead' | 'tender' | 'cold'>; sourceId: string },
+  record: { title: string; contact: string | null; source: Extract<DealSource, 'lead' | 'tender' | 'cold'>; sourceId: string; client: ClientSeed; origin: string },
 ) {
+  const clientId = await ensureClient(user, record.client, record.origin);
   const { data, error } = await supabase.from('crm_deals').insert({
+    client_id: clientId,
     title: record.title,
     contact: record.contact,
     stage: 'negotiations',
@@ -34,7 +64,7 @@ export async function createDealFromRecord(
 
   if (error || !data) return null;
   await logActivity(user, record.source as ActivityEntity, record.sourceId, 'Сделка создана', record.title);
-  return data.id as string;
+  return { dealId: data.id as string, clientId };
 }
 
 /** Создаёт проект из сделки с обычным набором этапов; второй проект для той же сделки не заводит. */
@@ -52,7 +82,7 @@ export async function createProjectFromDeal(user: StaffUser, deal: DealRow): Pro
   return 'created';
 }
 
-type CrmTable = 'crm_leads' | 'crm_tenders' | 'crm_cold_companies' | 'crm_deals' | 'crm_projects';
+type CrmTable = 'crm_leads' | 'crm_tenders' | 'crm_cold_companies' | 'crm_deals' | 'crm_projects' | 'crm_clients';
 
 /** Удаляет запись; база разрешает это только главному админу, иначе вернётся false. */
 export async function deleteRecord(table: CrmTable, id: string) {

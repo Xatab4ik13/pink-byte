@@ -1,7 +1,7 @@
 // Модель CRM Pink Byte: разделы, статусы и расчёты для дашборда.
 // Модуль браузеробезопасный: никаких серверных переменных и импортов из базы.
 
-export const adminSections = ['today', 'leads', 'tenders', 'cold', 'deals', 'projects', 'settings'] as const;
+export const adminSections = ['today', 'leads', 'tenders', 'cold', 'deals', 'clients', 'projects', 'settings'] as const;
 export type AdminSection = (typeof adminSections)[number];
 
 export const sectionLabels: Record<AdminSection, string> = {
@@ -10,6 +10,7 @@ export const sectionLabels: Record<AdminSection, string> = {
   tenders: 'Тендеры',
   cold: 'Холодная база',
   deals: 'Сделки',
+  clients: 'Клиенты',
   projects: 'Проекты',
   settings: 'Настройки',
 };
@@ -47,6 +48,7 @@ export type LeadRow = {
   notes: string | null;
   next_step: string | null;
   next_step_at: string | null;
+  client_id: string | null;
 };
 
 // ---------- Тендеры ----------
@@ -91,7 +93,7 @@ export type TenderRow = {
 
 // ---------- Холодная база ----------
 export type ColdStatus =
-  | 'untouched' | 'no_answer' | 'talked' | 'kp_sent' | 'interested' | 'refused' | 'call_later';
+  | 'untouched' | 'no_answer' | 'talked' | 'kp_sent' | 'interested' | 'refused' | 'call_later' | 'not_fit' | 'do_not_call';
 
 export const COLD_STATUSES: StatusOption<ColdStatus>[] = [
   { value: 'untouched', label: 'Не трогали', tone: 'neutral' },
@@ -101,6 +103,8 @@ export const COLD_STATUSES: StatusOption<ColdStatus>[] = [
   { value: 'interested', label: 'Есть интерес', tone: 'lime' },
   { value: 'refused', label: 'Отказ', tone: 'red' },
   { value: 'call_later', label: 'Перезвонить позже', tone: 'yellow' },
+  { value: 'not_fit', label: 'Не подходит', tone: 'neutral' },
+  { value: 'do_not_call', label: 'Не звонить', tone: 'red' },
 ];
 
 export type ColdRow = {
@@ -116,7 +120,30 @@ export type ColdRow = {
   owner_name: string | null;
   deal_id: string | null;
   next_step: string | null;
+  client_id: string | null;
+  phone: string | null;
+  niche: string | null;
+  segment: string | null;
+  address: string | null;
+  site: string | null;
+  site_url: string | null;
+  observation: string | null;
+  question: string | null;
+  call_result: string | null;
+  app: string | null;
+  launch: string | null;
+  launch_type: string | null;
+  check_reason: string | null;
+  check_note: string | null;
+  links: ColdLink[];
+  list: string | null;
+  batch: string | null;
 };
+
+export type ColdLink = { label: string; url: string };
+
+/** Как в шаблоне базы отмечают своё приложение компании. */
+export const COLD_APP_OPTIONS = ['Не найдено', 'Нет со слов компании', 'Есть приложение', 'Уточнить'];
 
 // ---------- Сделки ----------
 export type DealStage =
@@ -167,6 +194,7 @@ export type DealRow = {
   next_step: string | null;
   next_step_at: string | null;
   service: DealService | null;
+  client_id: string | null;
 };
 
 // ---------- Проекты ----------
@@ -196,7 +224,7 @@ export type ProjectRow = {
 export type ProjectWithDetails = ProjectRow & { stages: ProjectStageRow[]; payments: ProjectPaymentRow[] };
 
 // ---------- История ----------
-export type ActivityEntity = 'lead' | 'tender' | 'cold' | 'deal' | 'project';
+export type ActivityEntity = 'lead' | 'tender' | 'cold' | 'deal' | 'project' | 'client';
 export type ActivityRow = {
   id: string;
   created_at: string;
@@ -276,10 +304,12 @@ export function sourceStats(records: { lead: number; tender: number; cold: numbe
   });
 }
 
+const COLD_SILENT: ColdStatus[] = ['refused', 'interested', 'not_fit', 'do_not_call'];
+
 /** Компании, у которых наступила или прошла дата следующего касания. */
 export function overdueContacts(cold: ColdRow[], today = new Date()) {
   return cold
-    .filter(item => item.next_contact_at && isPastDate(item.next_contact_at, today) && item.status !== 'refused' && item.status !== 'interested')
+    .filter(item => item.next_contact_at && isPastDate(item.next_contact_at, today) && !COLD_SILENT.includes(item.status))
     .sort((a, b) => (a.next_contact_at ?? '').localeCompare(b.next_contact_at ?? ''));
 }
 
@@ -378,3 +408,90 @@ export type FileRow = { id: string; created_at: string; name: string; path: stri
 export const MAX_CRM_FILE_BYTES = 25 * 1024 * 1024;
 export const fileSize = (bytes: number) =>
   bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} МБ` : `${Math.max(1, Math.round(bytes / 1024))} КБ`;
+
+// ---------- Клиенты ----------
+export type ClientStatus = 'active' | 'paused' | 'archived';
+
+export const CLIENT_STATUSES: StatusOption<ClientStatus>[] = [
+  { value: 'active', label: 'В работе', tone: 'lime' },
+  { value: 'paused', label: 'На паузе', tone: 'yellow' },
+  { value: 'archived', label: 'Архив', tone: 'neutral' },
+];
+
+export type ClientRow = {
+  id: string;
+  created_at: string;
+  name: string;
+  contact_person: string | null;
+  position: string | null;
+  phone: string | null;
+  email: string | null;
+  messenger: string | null;
+  site: string | null;
+  legal_name: string | null;
+  inn: string | null;
+  address: string | null;
+  niche: string | null;
+  notes: string | null;
+  status: ClientStatus;
+  owner_id: string | null;
+  owner_name: string | null;
+};
+
+/** С чем приходит запись, из которой заводим клиента. */
+export type ClientSeed = {
+  name: string;
+  phone?: string | null;
+  email?: string | null;
+  messenger?: string | null;
+  contact_person?: string | null;
+  site?: string | null;
+  address?: string | null;
+  niche?: string | null;
+};
+
+/** Последние 10 цифр телефона: так +7, 8 и разные скобки сравниваются одинаково. Пусто, если это не телефон. */
+export function phoneKey(text: string | null | undefined) {
+  const digits = (text ?? '').replace(/\D/g, '');
+  return digits.length >= 10 && digits.length <= 12 ? digits.slice(-10) : '';
+}
+
+export const emailKey = (text: string | null | undefined) =>
+  /[^\s@,;<>()]+@[^\s@,;<>()]+\.[^\s@,;<>()]+/.exec(text ?? '')?.[0]?.toLowerCase() ?? '';
+
+/** Раскладывает одно поле «Контакт» на почту, телефон или мессенджер. */
+export function contactParts(contact: string | null | undefined): { phone: string | null; email: string | null; messenger: string | null } {
+  const text = (contact ?? '').trim();
+  if (!text) return { phone: null, email: null, messenger: null };
+  const email = emailKey(text);
+  if (email) return { phone: null, email, messenger: null };
+  if (phoneKey(text)) return { phone: text, email: null, messenger: null };
+  return { phone: null, email: null, messenger: text };
+}
+
+/**
+ * Ищет уже заведённого клиента, чтобы не плодить дубли: по телефону или почте,
+ * а если у записи нет ни того ни другого, по точному названию.
+ */
+export function findClient<T extends Pick<ClientRow, 'name' | 'phone' | 'email'>>(clients: T[], seed: ClientSeed): T | null {
+  const phone = phoneKey(seed.phone);
+  const email = emailKey(seed.email);
+  if (phone || email) {
+    return clients.find(client =>
+      (phone && phoneKey(client.phone) === phone) || (email && emailKey(client.email) === email)) ?? null;
+  }
+  const name = seed.name.trim().toLowerCase();
+  return name ? clients.find(client => client.name.trim().toLowerCase() === name) ?? null : null;
+}
+
+/** Заявка относится к клиенту, если её привязали или у неё тот же телефон или почта. */
+export function leadBelongsToClient(client: ClientRow, lead: LeadRow) {
+  if (lead.client_id) return lead.client_id === client.id;
+  const parts = contactParts(lead.contact);
+  if (!parts.phone && !parts.email) return false;
+  return findClient([client], { name: lead.name, phone: parts.phone, email: parts.email }) !== null;
+}
+
+export const ENTITY_LABELS: Record<ActivityEntity, string> = {
+  lead: 'Заявка', tender: 'Тендер', cold: 'Холодная база', deal: 'Сделка', project: 'Проект', client: 'Клиент',
+};

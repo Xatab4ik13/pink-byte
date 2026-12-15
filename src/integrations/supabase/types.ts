@@ -165,55 +165,179 @@ export type Database = {
         }
         Relationships: []
       }
-      crm_cold_companies: {
+      crm_clients: {
         Row: {
-          contact: string | null
+          address: string | null
+          contact_person: string | null
           created_at: string
-          deal_id: string | null
+          email: string | null
           id: string
+          inn: string | null
+          legal_name: string | null
+          messenger: string | null
           name: string
-          next_contact_at: string | null
-          next_step: string | null
+          niche: string | null
           notes: string | null
           owner_id: string | null
           owner_name: string | null
-          region: string | null
+          phone: string | null
+          position: string | null
+          site: string | null
           status: string
         }
         ComputedFields: never
         Insert: {
-          contact?: string | null
+          address?: string | null
+          contact_person?: string | null
           created_at?: string
-          deal_id?: string | null
+          email?: string | null
           id?: string
+          inn?: string | null
+          legal_name?: string | null
+          messenger?: string | null
           name: string
-          next_contact_at?: string | null
-          next_step?: string | null
+          niche?: string | null
           notes?: string | null
           owner_id?: string | null
           owner_name?: string | null
-          region?: string | null
+          phone?: string | null
+          position?: string | null
+          site?: string | null
           status?: string
         }
         Update: {
-          contact?: string | null
+          address?: string | null
+          contact_person?: string | null
           created_at?: string
-          deal_id?: string | null
+          email?: string | null
           id?: string
+          inn?: string | null
+          legal_name?: string | null
+          messenger?: string | null
           name?: string
-          next_contact_at?: string | null
-          next_step?: string | null
+          niche?: string | null
           notes?: string | null
           owner_id?: string | null
           owner_name?: string | null
-          region?: string | null
+          phone?: string | null
+          position?: string | null
+          site?: string | null
           status?: string
         }
         Relationships: []
       }
+      crm_cold_companies: {
+        Row: {
+          address: string | null
+          app: string | null
+          batch: string | null
+          call_result: string | null
+          check_note: string | null
+          check_reason: string | null
+          client_id: string | null
+          contact: string | null
+          created_at: string
+          deal_id: string | null
+          id: string
+          launch: string | null
+          launch_type: string | null
+          links: NonNullable<Json>
+          list: string | null
+          name: string
+          next_contact_at: string | null
+          next_step: string | null
+          niche: string | null
+          notes: string | null
+          observation: string | null
+          owner_id: string | null
+          owner_name: string | null
+          phone: string | null
+          question: string | null
+          region: string | null
+          segment: string | null
+          site: string | null
+          site_url: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          app?: string | null
+          batch?: string | null
+          call_result?: string | null
+          check_note?: string | null
+          check_reason?: string | null
+          client_id?: string | null
+          contact?: string | null
+          created_at?: string
+          deal_id?: string | null
+          id?: string
+          launch?: string | null
+          launch_type?: string | null
+          links?: NonNullable<Json>
+          list?: string | null
+          name: string
+          next_contact_at?: string | null
+          next_step?: string | null
+          niche?: string | null
+          notes?: string | null
+          observation?: string | null
+          owner_id?: string | null
+          owner_name?: string | null
+          phone?: string | null
+          question?: string | null
+          region?: string | null
+          segment?: string | null
+          site?: string | null
+          site_url?: string | null
+          status?: string
+        }
+        Update: {
+          address?: string | null
+          app?: string | null
+          batch?: string | null
+          call_result?: string | null
+          check_note?: string | null
+          check_reason?: string | null
+          client_id?: string | null
+          contact?: string | null
+          created_at?: string
+          deal_id?: string | null
+          id?: string
+          launch?: string | null
+          launch_type?: string | null
+          links?: NonNullable<Json>
+          list?: string | null
+          name?: string
+          next_contact_at?: string | null
+          next_step?: string | null
+          niche?: string | null
+          notes?: string | null
+          observation?: string | null
+          owner_id?: string | null
+          owner_name?: string | null
+          phone?: string | null
+          question?: string | null
+          region?: string | null
+          segment?: string | null
+          site?: string | null
+          site_url?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_cold_companies_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "crm_clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crm_deals: {
         Row: {
           amount: number | null
+          client_id: string | null
           company: string | null
           contact: string | null
           created_at: string
@@ -233,6 +357,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount?: number | null
+          client_id?: string | null
           company?: string | null
           contact?: string | null
           created_at?: string
@@ -251,6 +376,7 @@ export type Database = {
         }
         Update: {
           amount?: number | null
+          client_id?: string | null
           company?: string | null
           contact?: string | null
           created_at?: string
@@ -267,7 +393,15 @@ export type Database = {
           stage?: string
           title?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "crm_deals_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "crm_clients"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       crm_files: {
         Row: {
@@ -309,6 +443,7 @@ export type Database = {
       crm_leads: {
         Row: {
           channel: string
+          client_id: string | null
           company: string | null
           contact: string
           created_at: string
@@ -329,6 +464,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           channel?: string
+          client_id?: string | null
           company?: string | null
           contact: string
           created_at?: string
@@ -348,6 +484,7 @@ export type Database = {
         }
         Update: {
           channel?: string
+          client_id?: string | null
           company?: string | null
           contact?: string
           created_at?: string
@@ -365,7 +502,15 @@ export type Database = {
           status?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "crm_leads_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "crm_clients"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       crm_payments: {
         Row: {

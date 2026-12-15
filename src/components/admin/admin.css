@@ -384,3 +384,22 @@
 .crm-record .crm-card-history small{font-size:11px}
 .crm-record .crm-card-comment textarea{min-height:84px}
 @media(max-width:900px){.crm-record .crm-card-body{grid-template-columns:minmax(0,1fr)}}
+.crm-cold-filters{display:flex;flex-wrap:wrap;gap:8px}
+.crm-cold-brief{display:flex;flex-direction:column;gap:12px}
+.crm-cold-brief dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;font-size:12px}
+.crm-cold-brief dt{font-size:11px;color:var(--muted-foreground)}
+.crm-cold-brief dd{overflow-wrap:anywhere}
+.crm-cold-phone{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-size:18px;font-weight:700;color:var(--foreground);text-decoration:none}
+.crm-cold-phone svg{width:16px;height:16px}
+.crm-cold-links{display:flex;flex-wrap:wrap;gap:6px}
+.crm-cold-links a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--background);border-radius:7px;padding:5px 10px;font-size:12px;font-weight:600;color:var(--foreground);text-decoration:none}
+.crm-cold-links a:hover{background:var(--crm-soft)}
+.crm-cold-links svg{width:12px;height:12px}
+.crm-client-work{display:flex;flex-direction:column;gap:14px}
+.crm-client-work section{display:flex;flex-direction:column;gap:6px}
+.crm-client-work button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:1px solid var(--border);background:var(--background);border-radius:8px;padding:10px 12px;font:inherit;color:var(--foreground);cursor:pointer}
+.crm-client-work button:hover{background:var(--crm-soft)}
+.crm-client-work button>span:first-child{min-width:0;display:flex;flex-direction:column;gap:2px}
+.crm-client-work strong{font-size:13px;overflow-wrap:anywhere}
+.crm-client-work small{font-size:11px;color:var(--muted-foreground)}
+@media(max-width:700px){.crm-cold-brief dl{grid-template-columns:minmax(0,1fr)}}

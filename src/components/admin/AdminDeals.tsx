@@ -2,13 +2,13 @@ import { useState, type FormEvent } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
-import { CrmDialog, Empty, OwnerTag, Panel, StatusSelect } from './crm-ui';
+import { ClientLink, CrmDialog, Empty, OwnerTag, Panel, StatusSelect } from './crm-ui';
 import {
-  DEAL_FUNNEL, DEAL_SERVICES, DEAL_STAGES, formatDate, isStepDue, money, serviceLabel, statusOption,
+  DEAL_FUNNEL, DEAL_SERVICES, DEAL_STAGES, contactParts, formatDate, isStepDue, money, serviceLabel, statusOption,
   type CardField, type DealRow, type DealStage,
 } from './crm-model';
-import { logActivity, useDeals, useOpenCard } from './use-crm';
-import { createProjectFromDeal, deleteRecord, type SectionProps } from './crm-actions';
+import { logActivity, useClients, useDeals, useOpenCard } from './use-crm';
+import { createProjectFromDeal, deleteRecord, ensureClient, type SectionProps } from './crm-actions';
 import { RecordCard } from './RecordCard';
 
 const DEAL_FIELDS: CardField[] = [
@@ -26,13 +26,15 @@ const DEAL_FIELDS: CardField[] = [
 const sourceLabel = (source: DealRow['source']) =>
   source === 'lead' ? 'Из заявки' : source === 'tender' ? 'Из тендера' : source === 'cold' ? 'Из холодной базы' : 'Вручную';
 
-export function AdminDeals({ staff, search, notify, focus, onFocusDone }: SectionProps) {
+export function AdminDeals({ staff, search, notify, focus, onFocusDone, onOpen }: SectionProps) {
   const { data, reload } = useDeals();
   const deals = data ?? [];
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
   const [openId, setOpenId] = useOpenCard('deal', focus, onFocusDone);
   const opened = deals.find(deal => deal.id === openId) ?? null;
+  const { data: clientData } = useClients();
+  const client = opened?.client_id ? (clientData ?? []).find(item => item.id === opened.client_id) ?? null : null;
 
   const visible = deals.filter(deal => `${deal.title} ${deal.company ?? ''}`.toLowerCase().includes(search.toLowerCase()));
   const closed = visible.filter(deal => !DEAL_FUNNEL.includes(deal.stage));
@@ -70,7 +72,11 @@ export function AdminDeals({ staff, search, notify, focus, onFocusDone }: Sectio
     const title = String(data.get('title') ?? '').trim();
     if (!title) return;
     const amount = String(data.get('amount') ?? '').trim();
+    const company = String(data.get('company') ?? '').trim();
+    const contact = String(data.get('contact') ?? '').trim();
+    const clientId = await ensureClient(staff, { name: company || title, ...contactParts(contact) }, `Из сделки: ${title}`);
     const { error } = await supabase.from('crm_deals').insert({
+      client_id: clientId,
       title,
       company: String(data.get('company') ?? '').trim() || null,
       contact: String(data.get('contact') ?? '').trim() || null,
@@ -140,9 +146,10 @@ export function AdminDeals({ staff, search, notify, focus, onFocusDone }: Sectio
       fields={DEAL_FIELDS}
       onSave={(patch, labels) => opened ? update(opened, patch as Partial<DealRow>, 'Изменил карточку', labels.join(', ')) : Promise.resolve(false)}
       {...(staff.isAdmin && opened ? { onDelete: () => { void remove(opened); } } : {})}
-      actions={opened?.stage === 'paid'
-        ? <Button className="crm-button" size="sm" disabled={busy} onClick={() => makeProject(opened)}>Создать проект</Button>
-        : null}
+      actions={<>
+        {client && <ClientLink name={client.name} onOpen={() => onOpen('clients', 'client', client.id)} />}
+        {opened?.stage === 'paid' && <Button className="crm-button" size="sm" disabled={busy} onClick={() => makeProject(opened)}>Создать проект</Button>}
+      </>}
       staff={staff}
     />
 

@@ -63,14 +63,17 @@ export function AdminTenders({ staff, search, notify, focus, onFocusDone }: Sect
 
   const toDeal = async (item: TenderRow) => {
     setBusy(true);
-    const dealId = await createDealFromRecord(staff, {
+    const created = await createDealFromRecord(staff, {
       title: item.title,
       contact: item.customer,
       source: 'tender',
       sourceId: item.id,
+      client: { name: item.customer?.trim() || item.title },
+      origin: `Из тендера: ${item.title}`,
     });
     setBusy(false);
-    if (!dealId) { notify('Не удалось создать сделку.'); return; }
+    if (!created) { notify('Не удалось создать сделку.'); return; }
+    const { dealId } = created;
     await supabase.from('crm_deals').update({ amount: item.amount }).eq('id', dealId);
     await update(item, { deal_id: dealId, status: 'won' }, 'Стала сделкой', item.title);
     notify('Сделка появилась в воронке.');
