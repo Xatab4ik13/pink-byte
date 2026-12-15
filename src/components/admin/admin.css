@@ -291,3 +291,67 @@
   .crm-app table{white-space:normal}
   .crm-app td,.crm-app th{font-size:11px}
 }
+
+/* ===== Карточка записи ===== */
+.crm-open{background:none;border:0;padding:0;margin:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.crm-open:hover strong,.crm-open:focus-visible strong{text-decoration:underline}
+.crm-step-note{display:block;font-size:10px;color:var(--muted-foreground);white-space:normal;max-width:220px}
+.crm-step-note.is-due{color:var(--crm-red);font-weight:700}
+.crm-app.crm-dialog.crm-card{max-width:940px;padding:22px 24px}
+.crm-card-head{display:flex;flex-direction:column;gap:4px;padding-right:26px}
+.crm-card-head h2{font-size:20px;line-height:1.25}
+.crm-card-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+.crm-card-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;margin-top:16px}
+.crm-card-form{display:flex;flex-direction:column;gap:14px;min-width:0}
+.crm-card-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.crm-card-fields .is-wide{grid-column:1/-1}
+.crm-card .crm-field{font-size:11px;gap:5px}
+.crm-card .crm-field input,.crm-card .crm-field textarea,.crm-card .crm-field select{font-size:13px;padding:8px 10px;height:auto;border-radius:7px;border:1px solid var(--border)}
+.crm-card-intro{background:var(--crm-soft);border-radius:8px;padding:11px 13px;font-size:12px;line-height:1.5}
+.crm-card-intro small{display:block;color:var(--muted-foreground);font-size:10px;margin-bottom:5px}
+.crm-card-intro p{white-space:pre-wrap;overflow-wrap:anywhere}
+.crm-card-step{background:var(--crm-lime-soft);border-radius:8px;padding:12px 13px}
+.crm-card-step h3{font-size:12px;margin-bottom:8px}
+.crm-card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.crm-app .crm-card-delete{color:var(--crm-red);gap:6px;font-size:11px}
+.crm-card-feed{display:flex;flex-direction:column;gap:10px;min-width:0;border-left:1px solid var(--border);padding-left:22px}
+.crm-card-feed h3{font-size:12px}
+.crm-card-comment{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.crm-card-comment textarea{width:100%;min-height:64px;resize:vertical;background:var(--background);border:1px solid var(--border);border-radius:7px;padding:8px 10px;font-size:13px;outline:none}
+.crm-card-comment textarea:focus{border-color:var(--muted-foreground)}
+.crm-card-history{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto}
+.crm-card-history li{font-size:11px;line-height:1.45}
+.crm-card-history li.is-comment{background:var(--crm-soft);border-radius:8px;padding:8px 10px;font-size:12px}
+.crm-card-history p{white-space:pre-wrap;overflow-wrap:anywhere}
+.crm-card-history small{color:var(--muted-foreground);font-size:10px}
+.crm-add-row{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:6px;margin-top:8px}
+.crm-stage-list .crm-inline-input{width:auto;min-width:0;margin-left:auto}
+.crm-project-meta .crm-inline-input{width:auto;min-width:0}
+.crm-project-meta label{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:var(--muted-foreground)}
+@media(max-width:700px){
+  .crm-app.crm-dialog.crm-card{padding:18px 16px}
+  .crm-card-body{grid-template-columns:minmax(0,1fr)}
+  .crm-card-fields{grid-template-columns:minmax(0,1fr)}
+  .crm-card-feed{border-left:0;padding-left:0;border-top:1px solid var(--border);padding-top:14px}
+  .crm-card .crm-field input,.crm-card .crm-field textarea,.crm-card .crm-field select,.crm-card-comment textarea{font-size:16px}
+  .crm-add-row{grid-template-columns:minmax(0,1fr)}
+}
+.crm-card-files{border:1px solid var(--border);border-radius:8px;padding:11px 13px}
+.crm-card-files-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.crm-card-files h3{font-size:12px}
+.crm-card-attach{font-size:11px;font-weight:600;padding:6px 10px;border:1px solid var(--border);border-radius:7px;background:var(--background)}
+.crm-card-attach svg{width:14px;height:14px}
+.crm-card-files ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.crm-card-files li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.crm-card-files li strong{display:block;font-size:12px;overflow-wrap:anywhere}
+.crm-card-files li small{display:block;font-size:10px;color:var(--muted-foreground)}
+.crm-open.crm-project-name>span:last-child{display:block;min-width:0}
+.crm-kanban .crm-open.crm-deal-heading{display:grid;width:100%}
+.crm-todo-filter{display:flex;gap:6px}
+.crm-timeline .crm-event{grid-template-columns:minmax(0,1fr) auto}
+.crm-app td .crm-open.crm-project-name{max-width:360px}
+.crm-app td .crm-open.crm-project-name small,.crm-app td .crm-open.crm-project-name strong{overflow:hidden;text-overflow:ellipsis}
+.crm-app td.crm-row-actions{display:table-cell;text-align:right;white-space:nowrap}
+.crm-app td.crm-row-actions>*{margin-left:6px}
+.crm-app td.crm-row-actions{position:sticky;right:0;background:var(--background);box-shadow:-10px 0 10px -8px color-mix(in oklab,var(--foreground) 12%,transparent)}
+@media(max-width:1250px){.crm-app td .crm-open.crm-project-name{max-width:230px}}

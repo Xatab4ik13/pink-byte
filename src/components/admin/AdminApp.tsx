@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link, useNavigate, useRouteContext, useSearch } from '@tanstack/react-router';
 import { supabase } from '@/integrations/supabase/client';
 import { canOpenSection, roleLabels } from './staff-access';
@@ -15,7 +15,8 @@ import { AdminProjects } from './AdminProjects';
 import { AdminSettings } from './AdminSettings';
 import { Notice } from './crm-ui';
 import { useLeads } from './use-crm';
-import { sectionLabels, type AdminSection } from './crm-model';
+import { sectionLabels, type ActivityEntity, type AdminSection } from './crm-model';
+import type { CardFocus } from './crm-actions';
 
 const navigation: { label: string; icon: typeof Folder; section: AdminSection }[] = [
   { label: 'Дашборд', icon: CalendarDays, section: 'today' },
@@ -42,7 +43,14 @@ export function AdminApp() {
   const [notice, setNotice] = useState('');
   const notify = (message: string) => setNotice(message);
   const activeLabel = sectionLabels[section];
-  const user = { id: staff.id, name: staff.name };
+  const user = { id: staff.id, name: staff.name, isAdmin: staff.role === 'admin' };
+  const [focus, setFocus] = useState<CardFocus | null>(null);
+  const clearFocus = useCallback(() => setFocus(null), []);
+  const openRecord = (target: AdminSection, entity: ActivityEntity, id: string) => {
+    setFocus({ entity, id });
+    void navigate({ to: '/admin', search: { section: target } });
+  };
+  const shared = { staff: user, search, notify, focus, onFocusDone: clearFocus };
 
   return <div className="crm-app">
     <aside className="crm-sidebar">
@@ -66,20 +74,20 @@ export function AdminApp() {
         {notifications && <div className="crm-notifications">
           <strong>Новые заявки без хозяина</strong>
           <div className="crm-requests">{requests.length === 0 && <p>Новых заявок нет.</p>}
-            {requests.slice(0, 6).map(item => <Link to="/admin" search={{ section: 'leads' }} key={item.id} className="crm-request" onClick={() => setNotifications(false)}>
+            {requests.slice(0, 6).map(item => <button type="button" key={item.id} className="crm-request" onClick={() => { setNotifications(false); openRecord('leads', 'lead', item.id); }}>
               <span><strong>{item.company?.trim() || item.name}</strong><em>{item.contact}</em></span>
-            </Link>)}
+            </button>)}
           </div>
         </div>}
       </header>
 
       <main className="crm-main">
-        <div hidden={section !== 'today'}><AdminToday search={search} /></div>
-        <div hidden={section !== 'leads'}><AdminLeads staff={user} search={search} notify={notify} /></div>
-        <div hidden={section !== 'tenders'}><AdminTenders staff={user} search={search} notify={notify} /></div>
-        <div hidden={section !== 'cold'}><AdminCold staff={user} search={search} notify={notify} /></div>
-        <div hidden={section !== 'deals'}><AdminDeals staff={user} search={search} notify={notify} /></div>
-        <div hidden={section !== 'projects'}><AdminProjects staff={user} search={search} notify={notify} /></div>
+        <div hidden={section !== 'today'}><AdminToday search={search} staff={user} onOpen={openRecord} /></div>
+        <div hidden={section !== 'leads'}><AdminLeads {...shared} /></div>
+        <div hidden={section !== 'tenders'}><AdminTenders {...shared} /></div>
+        <div hidden={section !== 'cold'}><AdminCold {...shared} /></div>
+        <div hidden={section !== 'deals'}><AdminDeals {...shared} /></div>
+        <div hidden={section !== 'projects'}><AdminProjects {...shared} /></div>
         <div hidden={section !== 'settings'}><AdminSettings /></div>
       </main>
     </div>

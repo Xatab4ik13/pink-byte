@@ -53,6 +53,9 @@ export type LeadRow = {
   owner_name: string | null;
   deal_id: string | null;
   source_kind: 'site_form' | 'site_brief' | 'manual';
+  notes: string | null;
+  next_step: string | null;
+  next_step_at: string | null;
 };
 
 // ---------- Тендеры ----------
@@ -90,6 +93,9 @@ export type TenderRow = {
   owner_id: string | null;
   owner_name: string | null;
   deal_id: string | null;
+  link: string | null;
+  next_step: string | null;
+  next_step_at: string | null;
 };
 
 // ---------- Холодная база ----------
@@ -118,6 +124,7 @@ export type ColdRow = {
   owner_id: string | null;
   owner_name: string | null;
   deal_id: string | null;
+  next_step: string | null;
 };
 
 // ---------- Сделки ----------
@@ -138,6 +145,18 @@ export const DEAL_STAGES: StatusOption<DealStage>[] = [
 /** Порядок воронки: только живые этапы, без «Отложено» и «Отказ». */
 export const DEAL_FUNNEL: DealStage[] = ['negotiations', 'spec', 'kp_sent', 'contract', 'awaiting_payment', 'paid'];
 
+export type DealService = 'site' | 'shop' | 'app' | 'crm' | 'ads' | 'other';
+export const DEAL_SERVICES: { value: DealService; label: string }[] = [
+  { value: 'site', label: 'Сайт' },
+  { value: 'shop', label: 'Интернет-магазин' },
+  { value: 'app', label: 'Приложение' },
+  { value: 'crm', label: 'CRM' },
+  { value: 'ads', label: 'Реклама и продвижение' },
+  { value: 'other', label: 'Другое' },
+];
+export const serviceLabel = (service: DealService | null) =>
+  DEAL_SERVICES.find(item => item.value === service)?.label ?? 'Не указана';
+
 export type DealSource = 'lead' | 'tender' | 'cold' | 'manual';
 
 export type DealRow = {
@@ -153,6 +172,10 @@ export type DealRow = {
   owner_name: string | null;
   source: DealSource;
   source_id: string | null;
+  notes: string | null;
+  next_step: string | null;
+  next_step_at: string | null;
+  service: DealService | null;
 };
 
 // ---------- Проекты ----------
@@ -285,3 +308,86 @@ export const unownedLeads = (leads: LeadRow[]) => leads.filter(lead => !lead.own
 export const paidTotal = (deals: DealRow[]) => deals.filter(deal => deal.stage === 'paid').reduce((sum, deal) => sum + (deal.amount ?? 0), 0);
 export const waitingTotal = (deals: DealRow[]) =>
   deals.filter(deal => deal.stage === 'contract' || deal.stage === 'awaiting_payment').reduce((sum, deal) => sum + (deal.amount ?? 0), 0);
+
+// ---------- Следующий шаг ----------
+/** Шаг пора делать: его дата сегодня или уже прошла. */
+export function isStepDue(value: string | null | undefined, today = new Date()) {
+  const left = daysLeft(value, today);
+  return left !== null && left <= 0;
+}
+
+const LEAD_CLOSED: LeadStatus[] = ['deal', 'not_client'];
+const TENDER_CLOSED: TenderStatus[] = ['won', 'not_participating', 'lost'];
+const DEAL_CLOSED: DealStage[] = ['paid', 'refused'];
+
+/** Заявки, тендеры и сделки, по которым сегодня или раньше назначен следующий шаг; закрытые записи не напоминают. */
+export const dueLeadSteps = (leads: LeadRow[], today = new Date()) =>
+  leads.filter(item => isStepDue(item.next_step_at, today) && !LEAD_CLOSED.includes(item.status));
+export const dueTenderSteps = (tenders: TenderRow[], today = new Date()) =>
+  tenders.filter(item => isStepDue(item.next_step_at, today) && !TENDER_CLOSED.includes(item.status));
+export const dueDealSteps = (deals: DealRow[], today = new Date()) =>
+  deals.filter(item => isStepDue(item.next_step_at, today) && !DEAL_CLOSED.includes(item.stage));
+
+// ---------- Карточка записи ----------
+export type CardField = {
+  key: string;
+  label: string;
+  type?: 'text' | 'textarea' | 'number' | 'date' | 'select' | 'url';
+  options?: { value: string; label: string }[];
+  required?: boolean;
+  wide?: boolean;
+  /** Поля группы step показываются в блоке «Следующий шаг». */
+  group?: 'step';
+};
+export type CardPatch = Record<string, string | number | null>;
+
+export const cardValues = (record: object, fields: CardField[]): Record<string, string> => {
+  const source = record as Record<string, unknown>;
+  return Object.fromEntries(fields.map(field => {
+    const value = source[field.key];
+    return [field.key, value === null || value === undefined ? '' : String(value)];
+  }));
+};
+
+/** Что изменилось в карточке: пустое поле становится null, сумма числом; обязательное поле нельзя очистить. */
+export function cardPatch(fields: CardField[], saved: Record<string, string>, draft: Record<string, string>):
+  { patch: CardPatch; labels: string[] } | { error: string } {
+  const patch: CardPatch = {};
+  const labels: string[] = [];
+  for (const field of fields) {
+    const next = (draft[field.key] ?? '').trim();
+    if (next === (saved[field.key] ?? '').trim()) continue;
+    if (field.required && !next) return { error: `Заполните поле «${field.label}».` };
+    if (field.type === 'number') {
+      const amount = Number(next.replace(/\s/g, '').replace(',', '.'));
+      if (next && !Number.isFinite(amount)) return { error: `В поле «${field.label}» должно быть число.` };
+      patch[field.key] = next ? amount : null;
+    } else {
+      patch[field.key] = next || null;
+    }
+    labels.push(field.label);
+  }
+  return { patch, labels };
+}
+
+// ---------- Услуги ----------
+export type ServiceStat = { service: DealService | null; label: string; deals: number; money: number };
+
+/** Сделки и полученные деньги по каждой услуге; сделки без услуги идут отдельной строкой, пустые строки не показываем. */
+export function serviceStats(deals: DealRow[]): ServiceStat[] {
+  const keys: (DealService | null)[] = [...DEAL_SERVICES.map(item => item.value), null];
+  return keys.map(service => {
+    const own = deals.filter(deal => (deal.service ?? null) === service);
+    return {
+      service,
+      label: serviceLabel(service),
+      deals: own.length,
+      money: own.filter(deal => deal.stage === 'paid').reduce((sum, deal) => sum + (deal.amount ?? 0), 0),
+    };
+  }).filter(item => item.deals > 0);
+}
+
+export type FileRow = { id: string; created_at: string; name: string; path: string; size: number; uploaded_name: string | null };
+export const MAX_CRM_FILE_BYTES = 25 * 1024 * 1024;
+export const fileSize = (bytes: number) =>
+  bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} МБ` : `${Math.max(1, Math.round(bytes / 1024))} КБ`;

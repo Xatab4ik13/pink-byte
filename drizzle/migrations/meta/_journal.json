@@ -36,6 +36,20 @@
       "when": 1797359174582,
       "tag": "0004_create_crm_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797360120391,
+      "tag": "0005_crm_record_cards",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797360245480,
+      "tag": "0006_crm_files_and_service",
+      "breakpoints": true
     }
   ]
 }

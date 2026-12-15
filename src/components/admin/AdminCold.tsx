@@ -3,9 +3,19 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Plus, Upload } from 'lucide-react';
 import { CrmDialog, Empty, OwnerTag, Panel, StatusFilter, StatusSelect, Toolbar } from './crm-ui';
-import { COLD_STATUSES, formatDate, isPastDate, type ColdRow, type ColdStatus } from './crm-model';
-import { logActivity, useCold } from './use-crm';
-import { createDealFromRecord, type StaffUser } from './crm-actions';
+import { COLD_STATUSES, formatDate, isPastDate, statusOption, type CardField, type ColdRow, type ColdStatus } from './crm-model';
+import { logActivity, useCold, useOpenCard } from './use-crm';
+import { createDealFromRecord, deleteRecord, type SectionProps } from './crm-actions';
+import { RecordCard } from './RecordCard';
+
+const COLD_FIELDS: CardField[] = [
+  { key: 'name', label: 'Компания', required: true, wide: true },
+  { key: 'contact', label: 'Контакт' },
+  { key: 'region', label: 'Регион' },
+  { key: 'notes', label: 'Заметки', type: 'textarea' },
+  { key: 'next_step', label: 'Что сделать', group: 'step' },
+  { key: 'next_contact_at', label: 'Следующее касание', type: 'date', group: 'step' },
+];
 
 const NAME_KEYS = ['название', 'наименование', 'компания', 'name', 'company'];
 const CONTACT_KEYS = ['контакт', ' контакт', 'контакты', 'contact', 'email', 'почта', 'телефон', 'phone'];
@@ -22,12 +32,14 @@ const textOf = (row: Record<string, unknown>, keys: string[]) => {
   return '';
 };
 
-export function AdminCold({ staff, search, notify }: { staff: StaffUser; search: string; notify: (message: string) => void }) {
+export function AdminCold({ staff, search, notify, focus, onFocusDone }: SectionProps) {
   const { data, reload } = useCold();
   const companies = data ?? [];
   const [filter, setFilter] = useState<ColdStatus | 'all'>('all');
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [openId, setOpenId] = useOpenCard('cold', focus, onFocusDone);
+  const opened = companies.find(item => item.id === openId) ?? null;
 
   const counts = useMemo(
     () => Object.fromEntries(COLD_STATUSES.map(status => [status.value, companies.filter(item => item.status === status.value).length])),
@@ -41,8 +53,18 @@ export function AdminCold({ staff, search, notify }: { staff: StaffUser; search:
 
   const update = async (item: ColdRow, patch: Partial<ColdRow>, action: string, detail?: string) => {
     const { error } = await supabase.from('crm_cold_companies').update(patch).eq('id', item.id);
-    if (error) { notify('Не удалось сохранить изменение.'); return; }
+    if (error) { notify('Не удалось сохранить изменение.'); return false; }
     await logActivity(staff, 'cold', item.id, action, detail ?? null);
+    void reload();
+    return true;
+  };
+
+  const setStatus = (item: ColdRow, status: ColdStatus) => update(item, { status }, 'Сменил статус', statusOption(COLD_STATUSES, status).label);
+
+  const remove = async (item: ColdRow) => {
+    if (!(await deleteRecord('crm_cold_companies', item.id))) { notify('Удалять записи может только главный админ.'); return; }
+    setOpenId(null);
+    notify('Компания удалена.');
     void reload();
   };
 
@@ -129,15 +151,16 @@ export function AdminCold({ staff, search, notify }: { staff: StaffUser; search:
         <table>
           <thead><tr><th>Компания</th><th>Регион</th><th>Статус</th><th>Следующее касание</th><th>Кто ведёт</th><th /></tr></thead>
           <tbody>{visible.map(item => <tr key={item.id}>
-            <td><div className="crm-project-name"><span className="crm-avatar">{item.name.slice(0, 1).toUpperCase()}</span>
-              <div><strong>{item.name}</strong><small>{item.contact ?? 'Контакт не указан'}{item.notes ? ` · ${item.notes.slice(0, 60)}` : ''}</small></div></div></td>
+            <td><button type="button" className="crm-open crm-project-name" onClick={() => setOpenId(item.id)}><span className="crm-avatar">{item.name.slice(0, 1).toUpperCase()}</span>
+              <span><strong>{item.name}</strong><small>{item.contact ?? 'Контакт не указан'}{item.notes ? ` · ${item.notes.slice(0, 60)}` : ''}</small></span></button></td>
             <td>{item.region ?? '—'}</td>
-            <td><StatusSelect options={COLD_STATUSES} value={item.status} label={`Статус компании ${item.name}`} onChange={status => update(item, { status }, 'Сменил статус', status)} /></td>
+            <td><StatusSelect options={COLD_STATUSES} value={item.status} label={`Статус компании ${item.name}`} onChange={status => setStatus(item, status)} /></td>
             <td>{item.next_contact_at
-              ? <span className={`crm-badge ${isPastDate(item.next_contact_at) ? 'crm-badge-red' : 'crm-badge-yellow'}`}>{formatDate(item.next_contact_at)}</span>
+              ? <><span className={`crm-badge ${isPastDate(item.next_contact_at) ? 'crm-badge-red' : 'crm-badge-yellow'}`}>{formatDate(item.next_contact_at)}</span>{item.next_step && <span className="crm-step-note">{item.next_step}</span>}</>
               : <span className="crm-subtle">Не назначено</span>}</td>
             <td><OwnerTag name={item.owner_name} /></td>
             <td className="crm-row-actions">
+              <Button variant="outline" size="sm" onClick={() => setOpenId(item.id)}>Открыть</Button>
               {!item.owner_id && <Button variant="outline" size="sm" onClick={() => claim(item)}>Взять в работу</Button>}
               {!item.deal_id && item.status === 'interested' && <Button className="crm-button" size="sm" disabled={busy} onClick={() => toDeal(item)}>В сделку</Button>}
             </td>
@@ -146,6 +169,25 @@ export function AdminCold({ staff, search, notify }: { staff: StaffUser; search:
         {visible.length === 0 && <Empty text="Компаний в этом списке нет" />}
       </div>
     </Panel>
+
+    <RecordCard
+      record={opened}
+      onClose={() => setOpenId(null)}
+      entity="cold"
+      title={opened?.name ?? ''}
+      subtitle={opened ? [opened.region, opened.contact].filter(Boolean).join(' · ') || 'Холодная база' : ''}
+      statusOptions={COLD_STATUSES}
+      status={opened?.status ?? 'untouched'}
+      onStatus={status => { if (opened) void setStatus(opened, status); }}
+      onClaim={() => { if (opened) void claim(opened); }}
+      fields={COLD_FIELDS}
+      onSave={(patch, labels) => opened ? update(opened, patch as Partial<ColdRow>, 'Изменил карточку', labels.join(', ')) : Promise.resolve(false)}
+      {...(staff.isAdmin && opened ? { onDelete: () => { void remove(opened); } } : {})}
+      actions={opened && !opened.deal_id && opened.status === 'interested'
+        ? <Button className="crm-button" size="sm" disabled={busy} onClick={() => toDeal(opened)}>В сделку</Button>
+        : opened?.deal_id ? <span className="crm-badge crm-badge-violet">Сделка в воронке</span> : null}
+      staff={staff}
+    />
 
     <CrmDialog open={creating} onOpenChange={setCreating} title="Новая компания">
       <form className="crm-create-form" onSubmit={create}>

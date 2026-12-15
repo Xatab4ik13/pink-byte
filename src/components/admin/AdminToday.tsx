@@ -1,21 +1,32 @@
-import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { IconArrow as ArrowRight } from './crm-icons';
 import { Empty, Panel } from './crm-ui';
 import {
-  channelStats, daysLeft, formatDate, formatDateTime, money, overdueContacts,
-  paidTotal, unownedLeads, upcomingTenders, waitingTotal,
+  channelStats, daysLeft, dueDealSteps, dueLeadSteps, dueTenderSteps, formatDate, formatDateTime, money,
+  overdueContacts, paidTotal, serviceStats, unownedLeads, upcomingTenders, waitingTotal,
+  type ActivityEntity, type AdminSection,
 } from './crm-model';
 import { useActivities, useCold, useDeals, useLeads, useTenders } from './use-crm';
+import type { StaffUser } from './crm-actions';
 
-type Todo = { key: string; title: string; note: string; section: 'leads' | 'tenders' | 'cold'; tone: 'red' | 'yellow' | 'lime' };
+type Todo = {
+  key: string; title: string; note: string; tone: 'red' | 'yellow' | 'lime';
+  section: AdminSection; entity: ActivityEntity; id: string; ownerId: string | null;
+};
 
-export function AdminToday({ search }: { search: string }) {
+const stepNote = (step: string | null, date: string | null) => `${step ?? 'Связаться'} · ${formatDate(date)}`;
+const stepTone = (date: string | null) => ((daysLeft(date) ?? 0) < 0 ? 'red' as const : 'yellow' as const);
+
+export function AdminToday({ search, staff, onOpen }: {
+  search: string; staff: StaffUser; onOpen: (section: AdminSection, entity: ActivityEntity, id: string) => void;
+}) {
   const { data: leadData } = useLeads();
   const { data: tenderData } = useTenders();
   const { data: coldData } = useCold();
   const { data: dealData } = useDeals();
   const { data: activityData } = useActivities();
+  const [onlyMine, setOnlyMine] = useState(false);
 
   const leads = leadData ?? [];
   const tenders = tenderData ?? [];
@@ -27,14 +38,20 @@ export function AdminToday({ search }: { search: string }) {
   const late = overdueContacts(cold);
   const deadlines = upcomingTenders(tenders).filter(item => (daysLeft(item.deadline) ?? 99) <= 7);
   const stats = channelStats(leads, deals);
+  const services = serviceStats(deals);
 
   const todos: Todo[] = [
-    ...homeless.map(lead => ({ key: `lead-${lead.id}`, title: `Новая заявка: ${lead.company?.trim() || lead.name}`, note: lead.contact, section: 'leads' as const, tone: 'lime' as const })),
-    ...deadlines.map(item => ({ key: `tender-${item.id}`, title: `Тендер: ${item.title}`, note: `Срок подачи ${formatDate(item.deadline)}`, section: 'tenders' as const, tone: 'red' as const })),
-    ...late.map(item => ({ key: `cold-${item.id}`, title: `Касание: ${item.name}`, note: `Назначено на ${formatDate(item.next_contact_at)}`, section: 'cold' as const, tone: 'yellow' as const })),
+    ...homeless.map(lead => ({ key: `lead-${lead.id}`, title: `Новая заявка: ${lead.company?.trim() || lead.name}`, note: lead.contact, tone: 'lime' as const, section: 'leads' as const, entity: 'lead' as const, id: lead.id, ownerId: lead.owner_id })),
+    ...dueLeadSteps(leads).map(lead => ({ key: `lead-step-${lead.id}`, title: `Заявка: ${lead.company?.trim() || lead.name}`, note: stepNote(lead.next_step, lead.next_step_at), tone: stepTone(lead.next_step_at), section: 'leads' as const, entity: 'lead' as const, id: lead.id, ownerId: lead.owner_id })),
+    ...deadlines.map(item => ({ key: `tender-${item.id}`, title: `Тендер: ${item.title}`, note: `Срок подачи ${formatDate(item.deadline)}`, tone: 'red' as const, section: 'tenders' as const, entity: 'tender' as const, id: item.id, ownerId: item.owner_id })),
+    ...dueTenderSteps(tenders).map(item => ({ key: `tender-step-${item.id}`, title: `Тендер: ${item.title}`, note: stepNote(item.next_step, item.next_step_at), tone: stepTone(item.next_step_at), section: 'tenders' as const, entity: 'tender' as const, id: item.id, ownerId: item.owner_id })),
+    ...late.map(item => ({ key: `cold-${item.id}`, title: `Касание: ${item.name}`, note: stepNote(item.next_step, item.next_contact_at), tone: 'yellow' as const, section: 'cold' as const, entity: 'cold' as const, id: item.id, ownerId: item.owner_id })),
+    ...dueDealSteps(deals).map(deal => ({ key: `deal-step-${deal.id}`, title: `Сделка: ${deal.title}`, note: stepNote(deal.next_step, deal.next_step_at), tone: stepTone(deal.next_step_at), section: 'deals' as const, entity: 'deal' as const, id: deal.id, ownerId: deal.owner_id })),
   ];
 
-  const visibleTodos = todos.filter(item => `${item.title} ${item.note}`.toLowerCase().includes(search.toLowerCase()));
+  const visibleTodos = todos.filter(item =>
+    (!onlyMine || !item.ownerId || item.ownerId === staff.id)
+    && `${item.title} ${item.note}`.toLowerCase().includes(search.toLowerCase()));
 
   const metrics = [
     { label: 'Заявки без хозяина', value: String(homeless.length), note: `всего заявок ${leads.length}` },
@@ -53,25 +70,42 @@ export function AdminToday({ search }: { search: string }) {
     </div>)}</div>
 
     <div className="crm-dashboard-main">
-      <Panel title={`Нужно сделать сегодня · ${visibleTodos.length}`} className="crm-tasks crm-reveal">
+      <Panel title={`Нужно сделать сегодня · ${visibleTodos.length}`} className="crm-tasks crm-reveal" action={<div className="crm-tabs crm-todo-filter">
+        <Button variant="ghost" size="sm" aria-pressed={!onlyMine} onClick={() => setOnlyMine(false)}>Все</Button>
+        <Button variant="ghost" size="sm" aria-pressed={onlyMine} onClick={() => setOnlyMine(true)}>Мои и ничьи</Button>
+      </div>}>
         {visibleTodos.length === 0 && <Empty text="Срочных дел нет" />}
         <div className="crm-todo-list">{visibleTodos.map(item => <div className={`crm-todo crm-todo-${item.tone}`} key={item.key}>
           <div><strong>{item.title}</strong><small>{item.note}</small></div>
-          <Button variant="outline" size="sm" asChild><Link to="/admin" search={{ section: item.section }}>Открыть<ArrowRight /></Link></Button>
+          <Button variant="outline" size="sm" onClick={() => onOpen(item.section, item.entity, item.id)}>Открыть<ArrowRight /></Button>
         </div>)}</div>
       </Panel>
 
-      <Panel title="Каналы" className="crm-reveal">
-        <div className="crm-table-wrap"><table>
-          <thead><tr><th>Канал</th><th>Заявки</th><th>Сделки</th><th>Деньги</th></tr></thead>
-          <tbody>{stats.map(item => <tr key={item.channel}>
-            <td><strong>{item.label}</strong></td>
-            <td>{item.leads}</td>
-            <td>{item.deals}</td>
-            <td>{money(item.money)}</td>
-          </tr>)}</tbody>
-        </table></div>
-      </Panel>
+      <div className="crm-section">
+        <Panel title="Каналы" className="crm-reveal">
+          <div className="crm-table-wrap"><table>
+            <thead><tr><th>Канал</th><th>Заявки</th><th>Сделки</th><th>Деньги</th></tr></thead>
+            <tbody>{stats.map(item => <tr key={item.channel}>
+              <td><strong>{item.label}</strong></td>
+              <td>{item.leads}</td>
+              <td>{item.deals}</td>
+              <td>{money(item.money)}</td>
+            </tr>)}</tbody>
+          </table></div>
+        </Panel>
+
+        <Panel title="Услуги" className="crm-reveal">
+          {services.length === 0 && <Empty text="Сделок пока нет" />}
+          {services.length > 0 && <div className="crm-table-wrap"><table>
+            <thead><tr><th>Услуга</th><th>Сделки</th><th>Получено</th></tr></thead>
+            <tbody>{services.map(item => <tr key={item.label}>
+              <td><strong>{item.label}</strong></td>
+              <td>{item.deals}</td>
+              <td>{money(item.money)}</td>
+            </tr>)}</tbody>
+          </table></div>}
+        </Panel>
+      </div>
     </div>
 
     <Panel title="Последние изменения" className="crm-reveal">

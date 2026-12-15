@@ -8,19 +8,20 @@ import {
 const lead = (over: Partial<LeadRow>): LeadRow => ({
   id: "l1", created_at: "2026-12-01T10:00:00Z", name: "Иван", contact: "ivan@mail.ru",
   company: null, message: null, channel: "direct", status: "new",
-  owner_id: null, owner_name: null, deal_id: null, source_kind: "site_form", ...over,
+  owner_id: null, owner_name: null, deal_id: null, source_kind: "site_form",
+  notes: null, next_step: null, next_step_at: null, ...over,
 });
 
 const deal = (over: Partial<DealRow>): DealRow => ({
   id: "d1", created_at: "2026-12-01T10:00:00Z", title: "Сайт", company: null, contact: null,
   amount: 100000, stage: "paid", refuse_reason: null, owner_id: null, owner_name: null,
-  source: "lead", source_id: "l1", ...over,
+  source: "lead", source_id: "l1", notes: null, next_step: null, next_step_at: null, service: null, ...over,
 });
 
 const cold = (over: Partial<ColdRow>): ColdRow => ({
   id: "c1", created_at: "2026-12-01T10:00:00Z", name: "Ромашка", contact: null, region: null,
   notes: null, status: "call_later", next_contact_at: "2026-12-01", owner_id: null, owner_name: null,
-  deal_id: null, ...over,
+  deal_id: null, next_step: null, ...over,
 });
 
 describe("форматирование", () => {
@@ -76,5 +77,55 @@ describe("разделы CRM", () => {
     expect(parseAdminSection("agents")).toBe("today");
     expect(parseAdminSection("leads")).toBe("leads");
     expect(parseAdminSection(undefined)).toBe("today");
+  });
+});
+
+import { cardPatch, dueDealSteps, dueLeadSteps, isStepDue, serviceStats, type CardField } from "@/components/admin/crm-model";
+
+describe("следующий шаг", () => {
+  const today = new Date(2026, 11, 15);
+  it("напоминает сегодня и после срока, но не заранее", () => {
+    expect(isStepDue("2026-12-15", today)).toBe(true);
+    expect(isStepDue("2026-12-10", today)).toBe(true);
+    expect(isStepDue("2026-12-16", today)).toBe(false);
+    expect(isStepDue(null, today)).toBe(false);
+  });
+  it("не напоминает о закрытых заявках и сделках", () => {
+    const step = { notes: null, next_step: "Позвонить", next_step_at: "2026-12-14" };
+    expect(dueLeadSteps([lead({ ...step }), lead({ id: "l2", status: "not_client", ...step })], today).map(item => item.id)).toEqual(["l1"]);
+    expect(dueDealSteps([deal({ stage: "kp_sent", service: null, ...step }), deal({ id: "d2", stage: "paid", service: null, ...step })], today).map(item => item.id)).toEqual(["d1"]);
+  });
+});
+
+describe("услуги", () => {
+  it("считает сделки по услуге, а деньги только по оплаченным", () => {
+    const base = { notes: null, next_step: null, next_step_at: null };
+    const stats = serviceStats([
+      deal({ ...base, service: "site", stage: "paid", amount: 100000 }),
+      deal({ ...base, id: "d2", service: "site", stage: "contract", amount: 50000 }),
+      deal({ ...base, id: "d3", service: null, stage: "paid", amount: 30000 }),
+    ]);
+    expect(stats).toEqual([
+      { service: "site", label: "Сайт", deals: 2, money: 100000 },
+      { service: null, label: "Не указана", deals: 1, money: 30000 },
+    ]);
+  });
+});
+
+describe("карточка записи", () => {
+  const fields: CardField[] = [
+    { key: "name", label: "Имя", required: true },
+    { key: "amount", label: "Сумма", type: "number" },
+    { key: "notes", label: "Заметки", type: "textarea" },
+  ];
+  const saved = { name: "Иван", amount: "100000", notes: "старое" };
+  it("сохраняет только изменённые поля: пустое как null, сумму числом", () => {
+    expect(cardPatch(fields, saved, { name: "Иван", amount: "120 000", notes: " " })).toEqual({
+      patch: { amount: 120000, notes: null }, labels: ["Сумма", "Заметки"],
+    });
+  });
+  it("не даёт очистить обязательное поле и ввести не число", () => {
+    expect(cardPatch(fields, saved, { ...saved, name: "" })).toEqual({ error: "Заполните поле «Имя»." });
+    expect(cardPatch(fields, saved, { ...saved, amount: "много" })).toEqual({ error: "В поле «Сумма» должно быть число." });
   });
 });

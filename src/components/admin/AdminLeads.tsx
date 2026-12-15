@@ -3,17 +3,37 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { CrmDialog, Empty, OwnerTag, Panel, StatusFilter, StatusSelect, Toolbar } from './crm-ui';
-import { LEAD_CHANNELS, LEAD_STATUSES, channelLabel, formatDateTime, type LeadChannel, type LeadRow, type LeadStatus } from './crm-model';
-import { logActivity, useLeads } from './use-crm';
-import { createDealFromRecord, type StaffUser } from './crm-actions';
+import {
+  LEAD_CHANNELS, LEAD_STATUSES, channelLabel, formatDate, formatDateTime, isStepDue, statusOption,
+  type CardField, type LeadChannel, type LeadRow, type LeadStatus,
+} from './crm-model';
+import { logActivity, useLeads, useOpenCard } from './use-crm';
+import { createDealFromRecord, deleteRecord, type SectionProps } from './crm-actions';
+import { RecordCard } from './RecordCard';
 
-export function AdminLeads({ staff, search, notify }: { staff: StaffUser; search: string; notify: (message: string) => void }) {
+const SOURCE_LABELS: Record<LeadRow['source_kind'], string> = {
+  site_form: 'Форма на сайте', site_brief: 'Квиз «Обсудить проект»', manual: 'Добавили вручную',
+};
+
+const LEAD_FIELDS: CardField[] = [
+  { key: 'name', label: 'Имя', required: true },
+  { key: 'contact', label: 'Контакт', required: true },
+  { key: 'company', label: 'Компания' },
+  { key: 'channel', label: 'Канал', type: 'select', options: LEAD_CHANNELS },
+  { key: 'notes', label: 'Заметки', type: 'textarea' },
+  { key: 'next_step', label: 'Что сделать', group: 'step' },
+  { key: 'next_step_at', label: 'Когда', type: 'date', group: 'step' },
+];
+
+export function AdminLeads({ staff, search, notify, focus, onFocusDone }: SectionProps) {
   const { data, reload } = useLeads();
   const leads = data ?? [];
   const [filter, setFilter] = useState<LeadStatus | 'all'>('all');
   const [channel, setChannel] = useState<LeadChannel | 'all'>('all');
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [openId, setOpenId] = useOpenCard('lead', focus, onFocusDone);
+  const opened = leads.find(lead => lead.id === openId) ?? null;
 
   const counts = useMemo(
     () => Object.fromEntries(LEAD_STATUSES.map(status => [status.value, leads.filter(lead => lead.status === status.value).length])),
@@ -28,8 +48,18 @@ export function AdminLeads({ staff, search, notify }: { staff: StaffUser; search
 
   const update = async (lead: LeadRow, patch: Partial<LeadRow>, action: string, detail?: string) => {
     const { error } = await supabase.from('crm_leads').update(patch).eq('id', lead.id);
-    if (error) { notify('Не удалось сохранить изменение.'); return; }
+    if (error) { notify('Не удалось сохранить изменение.'); return false; }
     await logActivity(staff, 'lead', lead.id, action, detail ?? null);
+    void reload();
+    return true;
+  };
+
+  const setStatus = (lead: LeadRow, status: LeadStatus) => update(lead, { status }, 'Сменил статус', statusOption(LEAD_STATUSES, status).label);
+
+  const remove = async (lead: LeadRow) => {
+    if (!(await deleteRecord('crm_leads', lead.id))) { notify('Удалять записи может только главный админ.'); return; }
+    setOpenId(null);
+    notify('Заявка удалена.');
     void reload();
   };
 
@@ -92,26 +122,49 @@ export function AdminLeads({ staff, search, notify }: { staff: StaffUser; search
     <Panel title={`Заявки · ${visible.length}`}>
       <div className="crm-table-wrap">
         <table>
-          <thead><tr><th>Заявка</th><th>Канал</th><th>Статус</th><th>Кто ведёт</th><th>Когда</th><th /></tr></thead>
+          <thead><tr><th>Заявка</th><th>Канал</th><th>Статус</th><th>Следующий шаг</th><th>Кто ведёт</th><th>Когда</th><th /></tr></thead>
           <tbody>{visible.map(lead => <tr key={lead.id}>
             <td>
-              <div className="crm-project-name"><span className="crm-avatar">{lead.name.slice(0, 1).toUpperCase()}</span>
-                <div><strong>{lead.company?.trim() || lead.name}</strong><small>{lead.contact}{lead.message ? ` · ${lead.message.slice(0, 80)}` : ''}</small></div>
-              </div>
+              <button type="button" className="crm-open crm-project-name" onClick={() => setOpenId(lead.id)}><span className="crm-avatar">{lead.name.slice(0, 1).toUpperCase()}</span>
+                <span><strong>{lead.company?.trim() || lead.name}</strong><small>{lead.contact}{lead.message ? ` · ${lead.message.slice(0, 80)}` : ''}</small></span>
+              </button>
             </td>
             <td><span className="crm-badge crm-badge-neutral">{channelLabel(lead.channel)}</span></td>
-            <td><StatusSelect options={LEAD_STATUSES} value={lead.status} label={`Статус заявки ${lead.name}`} onChange={status => update(lead, { status }, 'Сменил статус', status)} /></td>
+            <td><StatusSelect options={LEAD_STATUSES} value={lead.status} label={`Статус заявки ${lead.name}`} onChange={status => setStatus(lead, status)} /></td>
+            <td>{lead.next_step || lead.next_step_at
+              ? <span className={`crm-step-note ${isStepDue(lead.next_step_at) ? 'is-due' : ''}`}>{lead.next_step ?? 'Связаться'}{lead.next_step_at ? ` · ${formatDate(lead.next_step_at)}` : ''}</span>
+              : <span className="crm-subtle">Не назначен</span>}</td>
             <td><OwnerTag name={lead.owner_name} /></td>
             <td><small className="crm-subtle">{formatDateTime(lead.created_at)}</small></td>
             <td className="crm-row-actions">
+              <Button variant="outline" size="sm" onClick={() => setOpenId(lead.id)}>Открыть</Button>
               {!lead.owner_id && <Button variant="outline" size="sm" onClick={() => claim(lead)}>Взять в работу</Button>}
-              {!lead.deal_id && lead.status !== 'deal' && <Button className="crm-button" size="sm" disabled={busy} onClick={() => toDeal(lead)}>В сделку</Button>}
             </td>
           </tr>)}</tbody>
         </table>
         {visible.length === 0 && <Empty text="Заявок в этом списке нет" />}
       </div>
     </Panel>
+
+    <RecordCard
+      record={opened}
+      onClose={() => setOpenId(null)}
+      entity="lead"
+      title={opened ? opened.company?.trim() || opened.name : ''}
+      subtitle={opened ? `${channelLabel(opened.channel)} · ${SOURCE_LABELS[opened.source_kind]} · ${formatDateTime(opened.created_at)}` : ''}
+      statusOptions={LEAD_STATUSES}
+      status={opened?.status ?? 'new'}
+      onStatus={status => { if (opened) void setStatus(opened, status); }}
+      onClaim={() => { if (opened) void claim(opened); }}
+      fields={LEAD_FIELDS}
+      onSave={(patch, labels) => opened ? update(opened, patch as Partial<LeadRow>, 'Изменил карточку', labels.join(', ')) : Promise.resolve(false)}
+      {...(staff.isAdmin && opened ? { onDelete: () => { void remove(opened); } } : {})}
+      intro={opened?.message ? <div className="crm-card-intro"><small>Что написал клиент</small><p>{opened.message}</p></div> : null}
+      actions={opened && !opened.deal_id && opened.status !== 'deal'
+        ? <Button className="crm-button" size="sm" disabled={busy} onClick={() => toDeal(opened)}>В сделку</Button>
+        : opened?.deal_id ? <span className="crm-badge crm-badge-violet">Сделка в воронке</span> : null}
+      staff={staff}
+    />
 
     <CrmDialog open={creating} onOpenChange={setCreating} title="Новая заявка">
       <form className="crm-create-form" onSubmit={create}>

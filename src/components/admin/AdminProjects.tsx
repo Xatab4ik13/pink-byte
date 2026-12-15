@@ -5,11 +5,10 @@ import { Plus } from 'lucide-react';
 import { CrmDialog, Empty, Panel, StatusSelect } from './crm-ui';
 import { PROJECT_STAGES, formatDate, isPastDate, money, type ProjectWithDetails } from './crm-model';
 import { logActivity, useProjects } from './use-crm';
-import type { StaffUser } from './crm-actions';
+import { DEFAULT_PROJECT_STAGES, deleteRecord, type SectionProps } from './crm-actions';
+import { RecordFiles } from './RecordFiles';
 
-const DEFAULT_STAGES = ['Старт', 'Дизайн', 'Разработка', 'Проверка', 'Сдан'];
-
-export function AdminProjects({ staff, search, notify }: { staff: StaffUser; search: string; notify: (message: string) => void }) {
+export function AdminProjects({ staff, search, notify }: SectionProps) {
   const { data, reload } = useProjects();
   const projects = data ?? [];
   const [creating, setCreating] = useState(false);
@@ -37,6 +36,41 @@ export function AdminProjects({ staff, search, notify }: { staff: StaffUser; sea
     void reload();
   };
 
+  const setField = async (project: ProjectWithDetails, patch: { deadline?: string | null; amount?: number | null }, action: string) => {
+    const { error } = await supabase.from('crm_projects').update(patch).eq('id', project.id);
+    if (error) { notify('Не удалось сохранить проект.'); return; }
+    await logActivity(staff, 'project', project.id, action, project.name);
+    void reload();
+  };
+
+  const setStageDue = async (project: ProjectWithDetails, id: string, due: string) => {
+    const { error } = await supabase.from('crm_project_stages').update({ due: due || null }).eq('id', id);
+    if (error) { notify('Не удалось сохранить срок.'); return; }
+    await logActivity(staff, 'project', project.id, 'Изменил срок этапа', project.name);
+    void reload();
+  };
+
+  const addPayment = async (project: ProjectWithDetails, event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const name = String(data.get('name') ?? '').trim();
+    const amount = Number(String(data.get('amount') ?? '').trim());
+    if (!name || !Number.isFinite(amount) || amount <= 0) { notify('Укажите название платежа и сумму.'); return; }
+    const { error } = await supabase.from('crm_payments').insert({ project_id: project.id, name, amount });
+    if (error) { notify('Не удалось добавить платёж.'); return; }
+    form.reset();
+    await logActivity(staff, 'project', project.id, 'Добавил платёж', `${name}: ${money(amount)}`);
+    void reload();
+  };
+
+  const remove = async (project: ProjectWithDetails) => {
+    if (!window.confirm(`Удалить проект «${project.name}» вместе с этапами и платежами?`)) return;
+    if (!(await deleteRecord('crm_projects', project.id))) { notify('Удалять проекты может только главный админ.'); return; }
+    notify('Проект удалён.');
+    void reload();
+  };
+
   const create = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -52,7 +86,7 @@ export function AdminProjects({ staff, search, notify }: { staff: StaffUser; sea
     }).select('id').single();
     if (error || !created) { notify('Не удалось создать проект.'); return; }
     const projectId = created.id as string;
-    await supabase.from('crm_project_stages').insert(DEFAULT_STAGES.map((stage, index) => ({
+    await supabase.from('crm_project_stages').insert(DEFAULT_PROJECT_STAGES.map((stage, index) => ({
       project_id: projectId, name: stage, position: index,
     })));
     await logActivity(staff, 'project', projectId, 'Проект создан', name);
@@ -79,6 +113,13 @@ export function AdminProjects({ staff, search, notify }: { staff: StaffUser; sea
           <span className={`crm-badge ${project.deadline && isPastDate(project.deadline) && project.stage !== 'delivered' ? 'crm-badge-red' : 'crm-badge-neutral'}`}>
             Срок: {formatDate(project.deadline) || 'не назначен'}
           </span>
+          <label>Срок<input type="date" className="crm-inline-input" aria-label={`Срок проекта ${project.name}`} defaultValue={project.deadline ?? ''} onChange={event => setField(project, { deadline: event.target.value || null }, 'Изменил срок проекта')} /></label>
+          <label>Сумма договора, ₽<input className="crm-inline-input" inputMode="numeric" aria-label={`Сумма договора ${project.name}`} defaultValue={project.amount ?? ''} onBlur={event => {
+            const raw = event.target.value.replace(/\s/g, '');
+            const next = raw ? Number(raw) : null;
+            if (next !== null && !Number.isFinite(next)) { notify('Сумма должна быть числом.'); return; }
+            if (next !== project.amount) void setField(project, { amount: next }, 'Изменил сумму договора');
+          }} /></label>
           <span className="crm-badge crm-badge-neutral">Получено {money(received)}</span>
           <span className="crm-badge crm-badge-yellow">Осталось {money(Math.max(remaining, 0))}</span>
         </div>
@@ -92,7 +133,7 @@ export function AdminProjects({ staff, search, notify }: { staff: StaffUser; sea
                 <span className={`crm-stage-dot ${stage.done ? 'is-done' : ''}`} />
               </Button>
               <span className="crm-stage-name">{stage.name}</span>
-              <small className="crm-subtle">{formatDate(stage.due) || 'без срока'}</small>
+              <input type="date" className="crm-inline-input" aria-label={`Срок этапа ${stage.name}`} defaultValue={stage.due ?? ''} onChange={event => setStageDue(project, stage.id, event.target.value)} />
             </li>)}</ul>
           </div>
           <div>
@@ -105,8 +146,15 @@ export function AdminProjects({ staff, search, notify }: { staff: StaffUser; sea
               <span className="crm-stage-name">{payment.name}</span>
               <small>{money(payment.amount)}</small>
             </li>)}</ul>
+            <form className="crm-add-row" onSubmit={event => addPayment(project, event)}>
+              <input className="crm-inline-input" name="name" placeholder="Платёж, например предоплата" aria-label="Название платежа" maxLength={120} />
+              <input className="crm-inline-input" name="amount" placeholder="Сумма, ₽" aria-label="Сумма платежа" inputMode="numeric" />
+              <Button type="submit" variant="outline" size="sm"><Plus />Добавить</Button>
+            </form>
           </div>
         </div>
+        <RecordFiles entity="project" id={project.id} staff={staff} />
+        {staff.isAdmin && <Button variant="ghost" size="sm" className="crm-card-delete" onClick={() => remove(project)}>Удалить проект</Button>}
       </Panel>;
     })}</div>
 

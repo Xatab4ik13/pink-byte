@@ -3,25 +3,63 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { CrmDialog, Empty, OwnerTag, Panel, StatusSelect } from './crm-ui';
-import { DEAL_FUNNEL, DEAL_STAGES, money, statusOption, type DealRow, type DealStage } from './crm-model';
-import { logActivity, useDeals } from './use-crm';
-import type { StaffUser } from './crm-actions';
+import {
+  DEAL_FUNNEL, DEAL_SERVICES, DEAL_STAGES, formatDate, isStepDue, money, serviceLabel, statusOption,
+  type CardField, type DealRow, type DealStage,
+} from './crm-model';
+import { logActivity, useDeals, useOpenCard } from './use-crm';
+import { createProjectFromDeal, deleteRecord, type SectionProps } from './crm-actions';
+import { RecordCard } from './RecordCard';
+
+const DEAL_FIELDS: CardField[] = [
+  { key: 'title', label: 'Название', required: true, wide: true },
+  { key: 'company', label: 'Компания' },
+  { key: 'contact', label: 'Контакт' },
+  { key: 'service', label: 'Услуга', type: 'select', options: [{ value: '', label: 'Не указана' }, ...DEAL_SERVICES] },
+  { key: 'amount', label: 'Сумма, ₽', type: 'number' },
+  { key: 'refuse_reason', label: 'Причина отказа или паузы', wide: true },
+  { key: 'notes', label: 'Заметки', type: 'textarea' },
+  { key: 'next_step', label: 'Что сделать', group: 'step' },
+  { key: 'next_step_at', label: 'Когда', type: 'date', group: 'step' },
+];
 
 const sourceLabel = (source: DealRow['source']) =>
   source === 'lead' ? 'Из заявки' : source === 'tender' ? 'Из тендера' : source === 'cold' ? 'Из холодной базы' : 'Вручную';
 
-export function AdminDeals({ staff, search, notify }: { staff: StaffUser; search: string; notify: (message: string) => void }) {
+export function AdminDeals({ staff, search, notify, focus, onFocusDone }: SectionProps) {
   const { data, reload } = useDeals();
   const deals = data ?? [];
   const [creating, setCreating] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [openId, setOpenId] = useOpenCard('deal', focus, onFocusDone);
+  const opened = deals.find(deal => deal.id === openId) ?? null;
 
   const visible = deals.filter(deal => `${deal.title} ${deal.company ?? ''}`.toLowerCase().includes(search.toLowerCase()));
   const closed = visible.filter(deal => !DEAL_FUNNEL.includes(deal.stage));
 
   const update = async (deal: DealRow, patch: Partial<DealRow>, action: string, detail?: string) => {
     const { error } = await supabase.from('crm_deals').update(patch).eq('id', deal.id);
-    if (error) { notify('Не удалось сохранить изменение.'); return; }
+    if (error) { notify('Не удалось сохранить изменение.'); return false; }
     await logActivity(staff, 'deal', deal.id, action, detail ?? null);
+    void reload();
+    return true;
+  };
+
+  const claim = (deal: DealRow) => update(deal, { owner_id: staff.id, owner_name: staff.name }, 'Взял в работу', deal.title);
+
+  const makeProject = async (deal: DealRow) => {
+    setBusy(true);
+    const result = await createProjectFromDeal(staff, deal);
+    setBusy(false);
+    notify(result === 'created' ? 'Проект создан, он в разделе «Проекты».'
+      : result === 'exists' ? 'Проект по этой сделке уже есть в разделе «Проекты».'
+        : 'Не удалось создать проект.');
+  };
+
+  const remove = async (deal: DealRow) => {
+    if (!(await deleteRecord('crm_deals', deal.id))) { notify('Удалять записи может только главный админ.'); return; }
+    setOpenId(null);
+    notify('Сделка удалена.');
     void reload();
   };
 
@@ -37,6 +75,7 @@ export function AdminDeals({ staff, search, notify }: { staff: StaffUser; search
       company: String(data.get('company') ?? '').trim() || null,
       contact: String(data.get('contact') ?? '').trim() || null,
       amount: amount ? Number(amount) : null,
+      service: String(data.get('service') ?? '') || null,
       owner_id: staff.id,
       owner_name: staff.name,
       source: 'manual',
@@ -61,8 +100,9 @@ export function AdminDeals({ staff, search, notify }: { staff: StaffUser; search
         return <section className="crm-kanban-column" key={stage}>
           <div className="crm-column-heading"><span className={`crm-badge crm-badge-${option.tone}`}>{option.label}</span><b>{items.length}</b></div>
           {items.map(deal => <article className="crm-deal" key={deal.id}>
-            <div className="crm-deal-heading"><strong>{deal.title}</strong><span>{money(deal.amount)}</span></div>
-            <small className="crm-subtle">{sourceLabel(deal.source)}{deal.company ? ` · ${deal.company}` : ''}</small>
+            <button type="button" className="crm-open crm-deal-heading" onClick={() => setOpenId(deal.id)}><strong>{deal.title}</strong><span>{money(deal.amount)}</span></button>
+            <small className="crm-subtle">{deal.service ? `${serviceLabel(deal.service)} · ` : ''}{sourceLabel(deal.source)}{deal.company ? ` · ${deal.company}` : ''}</small>
+            {(deal.next_step || deal.next_step_at) && <span className={`crm-step-note ${isStepDue(deal.next_step_at) ? 'is-due' : ''}`}>{deal.next_step ?? 'Связаться'}{deal.next_step_at ? ` · ${formatDate(deal.next_step_at)}` : ''}</span>}
             <div className="crm-deal-line"><OwnerTag name={deal.owner_name} /></div>
             <StatusSelectInline deal={deal} onUpdate={update} />
           </article>)}
@@ -75,7 +115,7 @@ export function AdminDeals({ staff, search, notify }: { staff: StaffUser; search
       <div className="crm-table-wrap"><table>
         <thead><tr><th>Сделка</th><th>Сумма</th><th>Статус</th><th>Причина</th><th>Кто ведёт</th></tr></thead>
         <tbody>{closed.map(deal => <tr key={deal.id}>
-          <td><strong>{deal.title}</strong></td>
+          <td><button type="button" className="crm-open" onClick={() => setOpenId(deal.id)}><strong>{deal.title}</strong></button></td>
           <td>{money(deal.amount)}</td>
           <td><StatusSelectInline deal={deal} onUpdate={update} /></td>
           <td><input className="crm-inline-input" defaultValue={deal.refuse_reason ?? ''} placeholder="Причина" onBlur={event => {
@@ -87,11 +127,31 @@ export function AdminDeals({ staff, search, notify }: { staff: StaffUser; search
       </table></div>
     </Panel>}
 
+    <RecordCard
+      record={opened}
+      onClose={() => setOpenId(null)}
+      entity="deal"
+      title={opened?.title ?? ''}
+      subtitle={opened ? `${sourceLabel(opened.source)} · ${serviceLabel(opened.service)} · ${money(opened.amount)}` : ''}
+      statusOptions={DEAL_STAGES}
+      status={opened?.stage ?? 'negotiations'}
+      onStatus={stage => { if (opened) void update(opened, { stage }, 'Сменил этап', statusOption(DEAL_STAGES, stage).label); }}
+      onClaim={() => { if (opened) void claim(opened); }}
+      fields={DEAL_FIELDS}
+      onSave={(patch, labels) => opened ? update(opened, patch as Partial<DealRow>, 'Изменил карточку', labels.join(', ')) : Promise.resolve(false)}
+      {...(staff.isAdmin && opened ? { onDelete: () => { void remove(opened); } } : {})}
+      actions={opened?.stage === 'paid'
+        ? <Button className="crm-button" size="sm" disabled={busy} onClick={() => makeProject(opened)}>Создать проект</Button>
+        : null}
+      staff={staff}
+    />
+
     <CrmDialog open={creating} onOpenChange={setCreating} title="Новая сделка">
       <form className="crm-create-form" onSubmit={create}>
         <label className="crm-field">Название<input name="title" required minLength={2} maxLength={200} /></label>
         <label className="crm-field">Компания<input name="company" maxLength={200} /></label>
         <label className="crm-field">Контакт<input name="contact" maxLength={255} /></label>
+        <label className="crm-field">Услуга<select name="service" defaultValue=""><option value="">Не указана</option>{DEAL_SERVICES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
         <label className="crm-field">Сумма, ₽<input name="amount" type="number" min="0" step="1000" /></label>
         <Button type="submit" className="crm-button"><Plus />Добавить</Button>
       </form>
@@ -99,11 +159,11 @@ export function AdminDeals({ staff, search, notify }: { staff: StaffUser; search
   </div>;
 }
 
-function StatusSelectInline({ deal, onUpdate }: { deal: DealRow; onUpdate: (deal: DealRow, patch: Partial<DealRow>, action: string, detail?: string) => void }) {
+function StatusSelectInline({ deal, onUpdate }: { deal: DealRow; onUpdate: (deal: DealRow, patch: Partial<DealRow>, action: string, detail?: string) => unknown }) {
   return <StatusSelect
     options={DEAL_STAGES}
     value={deal.stage}
     label={`Этап сделки ${deal.title}`}
-    onChange={stage => onUpdate(deal, { stage }, 'Сменил этап', stage)}
+    onChange={stage => onUpdate(deal, { stage }, 'Сменил этап', statusOption(DEAL_STAGES, stage).label)}
   />;
 }

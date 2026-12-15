@@ -173,6 +173,7 @@ export type Database = {
           id: string
           name: string
           next_contact_at: string | null
+          next_step: string | null
           notes: string | null
           owner_id: string | null
           owner_name: string | null
@@ -187,6 +188,7 @@ export type Database = {
           id?: string
           name: string
           next_contact_at?: string | null
+          next_step?: string | null
           notes?: string | null
           owner_id?: string | null
           owner_name?: string | null
@@ -200,6 +202,7 @@ export type Database = {
           id?: string
           name?: string
           next_contact_at?: string | null
+          next_step?: string | null
           notes?: string | null
           owner_id?: string | null
           owner_name?: string | null
@@ -215,9 +218,13 @@ export type Database = {
           contact: string | null
           created_at: string
           id: string
+          next_step: string | null
+          next_step_at: string | null
+          notes: string | null
           owner_id: string | null
           owner_name: string | null
           refuse_reason: string | null
+          service: string | null
           source: string
           source_id: string | null
           stage: string
@@ -230,9 +237,13 @@ export type Database = {
           contact?: string | null
           created_at?: string
           id?: string
+          next_step?: string | null
+          next_step_at?: string | null
+          notes?: string | null
           owner_id?: string | null
           owner_name?: string | null
           refuse_reason?: string | null
+          service?: string | null
           source?: string
           source_id?: string | null
           stage?: string
@@ -244,13 +255,54 @@ export type Database = {
           contact?: string | null
           created_at?: string
           id?: string
+          next_step?: string | null
+          next_step_at?: string | null
+          notes?: string | null
           owner_id?: string | null
           owner_name?: string | null
           refuse_reason?: string | null
+          service?: string | null
           source?: string
           source_id?: string | null
           stage?: string
           title?: string
+        }
+        Relationships: []
+      }
+      crm_files: {
+        Row: {
+          created_at: string
+          entity: string
+          entity_id: string
+          id: string
+          name: string
+          path: string
+          size: number
+          uploaded_by: string | null
+          uploaded_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          entity: string
+          entity_id: string
+          id?: string
+          name: string
+          path: string
+          size?: number
+          uploaded_by?: string | null
+          uploaded_name?: string | null
+        }
+        Update: {
+          created_at?: string
+          entity?: string
+          entity_id?: string
+          id?: string
+          name?: string
+          path?: string
+          size?: number
+          uploaded_by?: string | null
+          uploaded_name?: string | null
         }
         Relationships: []
       }
@@ -264,6 +316,9 @@ export type Database = {
           id: string
           message: string | null
           name: string
+          next_step: string | null
+          next_step_at: string | null
+          notes: string | null
           owner_id: string | null
           owner_name: string | null
           source_id: string | null
@@ -281,6 +336,9 @@ export type Database = {
           id?: string
           message?: string | null
           name: string
+          next_step?: string | null
+          next_step_at?: string | null
+          notes?: string | null
           owner_id?: string | null
           owner_name?: string | null
           source_id?: string | null
@@ -297,6 +355,9 @@ export type Database = {
           id?: string
           message?: string | null
           name?: string
+          next_step?: string | null
+          next_step_at?: string | null
+          notes?: string | null
           owner_id?: string | null
           owner_name?: string | null
           source_id?: string | null
@@ -425,6 +486,9 @@ export type Database = {
           deadline: string | null
           deal_id: string | null
           id: string
+          link: string | null
+          next_step: string | null
+          next_step_at: string | null
           notes: string | null
           owner_id: string | null
           owner_name: string | null
@@ -440,6 +504,9 @@ export type Database = {
           deadline?: string | null
           deal_id?: string | null
           id?: string
+          link?: string | null
+          next_step?: string | null
+          next_step_at?: string | null
           notes?: string | null
           owner_id?: string | null
           owner_name?: string | null
@@ -454,6 +521,9 @@ export type Database = {
           deadline?: string | null
           deal_id?: string | null
           id?: string
+          link?: string | null
+          next_step?: string | null
+          next_step_at?: string | null
           notes?: string | null
           owner_id?: string | null
           owner_name?: string | null

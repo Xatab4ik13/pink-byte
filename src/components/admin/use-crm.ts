@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { CardFocus } from './crm-actions';
 import { supabase } from '@/integrations/supabase/client';
 import type {
-  ActivityEntity, ActivityRow, ColdRow, DealRow, LeadRow, ProjectPaymentRow, ProjectRow,
+  ActivityEntity, ActivityRow, ColdRow, DealRow, FileRow, LeadRow, ProjectPaymentRow, ProjectRow,
   ProjectStageRow, ProjectWithDetails, TenderRow,
 } from './crm-model';
 
 const POLL_MS = 30000;
+const CHANGE_EVENT = 'crm:changed';
+
+/** Сообщает всем разделам, что данные поменялись: они перечитывают их сразу, не дожидаясь таймера. */
+export const announceCrmChange = () => { window.dispatchEvent(new Event(CHANGE_EVENT)); };
 
 /** Обновляет данные при монтировании, по таймеру и когда вкладка снова видна. */
 function usePolled<T>(fetcher: () => Promise<T>, intervalMs = POLL_MS) {
@@ -20,16 +25,21 @@ function usePolled<T>(fetcher: () => Promise<T>, intervalMs = POLL_MS) {
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') void load();
     }, intervalMs);
-    return () => window.clearInterval(timer);
+    const onChange = () => { void load(); };
+    window.addEventListener(CHANGE_EVENT, onChange);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener(CHANGE_EVENT, onChange);
+    };
   }, [load, intervalMs]);
 
   return { data, reload: load };
 }
 
-const LEAD_COLUMNS = 'id, created_at, name, contact, company, message, channel, status, owner_id, owner_name, deal_id, source_kind';
-const TENDER_COLUMNS = 'id, created_at, title, customer, platform, amount, deadline, status, notes, owner_id, owner_name, deal_id';
-const COLD_COLUMNS = 'id, created_at, name, contact, region, notes, status, next_contact_at, owner_id, owner_name, deal_id';
-const DEAL_COLUMNS = 'id, created_at, title, company, contact, amount, stage, refuse_reason, owner_id, owner_name, source, source_id';
+const LEAD_COLUMNS = 'id, created_at, name, contact, company, message, channel, status, owner_id, owner_name, deal_id, source_kind, notes, next_step, next_step_at';
+const TENDER_COLUMNS = 'id, created_at, title, customer, platform, amount, deadline, status, notes, owner_id, owner_name, deal_id, link, next_step, next_step_at';
+const COLD_COLUMNS = 'id, created_at, name, contact, region, notes, status, next_contact_at, owner_id, owner_name, deal_id, next_step';
+const DEAL_COLUMNS = 'id, created_at, title, company, contact, amount, stage, refuse_reason, owner_id, owner_name, source, source_id, notes, next_step, next_step_at, service';
 const PROJECT_COLUMNS = 'id, created_at, name, deal_id, stage, deadline, amount';
 
 export function useLeads() {
@@ -109,4 +119,42 @@ export async function logActivity(
     action,
     detail,
   });
+  announceCrmChange();
+}
+
+/** Комментарии и история одной записи, новые сверху. */
+export function useRecordActivities(entity: ActivityEntity, id: string | null) {
+  const fetcher = useCallback(async () => {
+    if (!id) return [] as ActivityRow[];
+    const { data } = await supabase.from('crm_activities')
+      .select('id, created_at, user_id, user_name, entity, entity_id, action, detail')
+      .eq('entity', entity).eq('entity_id', id)
+      .order('created_at', { ascending: false }).limit(100);
+    return (data ?? []) as ActivityRow[];
+  }, [entity, id]);
+  return usePolled(fetcher);
+}
+
+/** Файлы, прикреплённые к одной записи. */
+export function useRecordFiles(entity: ActivityEntity, id: string | null) {
+  const fetcher = useCallback(async () => {
+    if (!id) return [] as FileRow[];
+    const { data } = await supabase.from('crm_files')
+      .select('id, created_at, name, path, size, uploaded_name')
+      .eq('entity', entity).eq('entity_id', id)
+      .order('created_at', { ascending: false });
+    return (data ?? []) as FileRow[];
+  }, [entity, id]);
+  return usePolled(fetcher, 120000);
+}
+
+/** Какая карточка открыта в разделе; дашборд и колокольчик открывают её через focus. */
+export function useOpenCard(entity: ActivityEntity, focus: CardFocus | null, onFocusDone: () => void) {
+  const [openId, setOpenId] = useState<string | null>(null);
+  useEffect(() => {
+    if (focus?.entity !== entity) return;
+    setOpenId(focus.id);
+    onFocusDone();
+  }, [entity, focus, onFocusDone]);
+  return [openId, setOpenId] as const;
 }
