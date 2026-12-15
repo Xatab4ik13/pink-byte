@@ -19,6 +19,18 @@ export const submitBriefContact = createServerFn({ method: "POST" })
       console.error("brief insert failed", error.message);
       throw new Error("Не удалось отправить заявку. Попробуйте ещё раз.");
     }
+    const { sendRequestEmail } = await import("./request-mail.server");
+    await sendRequestEmail({
+      source: "Квиз «Обсудить проект»",
+      name: data.name,
+      rows: [
+        ["Имя", data.name],
+        ["Почта", data.email],
+        ["Телефон", data.phone],
+      ],
+      details: { title: "Ответы клиента", text: data.brief },
+      replyTo: data.email,
+    });
     return { id };
   });
 
@@ -39,5 +51,18 @@ export const submitContactRequest = createServerFn({ method: "POST" })
       console.error("contact insert failed", error.message);
       throw new Error("Не удалось отправить заявку. Попробуйте ещё раз.");
     }
+    const { sendRequestEmail } = await import("./request-mail.server");
+    await sendRequestEmail({
+      source: "Форма на странице контактов",
+      name: data.name,
+      rows: [
+        ["Имя", data.name],
+        ["Контакт", data.contact],
+        ["Услуга", data.service],
+        ["Файлы (только названия)", data.fileNames.join(", ")],
+      ],
+      details: { title: "О проекте", text: data.about },
+      replyTo: data.contact,
+    });
     return { id };
   });
