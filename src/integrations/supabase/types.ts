@@ -464,8 +464,46 @@ export type Database = {
           },
         ]
       }
+      crm_expenses: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          created_by: string | null
+          created_name: string | null
+          id: string
+          name: string
+          note: string | null
+          spent_on: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          created_name?: string | null
+          id?: string
+          name: string
+          note?: string | null
+          spent_on?: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          created_name?: string | null
+          id?: string
+          name?: string
+          note?: string | null
+          spent_on?: string
+        }
+        Relationships: []
+      }
       crm_files: {
         Row: {
+          category: string | null
           created_at: string
           entity: string
           entity_id: string
@@ -478,6 +516,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          category?: string | null
           created_at?: string
           entity: string
           entity_id: string
@@ -489,6 +528,7 @@ export type Database = {
           uploaded_name?: string | null
         }
         Update: {
+          category?: string | null
           created_at?: string
           entity?: string
           entity_id?: string

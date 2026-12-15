@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { Link, useNavigate, useRouteContext, useSearch } from '@tanstack/react-router';
 import { supabase } from '@/integrations/supabase/client';
 import { canOpenSection, roleLabels } from './staff-access';
-import { Bell, CalendarDays, ChartNoAxesColumnIncreasing, Folder, Gavel, Inbox, MoreHorizontal, PhoneCall, Search, Settings, Users, X } from 'lucide-react';
+import { Bell, CalendarDays, ChartNoAxesColumnIncreasing, FileText, Folder, Gavel, Inbox, MoreHorizontal, PhoneCall, Search, Settings, Users, Wallet, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Logo } from '@/components/pinkbyte/primitives';
@@ -13,6 +13,8 @@ import { AdminCold } from './AdminCold';
 import { AdminDeals } from './AdminDeals';
 import { AdminClients } from './AdminClients';
 import { AdminProjects } from './AdminProjects';
+import { AdminFinance } from './AdminFinance';
+import { AdminDocuments } from './AdminDocuments';
 import { AdminSettings } from './AdminSettings';
 import { Notice } from './crm-ui';
 import { useLeads } from './use-crm';
@@ -27,6 +29,8 @@ const navigation: { label: string; icon: typeof Folder; section: AdminSection }[
   { label: 'Сделки', icon: ChartNoAxesColumnIncreasing, section: 'deals' },
   { label: 'Клиенты', icon: Users, section: 'clients' },
   { label: 'Проекты', icon: Folder, section: 'projects' },
+  { label: 'Финансы', icon: Wallet, section: 'finance' },
+  { label: 'Документы', icon: FileText, section: 'documents' },
   { label: 'Настройки', icon: Settings, section: 'settings' },
 ];
 
@@ -91,6 +95,8 @@ export function AdminApp() {
         <div hidden={section !== 'deals'}><AdminDeals {...shared} /></div>
         <div hidden={section !== 'clients'}><AdminClients {...shared} /></div>
         <div hidden={section !== 'projects'}><AdminProjects {...shared} /></div>
+        <div hidden={section !== 'finance'}><AdminFinance {...shared} /></div>
+        <div hidden={section !== 'documents'}><AdminDocuments {...shared} /></div>
         <div hidden={section !== 'settings'}><AdminSettings /></div>
       </main>
     </div>

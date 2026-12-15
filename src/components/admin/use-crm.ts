@@ -5,6 +5,8 @@ import type {
   ActivityEntity, ActivityRow, ClientRow, ColdRow, DealPaymentRow, DealRow, FileRow, LeadRow, ProjectRow,
   ProjectStageRow, ProjectWithDetails, TenderRow,
 } from './crm-model';
+import type { ExpenseRow } from './finance-model';
+import type { DocumentRow } from './documents-model';
 
 const POLL_MS = 30000;
 const CHANGE_EVENT = 'crm:changed';
@@ -107,6 +109,28 @@ export function useProjects() {
       stages: stageRows.filter(stage => stage.project_id === project.id),
       payments: paymentRows.filter(payment => payment.project_id === project.id),
     })) as ProjectWithDetails[];
+  }, []);
+  return usePolled(fetcher);
+}
+
+export function useExpenses() {
+  const fetcher = useCallback(async () => {
+    const { data } = await supabase.from('crm_expenses')
+      .select('id, created_at, spent_on, name, category, amount, note, created_name')
+      .order('spent_on', { ascending: false }).order('id', { ascending: true }).limit(2000);
+    return (data ?? []) as ExpenseRow[];
+  }, []);
+  return usePolled(fetcher);
+}
+
+/** Шаблоны и все файлы клиентов, их сделок и проектов для раздела «Документы». */
+export function useDocuments() {
+  const fetcher = useCallback(async () => {
+    const { data } = await supabase.from('crm_files')
+      .select('id, created_at, entity, entity_id, name, path, size, uploaded_name, category')
+      .in('entity', ['template', 'client', 'deal', 'project'])
+      .order('created_at', { ascending: false }).order('id', { ascending: true }).limit(1000);
+    return (data ?? []) as DocumentRow[];
   }, []);
   return usePolled(fetcher);
 }

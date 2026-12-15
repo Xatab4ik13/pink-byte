@@ -1,7 +1,7 @@
 // Модель CRM Pink Byte: разделы, статусы и расчёты для дашборда.
 // Модуль браузеробезопасный: никаких серверных переменных и импортов из базы.
 
-export const adminSections = ['today', 'leads', 'tenders', 'cold', 'deals', 'clients', 'projects', 'settings'] as const;
+export const adminSections = ['today', 'leads', 'tenders', 'cold', 'deals', 'clients', 'projects', 'finance', 'documents', 'settings'] as const;
 export type AdminSection = (typeof adminSections)[number];
 
 export const sectionLabels: Record<AdminSection, string> = {
@@ -12,6 +12,8 @@ export const sectionLabels: Record<AdminSection, string> = {
   deals: 'Сделки',
   clients: 'Клиенты',
   projects: 'Проекты',
+  finance: 'Финансы',
+  documents: 'Документы',
   settings: 'Настройки',
 };
 
