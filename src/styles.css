@@ -423,6 +423,27 @@
   .pb-brief-contact .pb-brief-composer { padding-left: 110px !important; gap: 8px; }
   .pb-brief-contact .pb-brief-composer button { width: 100%; height: 38px; padding-inline: 8px; font-size: 12px; }
 }
+/* Quiz uses the existing dialog and seated robot geometry. */
+.pb-quiz-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pb-quiz-option { display: flex; align-items: center; gap: 12px; min-height: 68px; text-align: left; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--background); color: var(--foreground); font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+.pb-quiz-option:hover { border-color: var(--foreground); }
+.pb-quiz-option[aria-pressed="true"] { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 15%, var(--background)); }
+.pb-quiz-option:focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
+.pb-quiz-choice { display: grid; place-items: center; flex-shrink: 0; width: 22px; height: 22px; border: 1px solid var(--border); border-radius: 50%; }
+.pb-quiz-choice-multiple { border-radius: 6px; }
+.pb-quiz-option[aria-pressed="true"] .pb-quiz-choice { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.pb-quiz-content { overscroll-behavior-y: contain; }
+@media (max-width: 640px) {
+  .pb-quiz-options { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pb-quiz-option { min-height: 52px; padding: 12px; }
+  .pb-quiz-content { padding-top: 20px; padding-bottom: 20px; }
+  .pb-quiz-content h3 { font-size: 26px; }
+  .pb-quiz-content > p { margin-bottom: 18px; }
+  .pb-quiz-actions { flex-wrap: wrap; gap: 6px; }
+  .pb-quiz-actions button { padding-inline: 10px; }
+  .pb-quiz-dialog .pb-quiz-contact-actions button { width: auto; }
+  .pb-quiz-dialog .pb-quiz-contact-actions { gap: 6px; }
+}
 /* Seated brief robot perched on the contact card's bottom edge, legs hanging below it. */
 .pb-studio-process { padding-top: 96px; }
 .pb-studio-title { font-family: var(--font-display); font-size: 52px; font-weight: 800; line-height: 1.06; letter-spacing: 0; }

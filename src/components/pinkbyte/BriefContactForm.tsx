@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { reachGoal } from "@/lib/metrika";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowUpRight, Check, Download, LoaderCircle } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { briefContactSchema, canDownloadBrief } from "./brief-contact-model";
+import { briefContactSchema } from "./brief-contact-model";
 import { submitBriefContact } from "./brief-contact.functions";
 
-export function BriefContactForm({ brief, onDownload }: { brief: string; onDownload: () => void }) {
+export function BriefContactForm({ brief, summary, onBack }: { brief: string; summary: { title: string; value: string }[]; onBack: () => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -18,7 +18,6 @@ export function BriefContactForm({ brief, onDownload }: { brief: string; onDownl
   const [error, setError] = useState("");
   const send = useServerFn(submitBriefContact);
   const valid = briefContactSchema.safeParse({ name, email, phone, consent, brief }).success;
-  const downloadable = canDownloadBrief(saved, consent);
 
   return (
     <form
@@ -40,12 +39,11 @@ export function BriefContactForm({ brief, onDownload }: { brief: string; onDownl
       }}
     >
       <div className="pb-brief-contact-fields min-h-0 flex-1 px-1 py-6">
-        <h3 className="text-3xl font-extrabold leading-tight">
-          Получите ТЗ бесплатно.
+        <h3 className="font-display text-3xl font-extrabold leading-tight">
+          Обсудим вашу задачу.
         </h3>
         <p className="mb-6 mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-          Оставьте контакты и скачайте бесплатный черновик ТЗ. Мы изучим задачу и свяжемся с вами в
-          течение дня.
+          Оставьте контакты. Изучим ваши ответы и свяжемся с вами в течение дня.
         </p>
         {saved ? (
           <div role="status" className="border-t border-border py-6">
@@ -53,11 +51,17 @@ export function BriefContactForm({ brief, onDownload }: { brief: string; onDownl
               <Check className="size-5" /> Заявка отправлена
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              Теперь можно скачать ваш черновик ТЗ.
+              Спасибо! Мы получили ваши ответы и контакты.
             </p>
           </div>
         ) : (
           <div className="space-y-4">
+            <details className="rounded-lg border border-border px-4 py-3">
+              <summary className="cursor-pointer text-sm font-semibold">Ваши ответы</summary>
+              <dl className="mt-3 space-y-2 text-xs leading-relaxed">
+                {summary.map((item) => <div key={item.title}><dt className="text-muted-foreground">{item.title}</dt><dd className="break-words text-foreground">{item.value}</dd></div>)}
+              </dl>
+            </details>
             <label className="block space-y-2 text-sm font-medium">
               Имя
               <Input
@@ -120,8 +124,8 @@ export function BriefContactForm({ brief, onDownload }: { brief: string; onDownl
                     Условия согласия
                   </summary>
                   <p className="mt-2">
-                    Разрешаю студии Pink Byte получить и хранить мои имя, почту, телефон и ответы из
-                    брифа для оценки задачи и обратной связи. Согласие не распространяется на
+                    Разрешаю студии Pink Byte получить и хранить мои имя, почту, телефон и ответы на
+                    вопросы для оценки задачи и обратной связи. Согласие не распространяется на
                     рекламные рассылки. Для отзыва согласия можно обратиться в Telegram: @pinkbyt.
                   </p>
                 </details>
@@ -135,7 +139,8 @@ export function BriefContactForm({ brief, onDownload }: { brief: string; onDownl
           </p>
         )}
       </div>
-      <div className="pb-brief-composer flex shrink-0 flex-wrap items-center gap-3">
+      <div className="pb-brief-composer pb-quiz-contact-actions flex shrink-0 flex-wrap items-center justify-between gap-3">
+        {!saved && <Button type="button" variant="ghost" disabled={pending} onClick={onBack} className="rounded-full"><ArrowLeft className="size-4" />Назад</Button>}
         {!saved && (
           <Button type="submit" disabled={!valid || pending} className="h-11 rounded-full px-5">
             {pending ? (
@@ -143,20 +148,10 @@ export function BriefContactForm({ brief, onDownload }: { brief: string; onDownl
             ) : (
               <ArrowUpRight className="size-4" />
             )}
-            {pending ? "Отправляем…" : "Отправить и получить ТЗ"}
+            {pending ? "Отправляем…" : "Обсудить проект"}
           </Button>
         )}
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={!downloadable}
-          onClick={() => {
-            if (downloadable) onDownload();
-          }}
-          className="h-11 rounded-full px-5"
-        >
-          <Download className="size-4" /> Скачать ТЗ
-        </Button>
+
       </div>
     </form>
   );
