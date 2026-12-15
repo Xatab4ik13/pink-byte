@@ -39,6 +39,7 @@
 - About-page team content stays in o-kompanii.tsx with optimized portrait pointers and explicit image dimensions; this keeps the static section lightweight and prevents layout shifts.
 
 - Mobile quiz reserves a dedicated bottom strip for the fully visible seated robot and navigation; scope its geometry to pb-quiz-dialog under mobile media queries so desktop remains unchanged.
+- use-brief-viewport marks the dialog with data-keyboard when the visible height drops; mobile styles then hide the robot strip and dark header and the hook scrolls the focused field inside its own scroll area, so typing stays visible without React updates.
 
 - Site requests are emailed to the managers from the server functions after the row is saved, through the studio mailbox over SMTP (SMTP_USER and SMTP_PASS in the production server environment, nodemailer loaded lazily in request-mail.server.ts); a mail failure is logged and never fails the submission, and the letter markup lives in the pure request-email.ts so it stays testable.
 - Contact form files travel as multipart FormData to the server function and go out only as mail attachments (limits in contact-request-model.ts, resend without files if the mail server rejects them); they are not stored, so nginx client_max_body_size on the server must exceed the total limit.
