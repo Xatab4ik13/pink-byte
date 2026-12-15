@@ -3,8 +3,8 @@ import { Button } from '@/components/ui/button';
 import { IconArrow as ArrowRight } from './crm-icons';
 import { Empty, Panel } from './crm-ui';
 import {
-  channelStats, daysLeft, dueDealSteps, dueLeadSteps, dueTenderSteps, formatDate, formatDateTime, money,
-  overdueContacts, paidTotal, serviceStats, unownedLeads, upcomingTenders, waitingTotal,
+  daysLeft, dueDealSteps, dueLeadSteps, dueTenderSteps, formatDate, formatDateTime, money,
+  overdueContacts, paidTotal, serviceStats, sourceStats, unownedLeads, upcomingTenders, waitingTotal,
   type ActivityEntity, type AdminSection,
 } from './crm-model';
 import { useActivities, useCold, useDeals, useLeads, useTenders } from './use-crm';
@@ -37,7 +37,7 @@ export function AdminToday({ search, staff, onOpen }: {
   const homeless = unownedLeads(leads);
   const late = overdueContacts(cold);
   const deadlines = upcomingTenders(tenders).filter(item => (daysLeft(item.deadline) ?? 99) <= 7);
-  const stats = channelStats(leads, deals);
+  const stats = sourceStats({ lead: leads.length, tender: tenders.length, cold: cold.length }, deals);
   const services = serviceStats(deals);
 
   const todos: Todo[] = [
@@ -62,7 +62,7 @@ export function AdminToday({ search, staff, onOpen }: {
 
   return <div className="crm-today crm-enter">
     <div className="crm-page-heading">
-      <div><h1>Дашборд</h1><p className="crm-subtle">Что сделать сегодня и сколько приносит каждый канал.</p></div>
+      <div><h1>Дашборд</h1><p className="crm-subtle">Что сделать сегодня и откуда приходят сделки и деньги.</p></div>
     </div>
 
     <div className="crm-kpi-strip">{metrics.map((metric, index) => <div className={`crm-kpi crm-kpi-${index} crm-reveal`} style={{ animationDelay: `${index * 60}ms` }} key={metric.label}>
@@ -82,12 +82,12 @@ export function AdminToday({ search, staff, onOpen }: {
       </Panel>
 
       <div className="crm-section">
-        <Panel title="Каналы" className="crm-reveal">
+        <Panel title="Откуда сделки" className="crm-reveal">
           <div className="crm-table-wrap"><table>
-            <thead><tr><th>Канал</th><th>Заявки</th><th>Сделки</th><th>Деньги</th></tr></thead>
-            <tbody>{stats.map(item => <tr key={item.channel}>
+            <thead><tr><th>Вход</th><th>Записей</th><th>Сделки</th><th>Получено</th></tr></thead>
+            <tbody>{stats.map(item => <tr key={item.source}>
               <td><strong>{item.label}</strong></td>
-              <td>{item.leads}</td>
+              <td>{item.records ?? ''}</td>
               <td>{item.deals}</td>
               <td>{money(item.money)}</td>
             </tr>)}</tbody>

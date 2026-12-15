@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  channelStats, daysLeft, formatDate, isPastDate, money, overdueContacts,
-  paidTotal, parseAdminSection, unownedLeads, waitingTotal,
+  daysLeft, formatDate, isPastDate, money, overdueContacts,
+  paidTotal, parseAdminSection, sourceStats, unownedLeads, waitingTotal,
   type DealRow, type LeadRow, type ColdRow,
 } from "@/components/admin/crm-model";
 
 const lead = (over: Partial<LeadRow>): LeadRow => ({
   id: "l1", created_at: "2026-12-01T10:00:00Z", name: "Иван", contact: "ivan@mail.ru",
-  company: null, message: null, channel: "direct", status: "new",
+  company: null, message: null, status: "new",
   owner_id: null, owner_name: null, deal_id: null, source_kind: "site_form",
   notes: null, next_step: null, next_step_at: null, ...over,
 });
@@ -50,12 +50,17 @@ describe("сроки", () => {
 });
 
 describe("дашборд", () => {
-  it("относит сделку к каналу заявки, из которой она появилась", () => {
-    const leads = [lead({ id: "l1", channel: "direct" }), lead({ id: "l2", channel: "vk" })];
-    const deals = [deal({ source_id: "l1", amount: 100000 }), deal({ id: "d2", source_id: "l2", amount: 50000, stage: "negotiations" })];
-    const stats = channelStats(leads, deals);
-    expect(stats.find(item => item.channel === "direct")).toMatchObject({ leads: 1, deals: 1, money: 100000 });
-    expect(stats.find(item => item.channel === "vk")).toMatchObject({ leads: 1, deals: 1, money: 0 });
+  it("считает сделки и полученные деньги по входу, из которого пришла сделка", () => {
+    const deals = [
+      deal({ source: "lead", amount: 100000 }),
+      deal({ id: "d2", source: "lead", amount: 50000, stage: "negotiations" }),
+      deal({ id: "d3", source: "tender", amount: 300000 }),
+    ];
+    const stats = sourceStats({ lead: 5, tender: 2, cold: 7 }, deals);
+    expect(stats.find(item => item.source === "lead")).toMatchObject({ records: 5, deals: 2, money: 100000 });
+    expect(stats.find(item => item.source === "tender")).toMatchObject({ records: 2, deals: 1, money: 300000 });
+    expect(stats.find(item => item.source === "cold")).toMatchObject({ records: 7, deals: 0, money: 0 });
+    expect(stats.find(item => item.source === "manual")).toMatchObject({ records: null, deals: 0 });
   });
 
   it("не берёт в просроченные касания отказ и интерес", () => {

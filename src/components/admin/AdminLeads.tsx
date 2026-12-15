@@ -4,8 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { CrmDialog, Empty, OwnerTag, Panel, StatusFilter, StatusSelect, Toolbar } from './crm-ui';
 import {
-  LEAD_CHANNELS, LEAD_STATUSES, channelLabel, formatDate, formatDateTime, isStepDue, statusOption,
-  type CardField, type LeadChannel, type LeadRow, type LeadStatus,
+  LEAD_STATUSES, formatDate, formatDateTime, isStepDue, statusOption,
+  type CardField, type LeadRow, type LeadStatus,
 } from './crm-model';
 import { logActivity, useLeads, useOpenCard } from './use-crm';
 import { createDealFromRecord, deleteRecord, type SectionProps } from './crm-actions';
@@ -19,7 +19,6 @@ const LEAD_FIELDS: CardField[] = [
   { key: 'name', label: 'Имя', required: true },
   { key: 'contact', label: 'Контакт', required: true },
   { key: 'company', label: 'Компания' },
-  { key: 'channel', label: 'Канал', type: 'select', options: LEAD_CHANNELS },
   { key: 'notes', label: 'Заметки', type: 'textarea' },
   { key: 'next_step', label: 'Что сделать', group: 'step' },
   { key: 'next_step_at', label: 'Когда', type: 'date', group: 'step' },
@@ -29,7 +28,6 @@ export function AdminLeads({ staff, search, notify, focus, onFocusDone }: Sectio
   const { data, reload } = useLeads();
   const leads = data ?? [];
   const [filter, setFilter] = useState<LeadStatus | 'all'>('all');
-  const [channel, setChannel] = useState<LeadChannel | 'all'>('all');
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
   const [openId, setOpenId] = useOpenCard('lead', focus, onFocusDone);
@@ -42,7 +40,6 @@ export function AdminLeads({ staff, search, notify, focus, onFocusDone }: Sectio
 
   const visible = leads.filter(lead =>
     (filter === 'all' || lead.status === filter)
-    && (channel === 'all' || lead.channel === channel)
     && `${lead.name} ${lead.contact} ${lead.company ?? ''}`.toLowerCase().includes(search.toLowerCase()),
   );
 
@@ -95,7 +92,6 @@ export function AdminLeads({ staff, search, notify, focus, onFocusDone }: Sectio
       contact,
       company: String(data.get('company') ?? '').trim() || null,
       message: String(data.get('message') ?? '').trim() || null,
-      channel: String(data.get('channel') ?? 'referral'),
       source_kind: 'manual',
     });
     if (error) { notify('Не удалось добавить заявку.'); return; }
@@ -107,36 +103,31 @@ export function AdminLeads({ staff, search, notify, focus, onFocusDone }: Sectio
 
   return <div className="crm-section crm-enter">
     <div className="crm-page-heading">
-      <div><h1>Заявки</h1><p className="crm-subtle">Директ, ВК и сарафан: всё, что пришло на сайт и что добавили вручную.</p></div>
+      <div><h1>Заявки</h1><p className="crm-subtle">Всё, что пришло с сайта и что добавили вручную. Нажмите на заявку, чтобы открыть её целиком.</p></div>
       <Button className="crm-button" onClick={() => setCreating(true)}><Plus />Добавить заявку</Button>
     </div>
 
     <Toolbar>
       <StatusFilter options={LEAD_STATUSES} value={filter} counts={counts} onChange={setFilter} />
-      <div className="crm-tabs">
-        <Button variant="ghost" size="sm" aria-pressed={channel === 'all'} onClick={() => setChannel('all')}>Все каналы</Button>
-        {LEAD_CHANNELS.map(item => <Button key={item.value} variant="ghost" size="sm" aria-pressed={channel === item.value} onClick={() => setChannel(item.value)}>{item.label}</Button>)}
-      </div>
     </Toolbar>
 
     <Panel title={`Заявки · ${visible.length}`}>
       <div className="crm-table-wrap">
         <table>
-          <thead><tr><th>Заявка</th><th>Канал</th><th>Статус</th><th>Следующий шаг</th><th>Кто ведёт</th><th>Когда</th><th /></tr></thead>
-          <tbody>{visible.map(lead => <tr key={lead.id}>
+          <thead><tr><th>Заявка</th><th>Статус</th><th>Следующий шаг</th><th>Кто ведёт</th><th>Когда</th><th /></tr></thead>
+          <tbody>{visible.map(lead => <tr key={lead.id} className="crm-row-open" onClick={() => setOpenId(lead.id)}>
             <td>
               <button type="button" className="crm-open crm-project-name" onClick={() => setOpenId(lead.id)}><span className="crm-avatar">{lead.name.slice(0, 1).toUpperCase()}</span>
                 <span><strong>{lead.company?.trim() || lead.name}</strong><small>{lead.contact}{lead.message ? ` · ${lead.message.slice(0, 80)}` : ''}</small></span>
               </button>
             </td>
-            <td><span className="crm-badge crm-badge-neutral">{channelLabel(lead.channel)}</span></td>
-            <td><StatusSelect options={LEAD_STATUSES} value={lead.status} label={`Статус заявки ${lead.name}`} onChange={status => setStatus(lead, status)} /></td>
+            <td onClick={event => event.stopPropagation()}><StatusSelect options={LEAD_STATUSES} value={lead.status} label={`Статус заявки ${lead.name}`} onChange={status => setStatus(lead, status)} /></td>
             <td>{lead.next_step || lead.next_step_at
               ? <span className={`crm-step-note ${isStepDue(lead.next_step_at) ? 'is-due' : ''}`}>{lead.next_step ?? 'Связаться'}{lead.next_step_at ? ` · ${formatDate(lead.next_step_at)}` : ''}</span>
               : <span className="crm-subtle">Не назначен</span>}</td>
             <td><OwnerTag name={lead.owner_name} /></td>
             <td><small className="crm-subtle">{formatDateTime(lead.created_at)}</small></td>
-            <td className="crm-row-actions">
+            <td className="crm-row-actions" onClick={event => event.stopPropagation()}>
               <Button variant="outline" size="sm" onClick={() => setOpenId(lead.id)}>Открыть</Button>
               {!lead.owner_id && <Button variant="outline" size="sm" onClick={() => claim(lead)}>Взять в работу</Button>}
             </td>
@@ -150,8 +141,9 @@ export function AdminLeads({ staff, search, notify, focus, onFocusDone }: Sectio
       record={opened}
       onClose={() => setOpenId(null)}
       entity="lead"
+      backLabel="Все заявки"
       title={opened ? opened.company?.trim() || opened.name : ''}
-      subtitle={opened ? `${channelLabel(opened.channel)} · ${SOURCE_LABELS[opened.source_kind]} · ${formatDateTime(opened.created_at)}` : ''}
+      subtitle={opened ? `${SOURCE_LABELS[opened.source_kind]} · ${formatDateTime(opened.created_at)}` : ''}
       statusOptions={LEAD_STATUSES}
       status={opened?.status ?? 'new'}
       onStatus={status => { if (opened) void setStatus(opened, status); }}
@@ -159,7 +151,7 @@ export function AdminLeads({ staff, search, notify, focus, onFocusDone }: Sectio
       fields={LEAD_FIELDS}
       onSave={(patch, labels) => opened ? update(opened, patch as Partial<LeadRow>, 'Изменил карточку', labels.join(', ')) : Promise.resolve(false)}
       {...(staff.isAdmin && opened ? { onDelete: () => { void remove(opened); } } : {})}
-      intro={opened?.message ? <div className="crm-card-intro"><small>Что написал клиент</small><p>{opened.message}</p></div> : null}
+      intro={opened?.message ? <div className="crm-card-intro"><small>Что написал клиент</small><p>{opened.message.replace(/\n{2,}/g, '\n')}</p></div> : null}
       actions={opened && !opened.deal_id && opened.status !== 'deal'
         ? <Button className="crm-button" size="sm" disabled={busy} onClick={() => toDeal(opened)}>В сделку</Button>
         : opened?.deal_id ? <span className="crm-badge crm-badge-violet">Сделка в воронке</span> : null}
@@ -172,7 +164,6 @@ export function AdminLeads({ staff, search, notify, focus, onFocusDone }: Sectio
         <label className="crm-field">Контакт<input name="contact" required minLength={3} maxLength={255} placeholder="Почта, телефон или ник" /></label>
         <label className="crm-field">Компания<input name="company" maxLength={160} /></label>
         <label className="crm-field">Что нужно<input name="message" maxLength={4000} /></label>
-        <label className="crm-field">Канал<select name="channel" defaultValue="referral">{LEAD_CHANNELS.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
         <Button type="submit" className="crm-button"><Plus />Добавить</Button>
       </form>
     </CrmDialog>

@@ -36,7 +36,7 @@ function usePolled<T>(fetcher: () => Promise<T>, intervalMs = POLL_MS) {
   return { data, reload: load };
 }
 
-const LEAD_COLUMNS = 'id, created_at, name, contact, company, message, channel, status, owner_id, owner_name, deal_id, source_kind, notes, next_step, next_step_at';
+const LEAD_COLUMNS = 'id, created_at, name, contact, company, message, status, owner_id, owner_name, deal_id, source_kind, notes, next_step, next_step_at';
 const TENDER_COLUMNS = 'id, created_at, title, customer, platform, amount, deadline, status, notes, owner_id, owner_name, deal_id, link, next_step, next_step_at';
 const COLD_COLUMNS = 'id, created_at, name, contact, region, notes, status, next_contact_at, owner_id, owner_name, deal_id, next_step';
 const DEAL_COLUMNS = 'id, created_at, title, company, contact, amount, stage, refuse_reason, owner_id, owner_name, source, source_id, notes, next_step, next_step_at, service';

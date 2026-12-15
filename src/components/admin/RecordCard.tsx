@@ -1,8 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Check, Send, Trash2 } from 'lucide-react';
-import { OwnerTag, StatusSelect } from './crm-ui';
+import { ArrowLeft, Check, Send, Trash2 } from 'lucide-react';
+import { OwnerTag } from './crm-ui';
 import {
   cardPatch, cardValues, formatDateTime,
   type ActivityEntity, type CardField, type CardPatch, type StatusOption,
@@ -17,6 +16,7 @@ type Props<T extends string> = {
   record: (object & { id: string; owner_id: string | null; owner_name: string | null }) | null;
   onClose: () => void;
   entity: ActivityEntity;
+  backLabel?: string;
   title: string;
   subtitle?: string;
   statusOptions: StatusOption<T>[];
@@ -31,9 +31,9 @@ type Props<T extends string> = {
   staff: StaffUser;
 };
 
-/** Карточка записи CRM: поля, следующий шаг, комментарии и история изменений. */
+/** Страница записи CRM: открывается вместо списка раздела, со статусами, полями, файлами, комментариями и историей. */
 export function RecordCard<T extends string>({
-  record, onClose, entity, title, subtitle, statusOptions, status, onStatus, onClaim,
+  record, onClose, entity, backLabel = 'Назад к списку', title, subtitle, statusOptions, status, onStatus, onClaim,
   fields, onSave, onDelete, intro, actions, staff,
 }: Props<T>) {
   const id = record?.id ?? null;
@@ -48,6 +48,20 @@ export function RecordCard<T extends string>({
     if (record) setDraft(cardValues(record, fields));
     setError('');
     setComment('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  // Запись открывается с начала страницы, а после закрытия список возвращается на прежнее место.
+  useEffect(() => {
+    if (!id) return;
+    const top = window.scrollY;
+    window.scrollTo(0, 0);
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (event.key === 'Escape' && !target?.closest('input, textarea, select')) onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); window.scrollTo(0, top); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -95,16 +109,20 @@ export function RecordCard<T extends string>({
   const main = fields.filter(field => field.group !== 'step');
   const step = fields.filter(field => field.group === 'step');
 
-  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}>
-    <DialogContent className="crm-app crm-dialog crm-card">
-      <header className="crm-card-head">
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription className="crm-subtle">{subtitle ?? 'Карточка записи'}</DialogDescription>
-        <div className="crm-card-bar">
-          <StatusSelect options={statusOptions} value={status} label="Статус записи" onChange={onStatus} />
-          <OwnerTag name={record.owner_name} />
-          {!mine && <Button variant="outline" size="sm" onClick={onClaim}>{record.owner_id ? 'Забрать себе' : 'Взять в работу'}</Button>}
-          {actions}
+  return <article className="crm-record crm-card" aria-label={title}>
+      <Button variant="ghost" size="sm" className="crm-record-back" onClick={onClose}><ArrowLeft />{backLabel}</Button>
+      <header className="crm-record-head">
+        <div className="crm-record-title">
+          <div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>
+          <div className="crm-record-actions">
+            <OwnerTag name={record.owner_name} />
+            {!mine && <Button variant="outline" size="sm" onClick={onClaim}>{record.owner_id ? 'Забрать себе' : 'Взять в работу'}</Button>}
+            {actions}
+          </div>
+        </div>
+        <div className="crm-record-status" role="group" aria-label="Статус">
+          <span>Статус</span>
+          {statusOptions.map(option => <button key={option.value} type="button" aria-pressed={option.value === status} onClick={() => { if (option.value !== status) onStatus(option.value); }}>{option.label}</button>)}
         </div>
       </header>
 
@@ -148,6 +166,5 @@ export function RecordCard<T extends string>({
           </ul>
         </aside>
       </div>
-    </DialogContent>
-  </Dialog>;
+  </article>;
 }

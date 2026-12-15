@@ -46,4 +46,4 @@
 - Quiz single-choice steps advance on tap; needsQuizNext decides when «Далее» is shown (several options or typed text), keeping the rule in the model.
 
 - CRM v2 lives in src/components/admin over real Supabase tables (crm_leads, crm_tenders, crm_cold_companies, crm_deals, crm_projects, crm_project_stages, crm_payments, crm_activities) guarded by public.is_staff(); site submissions reach it through insert triggers on contact_requests and brief_submissions, so the public forms keep their own tables and the CRM never reads them directly.
-- Lead channel comes from the utm_source remembered in src/components/pinkbyte/lead-channel.ts and travels with both site forms; the CRM shows it per request and aggregates deals and money by channel on the dashboard.
+- The site still stores utm_source as a channel on both form tables (lead-channel.ts), but the CRM does not show or filter by it: the owner treats every request as coming from the site, and the dashboard groups deals by entry point (requests, tenders, cold base, manual).

@@ -21,15 +21,7 @@ export type Tone = 'lime' | 'neutral' | 'red' | 'blue' | 'violet' | 'yellow';
 export type StatusOption<T extends string> = { value: T; label: string; tone: Tone };
 
 // ---------- Заявки ----------
-export type LeadChannel = 'direct' | 'vk' | 'referral' | 'other';
 export type LeadStatus = 'new' | 'taken' | 'contacted' | 'deal' | 'no_answer' | 'not_client';
-
-export const LEAD_CHANNELS: { value: LeadChannel; label: string }[] = [
-  { value: 'direct', label: 'Яндекс Директ' },
-  { value: 'vk', label: 'ВК реклама' },
-  { value: 'referral', label: 'Сарафан' },
-  { value: 'other', label: 'Другое' },
-];
 
 export const LEAD_STATUSES: StatusOption<LeadStatus>[] = [
   { value: 'new', label: 'Новая', tone: 'lime' },
@@ -47,7 +39,6 @@ export type LeadRow = {
   contact: string;
   company: string | null;
   message: string | null;
-  channel: LeadChannel;
   status: LeadStatus;
   owner_id: string | null;
   owner_name: string | null;
@@ -261,30 +252,26 @@ export function daysLeft(value: string | null | undefined, today = new Date()) {
 export const statusOption = <T extends string>(options: StatusOption<T>[], value: T): StatusOption<T> =>
   options.find(option => option.value === value) ?? options[0]!;
 
-export const channelLabel = (channel: LeadChannel) =>
-  LEAD_CHANNELS.find(item => item.value === channel)?.label ?? 'Другое';
-
 export const platformLabel = (platform: TenderPlatform) =>
   TENDER_PLATFORMS.find(item => item.value === platform)?.label ?? 'Другая площадка';
 
 // ---------- Дашборд ----------
-export type ChannelStat = { channel: LeadChannel; label: string; leads: number; deals: number; money: number };
+export type SourceStat = { source: DealSource; label: string; records: number | null; deals: number; money: number };
 
-/** Заявки, сделки и деньги по каждому каналу: сделка из заявки получает канал своей заявки. */
-export function channelStats(leads: LeadRow[], deals: DealRow[]): ChannelStat[] {
-  const leadChannel = new Map(leads.map(lead => [lead.id, lead.channel]));
-  return LEAD_CHANNELS.map(({ value, label }) => {
-    const own = leads.filter(lead => lead.channel === value);
-    const ownDeals = deals.filter(deal => {
-      if (deal.source !== 'lead' || !deal.source_id) return false;
-      return leadChannel.get(deal.source_id) === value;
-    });
+const SOURCE_LABELS: Record<DealSource, string> = {
+  lead: 'Заявки', tender: 'Тендеры', cold: 'Холодная база', manual: 'Сделки вручную',
+};
+
+/** Сколько записей, сделок и денег дал каждый вход: заявки, тендеры, холодная база и сделки, заведённые вручную. */
+export function sourceStats(records: { lead: number; tender: number; cold: number }, deals: DealRow[]): SourceStat[] {
+  return (['lead', 'tender', 'cold', 'manual'] as const).map(source => {
+    const own = deals.filter(deal => deal.source === source);
     return {
-      channel: value,
-      label,
-      leads: own.length,
-      deals: ownDeals.length,
-      money: ownDeals.filter(deal => deal.stage === 'paid').reduce((sum, deal) => sum + (deal.amount ?? 0), 0),
+      source,
+      label: SOURCE_LABELS[source],
+      records: source === 'manual' ? null : records[source],
+      deals: own.length,
+      money: own.filter(deal => deal.stage === 'paid').reduce((sum, deal) => sum + (deal.amount ?? 0), 0),
     };
   });
 }
