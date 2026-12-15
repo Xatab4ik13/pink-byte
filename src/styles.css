@@ -434,15 +434,33 @@
 .pb-quiz-option[aria-pressed="true"] .pb-quiz-choice { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
 .pb-quiz-content { overscroll-behavior-y: contain; }
 @media (max-width: 640px) {
+  .pb-quiz-dialog .pb-brief-robot { width: 112px; left: 8px; bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+  .pb-quiz-dialog .pb-brief-composer { min-height: calc(140px + env(safe-area-inset-bottom, 0px)); padding: 14px 12px max(14px, env(safe-area-inset-bottom, 0px)) 128px !important; align-items: center; }
   .pb-quiz-options { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .pb-quiz-option { min-height: 52px; padding: 12px; }
   .pb-quiz-content { padding-top: 20px; padding-bottom: 20px; }
   .pb-quiz-content h3 { font-size: 26px; }
   .pb-quiz-content > p { margin-bottom: 18px; }
-  .pb-quiz-actions { flex-wrap: wrap; gap: 6px; }
-  .pb-quiz-actions button { padding-inline: 10px; }
-  .pb-quiz-dialog .pb-quiz-contact-actions button { width: auto; }
-  .pb-quiz-dialog .pb-quiz-contact-actions { gap: 6px; }
+  .pb-quiz-dialog .pb-brief-main > div:first-child { min-width: 0; padding-right: 0; gap: 8px; }
+  .pb-quiz-dialog .pb-brief-main > div:first-child > span:nth-child(2) { min-width: 0; font-size: 13px; }
+  .pb-quiz-actions { flex-wrap: nowrap; gap: 8px; }
+  .pb-quiz-actions button { min-height: 44px; padding-inline: 10px; }
+  .pb-quiz-dialog .pb-quiz-contact-actions { flex-wrap: nowrap; gap: 6px; }
+  .pb-quiz-dialog .pb-quiz-contact-actions button { width: auto; min-height: 44px; font-size: 13px; padding-inline: 10px; }
+  .pb-quiz-dialog .pb-brief-contact-fields .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .pb-quiz-dialog .pb-brief-contact-fields label { font-size: 13px; }
+  .pb-quiz-dialog .pb-brief-contact-fields input { width: 100%; min-width: 0; height: 44px; }
+  .pb-quiz-dialog .pb-brief-contact-fields > p { font-size: 13px; line-height: 1.55; }
+  .pb-quiz-dialog.pb-brief-complete .pb-brief-stage { padding: 14px 64px 12px 18px; }
+  .pb-quiz-dialog.pb-brief-complete .pb-brief-notes { margin-top: 8px; padding-top: 8px; }
+  .pb-quiz-dialog.pb-brief-complete .pb-brief-notes > p:first-child { margin-bottom: 8px; }
+  .pb-quiz-dialog.pb-brief-complete .pb-progress-ready { display: none; }
+
+}
+@media (max-width: 360px) {
+  .pb-quiz-dialog .pb-quiz-actions,
+  .pb-quiz-dialog .pb-quiz-contact-actions { flex-direction: column; justify-content: center; align-items: stretch; }
+  .pb-quiz-dialog .pb-brief-composer button { width: 100%; }
 }
 /* Seated brief robot perched on the contact card's bottom edge, legs hanging below it. */
 .pb-studio-process { padding-top: 96px; }

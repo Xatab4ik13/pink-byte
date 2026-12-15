@@ -37,3 +37,5 @@
 - GorTrans opens with full-width title, description, facts and metrics; transparent phone renders belong only to the sections below, right of text with a shared width cap and no frames or backgrounds, preserving the case-page hierarchy.
 - Portfolio category labels and matching live in portfolio-categories.ts; cards support multiple categories and filters use URL search state so shared links preserve the selection.
 - About-page team content stays in o-kompanii.tsx with optimized portrait pointers and explicit image dimensions; this keeps the static section lightweight and prevents layout shifts.
+
+- Mobile quiz reserves a dedicated bottom strip for the fully visible seated robot and navigation; scope its geometry to pb-quiz-dialog under mobile media queries so desktop remains unchanged.
