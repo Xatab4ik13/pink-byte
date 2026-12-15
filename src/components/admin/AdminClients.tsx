@@ -5,11 +5,11 @@ import { Plus } from 'lucide-react';
 import { CrmDialog, Empty, OwnerTag, Panel, StatusFilter, StatusPill, StatusSelect, Toolbar } from './crm-ui';
 import {
   CLIENT_STATUSES, COLD_STATUSES, DEAL_STAGES, LEAD_STATUSES, PROJECT_STAGES, formatDateTime, leadBelongsToClient,
-  money, statusOption,
+  money, paidTotal, statusOption,
   type ActivityEntity, type AdminSection, type CardField, type ClientRow, type ClientStatus, type ColdRow,
-  type DealRow, type LeadRow, type ProjectWithDetails,
+  type DealPaymentRow, type DealRow, type LeadRow, type ProjectWithDetails,
 } from './crm-model';
-import { logActivity, useClients, useCold, useDeals, useLeads, useOpenCard, useProjects } from './use-crm';
+import { logActivity, useClients, useCold, useDeals, useLeads, useOpenCard, usePayments, useProjects } from './use-crm';
 import { deleteRecord, type SectionProps } from './crm-actions';
 import { RecordCard } from './RecordCard';
 
@@ -30,14 +30,19 @@ const CLIENT_FIELDS: CardField[] = [
 
 type Related = { leads: LeadRow[]; deals: DealRow[]; projects: ProjectWithDetails[]; cold: ColdRow[] };
 
-const paid = (deals: DealRow[]) => deals.filter(deal => deal.stage === 'paid').reduce((sum, deal) => sum + (deal.amount ?? 0), 0);
+const paid = (deals: DealRow[], payments: DealPaymentRow[]) => {
+  const ids = new Set(deals.map(deal => deal.id));
+  return paidTotal(payments.filter(payment => payment.deal_id !== null && ids.has(payment.deal_id)));
+};
 
 export function AdminClients({ staff, search, notify, focus, onFocusDone, onOpen }: SectionProps) {
   const { data, reload } = useClients();
   const { data: leadData } = useLeads();
   const { data: dealData } = useDeals();
   const { data: projectData } = useProjects();
+  const { data: paymentData } = usePayments();
   const { data: coldData } = useCold();
+  const payments = paymentData ?? [];
   const clients = data ?? [];
   const [filter, setFilter] = useState<ClientStatus | 'all'>('all');
   const [creating, setCreating] = useState(false);
@@ -122,7 +127,7 @@ export function AdminClients({ staff, search, notify, focus, onFocusDone, onOpen
               <td>{[client.contact_person, client.phone ?? client.email ?? client.messenger].filter(Boolean).join(' · ') || <span className="crm-subtle">Не указан</span>}</td>
               <td onClick={event => event.stopPropagation()}><StatusSelect options={CLIENT_STATUSES} value={client.status} label={`Статус клиента ${client.name}`} onChange={status => { void setStatus(client, status); }} /></td>
               <td>{deals.length}</td>
-              <td>{money(paid(deals))}</td>
+              <td>{money(paid(deals, payments))}</td>
               <td><OwnerTag name={client.owner_name} /></td>
               <td className="crm-row-actions" onClick={event => event.stopPropagation()}><Button variant="outline" size="sm" onClick={() => setOpenId(client.id)}>Открыть</Button></td>
             </tr>;
@@ -138,7 +143,7 @@ export function AdminClients({ staff, search, notify, focus, onFocusDone, onOpen
       entity="client"
       backLabel="Все клиенты"
       title={opened?.name ?? ''}
-      subtitle={opened && related ? `${opened.niche ? `${opened.niche} · ` : ''}сделок: ${related.deals.length} · получено ${money(paid(related.deals))}` : ''}
+      subtitle={opened && related ? `${opened.niche ? `${opened.niche} · ` : ''}сделок: ${related.deals.length} · получено ${money(paid(related.deals, payments))}` : ''}
       statusOptions={CLIENT_STATUSES}
       status={opened?.status ?? 'active'}
       onStatus={status => { if (opened) void setStatus(opened, status); }}

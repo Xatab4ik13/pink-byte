@@ -28,6 +28,8 @@ type Props<T extends string> = {
   onDelete?: () => void;
   intro?: ReactNode;
   actions?: ReactNode;
+  /** Дополнительный рабочий блок под полями, например график оплаты сделки. */
+  children?: ReactNode;
   /** Записи, чью историю показываем вместе с историей самой карточки. */
   relatedIds?: string[];
   /** Подпись кнопки для записи без хозяина. */
@@ -38,7 +40,7 @@ type Props<T extends string> = {
 /** Страница записи CRM: открывается вместо списка раздела, со статусами, полями, файлами, комментариями и историей. */
 export function RecordCard<T extends string>({
   record, onClose, entity, backLabel = 'Назад к списку', title, subtitle, statusOptions, status, onStatus, onClaim,
-  fields, onSave, onDelete, intro, actions, relatedIds, claimLabel = 'Взять в работу', staff,
+  fields, onSave, onDelete, intro, actions, children, relatedIds, claimLabel = 'Взять в работу', staff,
 }: Props<T>) {
   const id = record?.id ?? null;
   const { data: feed, reload } = useRecordActivities(entity, id, relatedIds);
@@ -131,6 +133,7 @@ export function RecordCard<T extends string>({
       </header>
 
       <div className="crm-card-body">
+        <div className="crm-record-primary">
         <form className="crm-card-form" onSubmit={save}>
           {intro}
           <div className="crm-card-fields">{main.map(field => <label key={field.key} className={`crm-field ${field.wide || field.type === 'textarea' ? 'is-wide' : ''}`}>
@@ -152,6 +155,8 @@ export function RecordCard<T extends string>({
             }}><Trash2 />Удалить</Button>}
           </div>
         </form>
+        {children}
+        </div>
 
         <aside className="crm-card-feed">
           <h3>Комментарии и история</h3>

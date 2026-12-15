@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { CardFocus } from './crm-actions';
 import { supabase } from '@/integrations/supabase/client';
 import type {
-  ActivityEntity, ActivityRow, ClientRow, ColdRow, DealRow, FileRow, LeadRow, ProjectPaymentRow, ProjectRow,
+  ActivityEntity, ActivityRow, ClientRow, ColdRow, DealPaymentRow, DealRow, FileRow, LeadRow, ProjectRow,
   ProjectStageRow, ProjectWithDetails, TenderRow,
 } from './crm-model';
 
@@ -83,16 +83,25 @@ export function useDeals() {
   return usePolled(fetcher);
 }
 
+export function usePayments() {
+  const fetcher = useCallback(async () => {
+    const { data } = await supabase.from('crm_deal_payments').select('*')
+      .order('position', { ascending: true }).order('created_at', { ascending: true }).limit(2000);
+    return (data ?? []) as DealPaymentRow[];
+  }, []);
+  return usePolled(fetcher);
+}
+
 export function useProjects() {
   const fetcher = useCallback(async () => {
     const [projects, stages, payments] = await Promise.all([
       supabase.from('crm_projects').select(PROJECT_COLUMNS).order('created_at', { ascending: false }).limit(200),
       supabase.from('crm_project_stages').select('id, project_id, name, due, done, position').order('position', { ascending: true }),
-      supabase.from('crm_payments').select('id, project_id, name, amount, paid, paid_at').order('name', { ascending: true }),
+      supabase.from('crm_deal_payments').select('*').order('position', { ascending: true }),
     ]);
     const list = (projects.data ?? []) as ProjectRow[];
     const stageRows = (stages.data ?? []) as ProjectStageRow[];
-    const paymentRows = (payments.data ?? []) as ProjectPaymentRow[];
+    const paymentRows = (payments.data ?? []) as DealPaymentRow[];
     return list.map(project => ({
       ...project,
       stages: stageRows.filter(stage => stage.project_id === project.id),

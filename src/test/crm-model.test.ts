@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  daysLeft, formatDate, isPastDate, money, overdueContacts,
-  paidTotal, parseAdminSection, sourceStats, unownedLeads, waitingTotal,
-  type DealRow, type LeadRow, type ColdRow,
+  daysLeft, dueDealPayments, formatDate, isPastDate, money, overdueContacts,
+  paidTotal, parseAdminSection, paymentStageAllowed, sourceStats, stageAfterPayment, unownedLeads, waitingTotal,
+  type DealPaymentRow, type DealRow, type LeadRow, type ColdRow, type ProjectRow,
 } from "@/components/admin/crm-model";
 
 const lead = (over: Partial<LeadRow>): LeadRow => ({
@@ -16,6 +16,17 @@ const deal = (over: Partial<DealRow>): DealRow => ({
   id: "d1", created_at: "2026-12-01T10:00:00Z", title: "Сайт", company: null, contact: null,
   amount: 100000, stage: "paid", refuse_reason: null, owner_id: null, owner_name: null,
   source: "lead", source_id: "l1", notes: null, next_step: null, next_step_at: null, service: null, client_id: null, ...over,
+});
+
+const payment = (over: Partial<DealPaymentRow>): DealPaymentRow => ({
+  id: "p1", created_at: "2026-12-01T10:00:00Z", deal_id: "d1", project_id: null,
+  name: "Предоплата", kind: "deposit", amount: 50000, paid: false, paid_at: null,
+  due: "2026-12-15", due_on_delivery: false, position: 0, ...over,
+});
+
+const project = (over: Partial<ProjectRow> = {}): ProjectRow => ({
+  id: "pr1", created_at: "2026-12-01T10:00:00Z", name: "Сайт", deal_id: "d1",
+  stage: "start", deadline: null, amount: 100000, ...over,
 });
 
 const cold = (over: Partial<ColdRow>): ColdRow => ({
@@ -58,7 +69,10 @@ describe("дашборд", () => {
       deal({ id: "d2", source: "lead", amount: 50000, stage: "negotiations" }),
       deal({ id: "d3", source: "tender", amount: 300000 }),
     ];
-    const stats = sourceStats({ lead: 5, tender: 2, cold: 7 }, deals);
+    const stats = sourceStats({ lead: 5, tender: 2, cold: 7 }, deals, [
+      payment({ paid: true }), payment({ id: "p2", kind: "balance", paid: true }),
+      payment({ id: "p3", deal_id: "d3", amount: 300000, paid: true }),
+    ]);
     expect(stats.find(item => item.source === "lead")).toMatchObject({ records: 5, deals: 2, money: 100000 });
     expect(stats.find(item => item.source === "tender")).toMatchObject({ records: 2, deals: 1, money: 300000 });
     expect(stats.find(item => item.source === "cold")).toMatchObject({ records: 7, deals: 0, money: 0 });
@@ -74,8 +88,8 @@ describe("дашборд", () => {
 
   it("ищет заявки без хозяина и считает деньги", () => {
     expect(unownedLeads([lead({ owner_id: null }), lead({ id: "l2", owner_id: "u1" })])).toHaveLength(1);
-    expect(paidTotal([deal({ stage: "paid", amount: 70000 }), deal({ id: "d2", stage: "negotiations", amount: 90000 })])).toBe(70000);
-    expect(waitingTotal([deal({ stage: "awaiting_payment", amount: 30000 }), deal({ id: "d2", stage: "contract", amount: 20000 })])).toBe(50000);
+    expect(paidTotal([payment({ amount: 70000, paid: true }), payment({ id: "p2", amount: 90000 })])).toBe(70000);
+    expect(waitingTotal([payment({ amount: 30000 }), payment({ id: "p2", amount: 20000, paid: true })])).toBe(30000);
   });
 });
 
@@ -112,9 +126,14 @@ describe("услуги", () => {
       deal({ ...base, service: "site", stage: "paid", amount: 100000 }),
       deal({ ...base, id: "d2", service: "site", stage: "contract", amount: 50000 }),
       deal({ ...base, id: "d3", service: null, stage: "paid", amount: 30000 }),
+    ], [
+      payment({ paid: true }),
+      payment({ id: "p2", kind: "balance", paid: true }),
+      payment({ id: "p3", deal_id: "d2", amount: 25000, paid: true }),
+      payment({ id: "p4", deal_id: "d3", amount: 30000, paid: true }),
     ]);
     expect(stats).toEqual([
-      { service: "site", label: "Сайт", deals: 2, money: 100000 },
+      { service: "site", label: "Сайт", deals: 2, money: 125000 },
       { service: null, label: "Не указана", deals: 1, money: 30000 },
     ]);
   });
@@ -190,6 +209,34 @@ describe("воронка сделок", () => {
   it("КП отправляется раньше, чем согласуется ТЗ", async () => {
     const { DEAL_FUNNEL } = await import("@/components/admin/crm-model");
     expect(DEAL_FUNNEL.indexOf("kp_sent")).toBeLessThan(DEAL_FUNNEL.indexOf("spec"));
-    expect(DEAL_FUNNEL).toEqual(["negotiations", "kp_sent", "spec", "contract", "awaiting_payment", "paid"]);
+    expect(DEAL_FUNNEL).toEqual([
+      "negotiations", "kp_sent", "spec", "contract", "awaiting_deposit", "deposit_received", "awaiting_balance", "paid",
+    ]);
+  });
+});
+
+describe("оплата 50 на 50", () => {
+  const deposit = payment({ paid: true });
+  const balance = payment({ id: "p2", name: "Остаток", kind: "balance", due: null, due_on_delivery: true, position: 1 });
+
+  it("предоплата двигает сделку, полная оплата требует обоих платежей", () => {
+    expect(stageAfterPayment("awaiting_deposit", [deposit, balance])).toBe("deposit_received");
+    expect(stageAfterPayment("awaiting_balance", [deposit, { ...balance, paid: true }])).toBe("paid");
+    expect(stageAfterPayment("paid", [deposit, balance])).toBe("deposit_received");
+  });
+
+  it("не даёт вручную отметить получение денег без платежей", () => {
+    expect(paymentStageAllowed("deposit_received", [balance])).toBe(false);
+    expect(paymentStageAllowed("awaiting_balance", [deposit, balance])).toBe(true);
+    expect(paymentStageAllowed("paid", [deposit, balance])).toBe(false);
+    expect(paymentStageAllowed("paid", [deposit, { ...balance, paid: true }])).toBe(true);
+  });
+
+  it("остаток напоминает только после сдачи проекта, предоплата по сроку", () => {
+    const today = new Date(2026, 11, 15);
+    const rows = [{ ...deposit, paid: false }, balance];
+    expect(dueDealPayments(rows, [deal({ stage: "awaiting_deposit" })], [project()], today).map(item => item.id)).toEqual(["p1"]);
+    expect(dueDealPayments(rows, [deal({ stage: "awaiting_balance" })], [project({ stage: "delivered" })], today).map(item => item.id)).toEqual(["p1", "p2"]);
+    expect(dueDealPayments(rows, [deal({ stage: "awaiting_balance" })], [project()], today).map(item => item.id)).toEqual(["p1"]);
   });
 });

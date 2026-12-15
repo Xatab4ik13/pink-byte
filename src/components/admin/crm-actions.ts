@@ -67,7 +67,7 @@ export async function createDealFromRecord(
   return { dealId: data.id as string, clientId };
 }
 
-/** Создаёт проект из сделки с обычным набором этапов; второй проект для той же сделки не заводит. */
+/** После предоплаты создаёт проект с обычными этапами и привязывает к нему уже существующий график оплаты. */
 export async function createProjectFromDeal(user: StaffUser, deal: DealRow): Promise<'created' | 'exists' | 'error'> {
   const existing = await supabase.from('crm_projects').select('id').eq('deal_id', deal.id).limit(1);
   if (existing.error) return 'error';
@@ -77,6 +77,7 @@ export async function createProjectFromDeal(user: StaffUser, deal: DealRow): Pro
   if (error || !data) return 'error';
   const projectId = data.id as string;
   await supabase.from('crm_project_stages').insert(DEFAULT_PROJECT_STAGES.map((name, position) => ({ project_id: projectId, name, position })));
+  await supabase.from('crm_deal_payments').update({ project_id: projectId }).eq('deal_id', deal.id).is('project_id', null);
   await logActivity(user, 'project', projectId, 'Проект создан', deal.title);
   await logActivity(user, 'deal', deal.id, 'Создал проект', deal.title);
   return 'created';

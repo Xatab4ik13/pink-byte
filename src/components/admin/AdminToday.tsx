@@ -3,11 +3,11 @@ import { Button } from '@/components/ui/button';
 import { IconArrow as ArrowRight } from './crm-icons';
 import { Empty, Panel } from './crm-ui';
 import {
-  daysLeft, dueDealSteps, dueLeadSteps, dueTenderSteps, formatDate, formatDateTime, money,
+  daysLeft, dueDealPayments, dueDealSteps, dueLeadSteps, dueTenderSteps, formatDate, formatDateTime, money,
   overdueContacts, paidTotal, serviceStats, sourceStats, unownedLeads, upcomingTenders, waitingTotal,
   type ActivityEntity, type AdminSection,
 } from './crm-model';
-import { useActivities, useCold, useDeals, useLeads, useTenders } from './use-crm';
+import { useActivities, useCold, useDeals, useLeads, usePayments, useProjects, useTenders } from './use-crm';
 import type { StaffUser } from './crm-actions';
 
 type Todo = {
@@ -25,6 +25,8 @@ export function AdminToday({ search, staff, onOpen }: {
   const { data: tenderData } = useTenders();
   const { data: coldData } = useCold();
   const { data: dealData } = useDeals();
+  const { data: paymentData } = usePayments();
+  const { data: projectData } = useProjects();
   const { data: activityData } = useActivities();
   const [onlyMine, setOnlyMine] = useState(false);
 
@@ -32,13 +34,16 @@ export function AdminToday({ search, staff, onOpen }: {
   const tenders = tenderData ?? [];
   const cold = coldData ?? [];
   const deals = dealData ?? [];
+  const payments = paymentData ?? [];
+  const projects = projectData ?? [];
   const activities = activityData ?? [];
 
   const homeless = unownedLeads(leads);
   const late = overdueContacts(cold);
   const deadlines = upcomingTenders(tenders).filter(item => (daysLeft(item.deadline) ?? 99) <= 7);
-  const stats = sourceStats({ lead: leads.length, tender: tenders.length, cold: cold.length }, deals);
-  const services = serviceStats(deals);
+  const stats = sourceStats({ lead: leads.length, tender: tenders.length, cold: cold.length }, deals, payments);
+  const services = serviceStats(deals, payments);
+  const duePayments = dueDealPayments(payments, deals, projects);
 
   const todos: Todo[] = [
     ...homeless.map(lead => ({ key: `lead-${lead.id}`, title: `Новая заявка: ${lead.company?.trim() || lead.name}`, note: lead.contact, tone: 'lime' as const, section: 'leads' as const, entity: 'lead' as const, id: lead.id, ownerId: lead.owner_id })),
@@ -47,6 +52,16 @@ export function AdminToday({ search, staff, onOpen }: {
     ...dueTenderSteps(tenders).map(item => ({ key: `tender-step-${item.id}`, title: `Тендер: ${item.title}`, note: stepNote(item.next_step, item.next_step_at), tone: stepTone(item.next_step_at), section: 'tenders' as const, entity: 'tender' as const, id: item.id, ownerId: item.owner_id })),
     ...late.map(item => ({ key: `cold-${item.id}`, title: `Касание: ${item.name}`, note: stepNote(item.next_step, item.next_contact_at), tone: 'yellow' as const, section: 'cold' as const, entity: 'cold' as const, id: item.id, ownerId: item.owner_id })),
     ...dueDealSteps(deals).map(deal => ({ key: `deal-step-${deal.id}`, title: `Сделка: ${deal.title}`, note: stepNote(deal.next_step, deal.next_step_at), tone: stepTone(deal.next_step_at), section: 'deals' as const, entity: 'deal' as const, id: deal.id, ownerId: deal.owner_id })),
+    ...duePayments.flatMap(payment => {
+      const deal = deals.find(item => item.id === payment.deal_id);
+      if (!deal) return [];
+      return [{
+        key: `payment-${payment.id}`, title: `Оплата: ${deal.title}`,
+        note: `${payment.name} · ${money(payment.amount)} · ${payment.due_on_delivery ? 'проект сдан' : formatDate(payment.due)}`,
+        tone: payment.due_on_delivery || (daysLeft(payment.due) ?? 0) < 0 ? 'red' as const : 'yellow' as const,
+        section: 'deals' as const, entity: 'deal' as const, id: deal.id, ownerId: deal.owner_id,
+      }];
+    }),
   ];
 
   const visibleTodos = todos.filter(item =>
@@ -57,7 +72,7 @@ export function AdminToday({ search, staff, onOpen }: {
     { label: 'Заявки без хозяина', value: String(homeless.length), note: `всего заявок ${leads.length}` },
     { label: 'Касания просрочены', value: String(late.length), note: `в холодной базе ${cold.length}` },
     { label: 'Тендеры со сроком', value: String(deadlines.length), note: 'ближайшая неделя' },
-    { label: 'Получено', value: money(paidTotal(deals)), note: `ждём ${money(waitingTotal(deals))}` },
+    { label: 'Получено', value: money(paidTotal(payments)), note: `ждём ${money(waitingTotal(payments))}` },
   ];
 
   return <div className="crm-today crm-enter">

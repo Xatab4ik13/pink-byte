@@ -334,6 +334,67 @@ export type Database = {
           },
         ]
       }
+      crm_deal_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          deal_id: string | null
+          due: string | null
+          due_on_delivery: boolean
+          id: string
+          kind: string
+          name: string
+          paid: boolean
+          paid_at: string | null
+          position: number
+          project_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          deal_id?: string | null
+          due?: string | null
+          due_on_delivery?: boolean
+          id?: string
+          kind?: string
+          name: string
+          paid?: boolean
+          paid_at?: string | null
+          position?: number
+          project_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          deal_id?: string | null
+          due?: string | null
+          due_on_delivery?: boolean
+          id?: string
+          kind?: string
+          name?: string
+          paid?: boolean
+          paid_at?: string | null
+          position?: number
+          project_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_deal_payments_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "crm_deals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_deal_payments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "crm_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crm_deals: {
         Row: {
           amount: number | null

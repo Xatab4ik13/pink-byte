@@ -4,11 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { ClientLink, CrmDialog, Empty, OwnerTag, Panel, StatusSelect } from './crm-ui';
 import {
-  DEAL_FUNNEL, DEAL_SERVICES, DEAL_STAGES, contactParts, formatDate, isStepDue, money, serviceLabel, statusOption,
-  type CardField, type DealRow, type DealStage,
+  DEAL_FUNNEL, DEAL_SERVICES, DEAL_STAGES, contactParts, formatDate, isStepDue, money, paymentStageAllowed,
+  paymentsForDeal, serviceLabel, statusOption, type CardField, type DealRow, type DealStage,
 } from './crm-model';
-import { logActivity, useClients, useDeals, useOpenCard } from './use-crm';
+import { logActivity, useClients, useDeals, useOpenCard, usePayments } from './use-crm';
 import { createProjectFromDeal, deleteRecord, ensureClient, type SectionProps } from './crm-actions';
+import { createDealPaymentSchedule } from './payment-actions';
+import { PaymentSchedule } from './PaymentSchedule';
 import { RecordCard } from './RecordCard';
 
 const DEAL_FIELDS: CardField[] = [
@@ -34,7 +36,10 @@ export function AdminDeals({ staff, search, notify, focus, onFocusDone, onOpen }
   const [openId, setOpenId] = useOpenCard('deal', focus, onFocusDone);
   const opened = deals.find(deal => deal.id === openId) ?? null;
   const { data: clientData } = useClients();
+  const { data: paymentData } = usePayments();
   const client = opened?.client_id ? (clientData ?? []).find(item => item.id === opened.client_id) ?? null : null;
+  const payments = paymentData ?? [];
+  const openedPayments = opened ? paymentsForDeal(payments, opened.id) : [];
 
   const visible = deals.filter(deal => `${deal.title} ${deal.company ?? ''}`.toLowerCase().includes(search.toLowerCase()));
   const closed = visible.filter(deal => !DEAL_FUNNEL.includes(deal.stage));
@@ -45,6 +50,22 @@ export function AdminDeals({ staff, search, notify, focus, onFocusDone, onOpen }
     await logActivity(staff, 'deal', deal.id, action, detail ?? null);
     void reload();
     return true;
+  };
+
+  const changeStage = async (deal: DealRow, stage: DealStage) => {
+    const ownPayments = paymentsForDeal(payments, deal.id);
+    if (!paymentStageAllowed(stage, ownPayments)) {
+      notify(stage === 'paid' ? 'Сначала отметьте все платежи полученными.' : 'Сначала отметьте предоплату полученной в блоке «Оплата».');
+      return;
+    }
+    if ((stage === 'contract' || stage === 'awaiting_deposit') && ownPayments.length === 0) {
+      setBusy(true);
+      const result = await createDealPaymentSchedule(staff, deal, ownPayments);
+      setBusy(false);
+      if (result === 'missing_amount') { notify('Перед договором укажите и сохраните сумму сделки.'); return; }
+      if (result === 'error') { notify('Не удалось создать график оплаты.'); return; }
+    }
+    await update(deal, { stage }, 'Сменил этап', statusOption(DEAL_STAGES, stage).label);
   };
 
   const claim = (deal: DealRow) => update(deal, { owner_id: staff.id, owner_name: staff.name }, 'Взял в работу', deal.title);
@@ -110,7 +131,7 @@ export function AdminDeals({ staff, search, notify, focus, onFocusDone, onOpen }
             <small className="crm-subtle">{deal.service ? `${serviceLabel(deal.service)} · ` : ''}{sourceLabel(deal.source)}{deal.company ? ` · ${deal.company}` : ''}</small>
             {(deal.next_step || deal.next_step_at) && <span className={`crm-step-note ${isStepDue(deal.next_step_at) ? 'is-due' : ''}`}>{deal.next_step ?? 'Связаться'}{deal.next_step_at ? ` · ${formatDate(deal.next_step_at)}` : ''}</span>}
             <div className="crm-deal-line"><OwnerTag name={deal.owner_name} /></div>
-            <StatusSelectInline deal={deal} onUpdate={update} />
+            <StatusSelectInline deal={deal} onStage={changeStage} />
           </article>)}
           {items.length === 0 && <Empty text="Пусто" />}
         </section>;
@@ -123,7 +144,7 @@ export function AdminDeals({ staff, search, notify, focus, onFocusDone, onOpen }
         <tbody>{closed.map(deal => <tr key={deal.id}>
           <td><button type="button" className="crm-open" onClick={() => setOpenId(deal.id)}><strong>{deal.title}</strong></button></td>
           <td>{money(deal.amount)}</td>
-          <td><StatusSelectInline deal={deal} onUpdate={update} /></td>
+          <td><StatusSelectInline deal={deal} onStage={changeStage} /></td>
           <td><input className="crm-inline-input" defaultValue={deal.refuse_reason ?? ''} placeholder="Причина" onBlur={event => {
             const value = event.target.value.trim();
             if (value !== (deal.refuse_reason ?? '')) void update(deal, { refuse_reason: value || null }, 'Записал причину', deal.title);
@@ -141,15 +162,16 @@ export function AdminDeals({ staff, search, notify, focus, onFocusDone, onOpen }
       subtitle={opened ? `${sourceLabel(opened.source)} · ${serviceLabel(opened.service)} · ${money(opened.amount)}` : ''}
       statusOptions={DEAL_STAGES}
       status={opened?.stage ?? 'negotiations'}
-      onStatus={stage => { if (opened) void update(opened, { stage }, 'Сменил этап', statusOption(DEAL_STAGES, stage).label); }}
+      onStatus={stage => { if (opened) void changeStage(opened, stage); }}
       onClaim={() => { if (opened) void claim(opened); }}
       fields={DEAL_FIELDS}
       onSave={(patch, labels) => opened ? update(opened, patch as Partial<DealRow>, 'Изменил карточку', labels.join(', ')) : Promise.resolve(false)}
       {...(staff.isAdmin && opened ? { onDelete: () => { void remove(opened); } } : {})}
       actions={<>
         {client && <ClientLink name={client.name} onOpen={() => onOpen('clients', 'client', client.id)} />}
-        {opened?.stage === 'paid' && <Button className="crm-button" size="sm" disabled={busy} onClick={() => makeProject(opened)}>Создать проект</Button>}
+        {opened && ['deposit_received', 'awaiting_balance', 'paid'].includes(opened.stage) && <Button className="crm-button" size="sm" disabled={busy} onClick={() => makeProject(opened)}>Создать проект</Button>}
       </>}
+      children={opened ? <PaymentSchedule deal={opened} payments={openedPayments} staff={staff} notify={notify} /> : null}
       staff={staff}
     />
 
@@ -166,11 +188,11 @@ export function AdminDeals({ staff, search, notify, focus, onFocusDone, onOpen }
   </div>;
 }
 
-function StatusSelectInline({ deal, onUpdate }: { deal: DealRow; onUpdate: (deal: DealRow, patch: Partial<DealRow>, action: string, detail?: string) => unknown }) {
+function StatusSelectInline({ deal, onStage }: { deal: DealRow; onStage: (deal: DealRow, stage: DealStage) => unknown }) {
   return <StatusSelect
     options={DEAL_STAGES}
     value={deal.stage}
     label={`Этап сделки ${deal.title}`}
-    onChange={stage => onUpdate(deal, { stage }, 'Сменил этап', statusOption(DEAL_STAGES, stage).label)}
+    onChange={stage => onStage(deal, stage)}
   />;
 }

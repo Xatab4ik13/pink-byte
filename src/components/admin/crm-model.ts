@@ -147,21 +147,27 @@ export const COLD_APP_OPTIONS = ['Не найдено', 'Нет со слов к
 
 // ---------- Сделки ----------
 export type DealStage =
-  | 'negotiations' | 'spec' | 'kp_sent' | 'contract' | 'awaiting_payment' | 'paid' | 'on_hold' | 'refused';
+  | 'negotiations' | 'spec' | 'kp_sent' | 'contract'
+  | 'awaiting_deposit' | 'deposit_received' | 'awaiting_balance' | 'paid'
+  | 'on_hold' | 'refused';
 
 export const DEAL_STAGES: StatusOption<DealStage>[] = [
   { value: 'negotiations', label: 'Переговоры', tone: 'lime' },
   { value: 'kp_sent', label: 'КП отправлено', tone: 'blue' },
   { value: 'spec', label: 'Согласуем ТЗ', tone: 'blue' },
   { value: 'contract', label: 'Договор', tone: 'violet' },
-  { value: 'awaiting_payment', label: 'Ждём оплату', tone: 'yellow' },
-  { value: 'paid', label: 'Оплачено', tone: 'lime' },
+  { value: 'awaiting_deposit', label: 'Ждём предоплату', tone: 'yellow' },
+  { value: 'deposit_received', label: 'Предоплата получена', tone: 'lime' },
+  { value: 'awaiting_balance', label: 'Ждём остаток', tone: 'yellow' },
+  { value: 'paid', label: 'Оплачено полностью', tone: 'lime' },
   { value: 'on_hold', label: 'Отложено', tone: 'neutral' },
   { value: 'refused', label: 'Отказ', tone: 'red' },
 ];
 
-/** Порядок воронки: только живые этапы, без «Отложено» и «Отказ». КП уходит раньше, чем согласуется ТЗ. */
-export const DEAL_FUNNEL: DealStage[] = ['negotiations', 'kp_sent', 'spec', 'contract', 'awaiting_payment', 'paid'];
+/** Порядок воронки: КП раньше ТЗ, затем договор и отдельные этапы предоплаты и остатка. */
+export const DEAL_FUNNEL: DealStage[] = [
+  'negotiations', 'kp_sent', 'spec', 'contract', 'awaiting_deposit', 'deposit_received', 'awaiting_balance', 'paid',
+];
 
 export type DealService = 'site' | 'shop' | 'app' | 'crm' | 'ads' | 'other';
 export const DEAL_SERVICES: { value: DealService; label: string }[] = [
@@ -209,7 +215,23 @@ export const PROJECT_STAGES: StatusOption<ProjectStage>[] = [
 ];
 
 export type ProjectStageRow = { id: string; project_id: string; name: string; due: string | null; done: boolean; position: number };
-export type ProjectPaymentRow = { id: string; project_id: string; name: string; amount: number; paid: boolean; paid_at: string | null };
+
+export type PaymentKind = 'deposit' | 'balance' | 'other';
+export type DealPaymentRow = {
+  id: string;
+  created_at: string;
+  deal_id: string | null;
+  project_id: string | null;
+  name: string;
+  kind: PaymentKind;
+  amount: number;
+  paid: boolean;
+  paid_at: string | null;
+  due: string | null;
+  due_on_delivery: boolean;
+  position: number;
+};
+export type ProjectPaymentRow = DealPaymentRow;
 
 export type ProjectRow = {
   id: string;
@@ -283,6 +305,54 @@ export const statusOption = <T extends string>(options: StatusOption<T>[], value
 export const platformLabel = (platform: TenderPlatform) =>
   TENDER_PLATFORMS.find(item => item.value === platform)?.label ?? 'Другая площадка';
 
+// ---------- Платежи ----------
+export const paymentsForDeal = (payments: DealPaymentRow[], dealId: string) =>
+  payments.filter(payment => payment.deal_id === dealId).sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at));
+
+/** Получено и ждём считаем по отметкам реальных платежей, а не по сумме и этапу сделки. */
+export const paidTotal = (payments: DealPaymentRow[]) =>
+  payments.filter(payment => payment.paid).reduce((sum, payment) => sum + payment.amount, 0);
+export const waitingTotal = (payments: DealPaymentRow[]) =>
+  payments.filter(payment => !payment.paid).reduce((sum, payment) => sum + payment.amount, 0);
+
+/** После отметки платежа этап меняется автоматически, паузу и отказ не трогаем. */
+export function stageAfterPayment(current: DealStage, payments: DealPaymentRow[]): DealStage {
+  if (current === 'on_hold' || current === 'refused' || payments.length === 0) return current;
+  if (payments.every(payment => payment.paid)) return 'paid';
+  const deposit = payments.find(payment => payment.kind === 'deposit');
+  if (deposit?.paid) return current === 'awaiting_balance' ? 'awaiting_balance' : 'deposit_received';
+  if (!deposit && payments.some(payment => payment.paid)) return 'awaiting_balance';
+  if (['awaiting_deposit', 'deposit_received', 'awaiting_balance', 'paid'].includes(current)) return 'awaiting_deposit';
+  return current;
+}
+
+/** Нельзя вручную поставить получение денег, которых нет в графике. */
+export function paymentStageAllowed(stage: DealStage, payments: DealPaymentRow[]) {
+  if (stage === 'deposit_received' || stage === 'awaiting_balance') {
+    return payments.some(payment => payment.kind === 'deposit' && payment.paid);
+  }
+  if (stage === 'paid') return payments.length > 0 && payments.every(payment => payment.paid);
+  return true;
+}
+
+/** Наступившие платежи сделок. Остаток напоминает только после сдачи связанного проекта. */
+export function dueDealPayments(
+  payments: DealPaymentRow[], deals: DealRow[], projects: ProjectRow[], today = new Date(),
+) {
+  return payments.filter(payment => {
+    if (payment.paid || !payment.deal_id) return false;
+    const deal = deals.find(item => item.id === payment.deal_id);
+    if (!deal || deal.stage === 'refused' || deal.stage === 'on_hold') return false;
+    if (payment.due_on_delivery) {
+      const project = payment.project_id
+        ? projects.find(item => item.id === payment.project_id)
+        : projects.find(item => item.deal_id === payment.deal_id);
+      return project?.stage === 'delivered';
+    }
+    return isStepDue(payment.due, today);
+  });
+}
+
 // ---------- Дашборд ----------
 export type SourceStat = { source: DealSource; label: string; records: number | null; deals: number; money: number };
 
@@ -291,15 +361,18 @@ const SOURCE_LABELS: Record<DealSource, string> = {
 };
 
 /** Сколько записей, сделок и денег дал каждый вход: заявки, тендеры, холодная база и сделки, заведённые вручную. */
-export function sourceStats(records: { lead: number; tender: number; cold: number }, deals: DealRow[]): SourceStat[] {
+export function sourceStats(
+  records: { lead: number; tender: number; cold: number }, deals: DealRow[], payments: DealPaymentRow[],
+): SourceStat[] {
   return (['lead', 'tender', 'cold', 'manual'] as const).map(source => {
     const own = deals.filter(deal => deal.source === source);
+    const ids = new Set(own.map(deal => deal.id));
     return {
       source,
       label: SOURCE_LABELS[source],
       records: source === 'manual' ? null : records[source],
       deals: own.length,
-      money: own.filter(deal => deal.stage === 'paid').reduce((sum, deal) => sum + (deal.amount ?? 0), 0),
+      money: paidTotal(payments.filter(payment => payment.deal_id !== null && ids.has(payment.deal_id))),
     };
   });
 }
@@ -321,10 +394,6 @@ export function upcomingTenders(tenders: TenderRow[], today = new Date()) {
 }
 
 export const unownedLeads = (leads: LeadRow[]) => leads.filter(lead => !lead.owner_id && lead.status !== 'deal');
-
-export const paidTotal = (deals: DealRow[]) => deals.filter(deal => deal.stage === 'paid').reduce((sum, deal) => sum + (deal.amount ?? 0), 0);
-export const waitingTotal = (deals: DealRow[]) =>
-  deals.filter(deal => deal.stage === 'contract' || deal.stage === 'awaiting_payment').reduce((sum, deal) => sum + (deal.amount ?? 0), 0);
 
 // ---------- Следующий шаг ----------
 /** Шаг пора делать: его дата сегодня или уже прошла. */
@@ -391,15 +460,16 @@ export function cardPatch(fields: CardField[], saved: Record<string, string>, dr
 export type ServiceStat = { service: DealService | null; label: string; deals: number; money: number };
 
 /** Сделки и полученные деньги по каждой услуге; сделки без услуги идут отдельной строкой, пустые строки не показываем. */
-export function serviceStats(deals: DealRow[]): ServiceStat[] {
+export function serviceStats(deals: DealRow[], payments: DealPaymentRow[]): ServiceStat[] {
   const keys: (DealService | null)[] = [...DEAL_SERVICES.map(item => item.value), null];
   return keys.map(service => {
     const own = deals.filter(deal => (deal.service ?? null) === service);
+    const ids = new Set(own.map(deal => deal.id));
     return {
       service,
       label: serviceLabel(service),
       deals: own.length,
-      money: own.filter(deal => deal.stage === 'paid').reduce((sum, deal) => sum + (deal.amount ?? 0), 0),
+      money: paidTotal(payments.filter(payment => payment.deal_id !== null && ids.has(payment.deal_id))),
     };
   }).filter(item => item.deals > 0);
 }
