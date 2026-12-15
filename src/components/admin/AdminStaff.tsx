@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { useRouteContext } from '@tanstack/react-router';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Panel } from './AdminToday';
+import { Panel } from './crm-ui';
 import { roleLabels, type StaffRole } from './staff-access';
 
 type Member = { id: string; email: string; name: string; role: StaffRole };

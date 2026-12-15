@@ -27,7 +27,7 @@ describe("quiz contact submission", () => {
     fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(screen.getByRole("button", { name: "Обсудить проект" }));
     await screen.findByText("Заявка отправлена");
-    expect(send).toHaveBeenCalledWith({ data: { name: "Андрей", email: "test@example.ru", phone: "+7 (999) 000 00 00", consent: true, brief } });
+    expect(send).toHaveBeenCalledWith({ data: { name: "Андрей", email: "test@example.ru", phone: "+7 (999) 000 00 00", consent: true, brief, channel: "other" } });
   });
   it("retains contacts and allows retry after failed submission", async () => {
     send.mockRejectedValueOnce(new Error("failed")).mockResolvedValueOnce({ id: "retry" });

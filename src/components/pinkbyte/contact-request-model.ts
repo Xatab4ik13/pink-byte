@@ -7,6 +7,7 @@ export const contactRequestSchema = z.object({
   about: z.string().trim().max(4000).optional().default(""),
   fileNames: z.array(z.string().max(200)).max(20).default([]),
   consent: z.literal(true),
+  channel: z.enum(["direct", "vk", "other"]).default("other"),
 });
 
 export const MAX_REQUEST_FILES = 5;
@@ -29,6 +30,7 @@ export function parseContactRequestForm(input: unknown) {
   const files = input.getAll("files").filter((value): value is File => typeof value !== "string" && value.size > 0);
   const filesError = requestFilesError(files);
   if (filesError) throw new Error(filesError);
+  const rawChannel = text("channel");
   const fields = contactRequestSchema.parse({
     name: text("name"),
     contact: text("contact"),
@@ -36,6 +38,7 @@ export function parseContactRequestForm(input: unknown) {
     about: text("about"),
     fileNames: files.map((file) => file.name.slice(0, 200)),
     consent: text("consent") === "true",
+    channel: rawChannel === "direct" || rawChannel === "vk" ? rawChannel : "other",
   });
   return { ...fields, files };
 }

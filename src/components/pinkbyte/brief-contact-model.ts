@@ -10,6 +10,7 @@ export const briefContactSchema = z.object({
     .refine((value) => !value || /^\+7 \(\d{3}\) \d{3} \d{2} \d{2}$/.test(value)),
   consent: z.literal(true),
   brief: z.string().min(20).max(30000),
+  channel: z.enum(["direct", "vk", "other"]).default("other"),
 });
 
 export function canDownloadBrief(saved: boolean, consent: boolean) {

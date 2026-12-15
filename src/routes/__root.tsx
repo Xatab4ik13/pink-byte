@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { BriefProvider } from "@/components/pinkbyte/BriefProvider";
+import { rememberLeadChannel } from "@/components/pinkbyte/lead-channel";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 function NotFoundComponent() {
@@ -120,6 +121,10 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    rememberLeadChannel(window.location.search);
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

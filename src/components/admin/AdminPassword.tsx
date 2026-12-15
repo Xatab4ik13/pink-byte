@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Panel } from './AdminToday';
+import { Panel } from './crm-ui';
 
 export function AdminPassword() {
   const [message, setMessage] = useState('');

@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { submitContactRequest } from "@/components/pinkbyte/brief-contact.functions";
 import { requestFilesError } from "@/components/pinkbyte/contact-request-model";
+import { readLeadChannel } from "@/components/pinkbyte/lead-channel";
 import { ChevronDown, Minus, Paperclip, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -156,6 +157,7 @@ function ContactsPage() {
                 form.set("service", service);
                 form.set("about", about);
                 form.set("consent", "true");
+                form.set("channel", readLeadChannel());
                 files.forEach((file) => form.append("files", file));
                 sendRequest({ data: form })
                   .then(() => {

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { briefContactSchema, formatRuPhone } from "./brief-contact-model";
+import { readLeadChannel } from "./lead-channel";
 import { submitBriefContact } from "./brief-contact.functions";
 
 export function BriefContactForm({ brief, onBack }: { brief: string; onBack: () => void }) {
@@ -28,7 +29,7 @@ export function BriefContactForm({ brief, onBack }: { brief: string; onBack: () 
         setPending(true);
         setError("");
         try {
-          await send({ data: { name, email, phone, consent, brief } });
+          await send({ data: { name, email, phone, consent, brief, channel: readLeadChannel() } });
           reachGoal("brief_submit");
           setSaved(true);
         } catch {

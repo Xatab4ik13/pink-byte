@@ -13,6 +13,7 @@ export const submitBriefContact = createServerFn({ method: "POST" })
       email: data.email,
       phone: data.phone || null,
       brief: data.brief,
+      channel: data.channel,
       consent_version: "2026-10-24",
     });
     if (error) {
@@ -46,6 +47,7 @@ export const submitContactRequest = createServerFn({ method: "POST" })
       service: data.service || null,
       about: data.about || null,
       file_names: data.fileNames,
+      channel: data.channel,
     });
     if (error) {
       console.error("contact insert failed", error.message);

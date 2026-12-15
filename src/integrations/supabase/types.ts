@@ -17,6 +17,7 @@ export type Database = {
       brief_submissions: {
         Row: {
           brief: string
+          channel: string | null
           consent_at: string
           consent_version: string
           created_at: string
@@ -28,6 +29,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           brief: string
+          channel?: string | null
           consent_at?: string
           consent_version?: string
           created_at?: string
@@ -38,6 +40,7 @@ export type Database = {
         }
         Update: {
           brief?: string
+          channel?: string | null
           consent_at?: string
           consent_version?: string
           created_at?: string
@@ -51,6 +54,7 @@ export type Database = {
       contact_requests: {
         Row: {
           about: string | null
+          channel: string | null
           consent_version: string
           contact: string
           created_at: string
@@ -64,6 +68,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           about?: string | null
+          channel?: string | null
           consent_version?: string
           contact: string
           created_at?: string
@@ -76,6 +81,7 @@ export type Database = {
         }
         Update: {
           about?: string | null
+          channel?: string | null
           consent_version?: string
           contact?: string
           created_at?: string
@@ -122,6 +128,338 @@ export type Database = {
           id?: string
           name?: string
           service?: string | null
+        }
+        Relationships: []
+      }
+      crm_activities: {
+        Row: {
+          action: string
+          created_at: string
+          detail: string | null
+          entity: string
+          entity_id: string
+          id: string
+          user_id: string | null
+          user_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          created_at?: string
+          detail?: string | null
+          entity: string
+          entity_id: string
+          id?: string
+          user_id?: string | null
+          user_name?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          detail?: string | null
+          entity?: string
+          entity_id?: string
+          id?: string
+          user_id?: string | null
+          user_name?: string | null
+        }
+        Relationships: []
+      }
+      crm_cold_companies: {
+        Row: {
+          contact: string | null
+          created_at: string
+          deal_id: string | null
+          id: string
+          name: string
+          next_contact_at: string | null
+          notes: string | null
+          owner_id: string | null
+          owner_name: string | null
+          region: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact?: string | null
+          created_at?: string
+          deal_id?: string | null
+          id?: string
+          name: string
+          next_contact_at?: string | null
+          notes?: string | null
+          owner_id?: string | null
+          owner_name?: string | null
+          region?: string | null
+          status?: string
+        }
+        Update: {
+          contact?: string | null
+          created_at?: string
+          deal_id?: string | null
+          id?: string
+          name?: string
+          next_contact_at?: string | null
+          notes?: string | null
+          owner_id?: string | null
+          owner_name?: string | null
+          region?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      crm_deals: {
+        Row: {
+          amount: number | null
+          company: string | null
+          contact: string | null
+          created_at: string
+          id: string
+          owner_id: string | null
+          owner_name: string | null
+          refuse_reason: string | null
+          source: string
+          source_id: string | null
+          stage: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          company?: string | null
+          contact?: string | null
+          created_at?: string
+          id?: string
+          owner_id?: string | null
+          owner_name?: string | null
+          refuse_reason?: string | null
+          source?: string
+          source_id?: string | null
+          stage?: string
+          title: string
+        }
+        Update: {
+          amount?: number | null
+          company?: string | null
+          contact?: string | null
+          created_at?: string
+          id?: string
+          owner_id?: string | null
+          owner_name?: string | null
+          refuse_reason?: string | null
+          source?: string
+          source_id?: string | null
+          stage?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      crm_leads: {
+        Row: {
+          channel: string
+          company: string | null
+          contact: string
+          created_at: string
+          deal_id: string | null
+          id: string
+          message: string | null
+          name: string
+          owner_id: string | null
+          owner_name: string | null
+          source_id: string | null
+          source_kind: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel?: string
+          company?: string | null
+          contact: string
+          created_at?: string
+          deal_id?: string | null
+          id?: string
+          message?: string | null
+          name: string
+          owner_id?: string | null
+          owner_name?: string | null
+          source_id?: string | null
+          source_kind?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          channel?: string
+          company?: string | null
+          contact?: string
+          created_at?: string
+          deal_id?: string | null
+          id?: string
+          message?: string | null
+          name?: string
+          owner_id?: string | null
+          owner_name?: string | null
+          source_id?: string | null
+          source_kind?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crm_payments: {
+        Row: {
+          amount: number
+          id: string
+          name: string
+          paid: boolean
+          paid_at: string | null
+          project_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          id?: string
+          name: string
+          paid?: boolean
+          paid_at?: string | null
+          project_id: string
+        }
+        Update: {
+          amount?: number
+          id?: string
+          name?: string
+          paid?: boolean
+          paid_at?: string | null
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_payments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "crm_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_project_stages: {
+        Row: {
+          done: boolean
+          due: string | null
+          id: string
+          name: string
+          position: number
+          project_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          done?: boolean
+          due?: string | null
+          id?: string
+          name: string
+          position?: number
+          project_id: string
+        }
+        Update: {
+          done?: boolean
+          due?: string | null
+          id?: string
+          name?: string
+          position?: number
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_project_stages_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "crm_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_projects: {
+        Row: {
+          amount: number | null
+          created_at: string
+          deadline: string | null
+          deal_id: string | null
+          id: string
+          name: string
+          stage: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          deadline?: string | null
+          deal_id?: string | null
+          id?: string
+          name: string
+          stage?: string
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          deadline?: string | null
+          deal_id?: string | null
+          id?: string
+          name?: string
+          stage?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_projects_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "crm_deals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_tenders: {
+        Row: {
+          amount: number | null
+          created_at: string
+          customer: string | null
+          deadline: string | null
+          deal_id: string | null
+          id: string
+          notes: string | null
+          owner_id: string | null
+          owner_name: string | null
+          platform: string
+          status: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          customer?: string | null
+          deadline?: string | null
+          deal_id?: string | null
+          id?: string
+          notes?: string | null
+          owner_id?: string | null
+          owner_name?: string | null
+          platform?: string
+          status?: string
+          title: string
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          customer?: string | null
+          deadline?: string | null
+          deal_id?: string | null
+          id?: string
+          notes?: string | null
+          owner_id?: string | null
+          owner_name?: string | null
+          platform?: string
+          status?: string
+          title?: string
         }
         Relationships: []
       }
@@ -186,6 +524,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "manager"

@@ -1,4 +1,4 @@
-import type { AdminSection } from './workspace-model';
+import type { AdminSection } from './crm-model';
 
 export type StaffRole = 'admin' | 'manager';
 export type Staff = { id: string; email: string; name: string; role: StaffRole };
