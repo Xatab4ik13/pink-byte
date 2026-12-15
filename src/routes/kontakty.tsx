@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { reachGoal } from "@/lib/metrika";
 import { submitContactRequest } from "@/components/pinkbyte/brief-contact.functions";
 import { requestFilesError } from "@/components/pinkbyte/contact-request-model";
 import { readLeadChannel } from "@/components/pinkbyte/lead-channel";
@@ -161,6 +162,7 @@ function ContactsPage() {
                 files.forEach((file) => form.append("files", file));
                 sendRequest({ data: form })
                   .then(() => {
+                    reachGoal("lead_submit");
                     setSent(true);
                     setName(""); setContact(""); setService(""); setAbout(""); setFiles([]); setConsent(false);
                   })
