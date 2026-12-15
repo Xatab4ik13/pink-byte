@@ -151,8 +151,8 @@ export type DealStage =
 
 export const DEAL_STAGES: StatusOption<DealStage>[] = [
   { value: 'negotiations', label: 'Переговоры', tone: 'lime' },
-  { value: 'spec', label: 'Согласуем ТЗ', tone: 'blue' },
   { value: 'kp_sent', label: 'КП отправлено', tone: 'blue' },
+  { value: 'spec', label: 'Согласуем ТЗ', tone: 'blue' },
   { value: 'contract', label: 'Договор', tone: 'violet' },
   { value: 'awaiting_payment', label: 'Ждём оплату', tone: 'yellow' },
   { value: 'paid', label: 'Оплачено', tone: 'lime' },
@@ -160,8 +160,8 @@ export const DEAL_STAGES: StatusOption<DealStage>[] = [
   { value: 'refused', label: 'Отказ', tone: 'red' },
 ];
 
-/** Порядок воронки: только живые этапы, без «Отложено» и «Отказ». */
-export const DEAL_FUNNEL: DealStage[] = ['negotiations', 'spec', 'kp_sent', 'contract', 'awaiting_payment', 'paid'];
+/** Порядок воронки: только живые этапы, без «Отложено» и «Отказ». КП уходит раньше, чем согласуется ТЗ. */
+export const DEAL_FUNNEL: DealStage[] = ['negotiations', 'kp_sent', 'spec', 'contract', 'awaiting_payment', 'paid'];
 
 export type DealService = 'site' | 'shop' | 'app' | 'crm' | 'ads' | 'other';
 export const DEAL_SERVICES: { value: DealService; label: string }[] = [

@@ -185,3 +185,11 @@ describe("холодная база", () => {
     expect(overdueContacts([cold({ status: "call_later" })], today)).toHaveLength(1);
   });
 });
+
+describe("воронка сделок", () => {
+  it("КП отправляется раньше, чем согласуется ТЗ", async () => {
+    const { DEAL_FUNNEL } = await import("@/components/admin/crm-model");
+    expect(DEAL_FUNNEL.indexOf("kp_sent")).toBeLessThan(DEAL_FUNNEL.indexOf("spec"));
+    expect(DEAL_FUNNEL).toEqual(["negotiations", "kp_sent", "spec", "contract", "awaiting_payment", "paid"]);
+  });
+});
