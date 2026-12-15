@@ -89,27 +89,27 @@ export function AdminFinance({ staff, search, notify }: SectionProps) {
     <div className="crm-cash-grid">
       <Panel title="Движение денег по месяцам">
         {months.length === 0 && <Empty text="Пока нет ни оплат, ни расходов" />}
-        {months.length > 0 && <div className="crm-table-wrap"><table>
+        {months.length > 0 && <div className="crm-table-wrap"><table className="crm-list">
           <thead><tr><th>Месяц</th><th>Поступления</th><th>Расходы</th><th>Итог месяца</th><th>Накоплено</th></tr></thead>
           <tbody>{[...months].reverse().map(row => <tr key={row.month}>
             <td><strong>{monthLabel(row.month)}</strong></td>
-            <td>{money(row.income)}</td>
-            <td>{money(row.expense)}</td>
-            <td className={row.net < 0 ? 'crm-cash-minus' : ''}>{signed(row.net)}</td>
-            <td className={row.balance < 0 ? 'crm-cash-minus' : ''}><strong>{signed(row.balance)}</strong></td>
+            <td data-label="Поступления">{money(row.income)}</td>
+            <td data-label="Расходы">{money(row.expense)}</td>
+            <td data-label="Итог месяца" className={row.net < 0 ? 'crm-cash-minus' : ''}>{signed(row.net)}</td>
+            <td data-label="Накоплено" className={row.balance < 0 ? 'crm-cash-minus' : ''}><strong>{signed(row.balance)}</strong></td>
           </tr>)}</tbody>
         </table></div>}
       </Panel>
 
       <Panel title={`Ожидаем поступления · ${expected.length}`}>
         {expected.length === 0 && <Empty text="Неоплаченных платежей нет" />}
-        {expected.length > 0 && <div className="crm-table-wrap"><table>
+        {expected.length > 0 && <div className="crm-table-wrap"><table className="crm-list">
           <thead><tr><th>Сделка</th><th>Платёж</th><th>Когда</th><th>Сумма</th></tr></thead>
           <tbody>{expected.map(item => <tr key={item.id}>
             <td><strong>{item.title}</strong></td>
-            <td>{item.name}</td>
-            <td>{item.onDelivery ? `При сдаче${item.date ? `, срок ${formatDate(item.date)}` : ''}` : formatDate(item.date) || 'Срок не указан'}</td>
-            <td>{money(item.amount)}</td>
+            <td data-label="Платёж">{item.name}</td>
+            <td data-label="Когда">{item.onDelivery ? `При сдаче${item.date ? `, срок ${formatDate(item.date)}` : ''}` : formatDate(item.date) || 'Срок не указан'}</td>
+            <td data-label="Сумма">{money(item.amount)}</td>
           </tr>)}</tbody>
         </table></div>}
       </Panel>
@@ -126,15 +126,15 @@ export function AdminFinance({ staff, search, notify }: SectionProps) {
         <Button type="submit" className="crm-button" disabled={busy}><Plus />Добавить расход</Button>
       </form>
       {visibleExpenses.length === 0 && <Empty text="Расходов пока нет" />}
-      {visibleExpenses.length > 0 && <div className="crm-table-wrap"><table>
-        <thead><tr><th>Дата</th><th>Расход</th><th>Категория</th><th>Сумма</th><th>Внёс</th><th /></tr></thead>
+      {visibleExpenses.length > 0 && <div className="crm-table-wrap"><table className="crm-list">
+        <thead><tr><th>Расход</th><th>Дата</th><th>Категория</th><th>Сумма</th><th>Внёс</th><th /></tr></thead>
         <tbody>{visibleExpenses.map(item => <tr key={item.id}>
-          <td>{formatDate(item.spent_on)} {item.spent_on.slice(0, 4)}</td>
           <td><strong>{item.name}</strong></td>
-          <td>{expenseCategoryLabel(item.category)}</td>
-          <td>{money(item.amount)}</td>
-          <td>{item.created_name ?? ''}</td>
-          <td>{staff.isAdmin && <Button variant="ghost" size="icon-xs" aria-label={`Удалить расход ${item.name}`} onClick={() => { void removeExpense(item); }}><X /></Button>}</td>
+          <td data-label="Дата">{formatDate(item.spent_on)} {item.spent_on.slice(0, 4)}</td>
+          <td data-label="Категория">{expenseCategoryLabel(item.category)}</td>
+          <td data-label="Сумма">{money(item.amount)}</td>
+          <td data-label="Внёс">{item.created_name ?? ''}</td>
+          <td className="crm-row-end">{staff.isAdmin && <Button variant="ghost" size="icon-xs" aria-label={`Удалить расход ${item.name}`} onClick={() => { void removeExpense(item); }}><X /></Button>}</td>
         </tr>)}</tbody>
       </table></div>}
     </Panel>

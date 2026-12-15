@@ -112,19 +112,19 @@ export function AdminTenders({ staff, search, notify, focus, onFocusDone }: Sect
 
     <Panel title={`Тендеры · ${visible.length}`}>
       <div className="crm-table-wrap">
-        <table>
-          <thead><tr><th>Тендер</th><th>Площадка</th><th>Сумма</th><th>Срок подачи</th><th>Статус</th><th>Следующий шаг</th><th>Кто ведёт</th><th /></tr></thead>
+        <table className="crm-list crm-list-wide">
+          <thead><tr><th>Тендер</th><th className="crm-col-wide">Площадка</th><th>Сумма</th><th>Срок подачи</th><th>Статус</th><th>Следующий шаг</th><th className="crm-col-wide">Кто ведёт</th><th /></tr></thead>
           <tbody>{visible.map(item => <tr key={item.id}>
             <td><button type="button" className="crm-open crm-project-name" onClick={() => setOpenId(item.id)}><span className="crm-avatar">{item.title.slice(0, 1).toUpperCase()}</span>
               <span><strong>{item.title}</strong><small>{item.customer ?? 'Заказчик не указан'}</small></span></button></td>
-            <td><span className="crm-badge crm-badge-neutral">{platformLabel(item.platform)}</span></td>
-            <td>{money(item.amount)}</td>
-            <td><span className={`crm-badge ${item.deadline ? 'crm-badge-yellow' : 'crm-badge-neutral'}`}>{formatDate(item.deadline) || 'Нет срока'}</span></td>
-            <td><StatusSelect options={TENDER_STATUSES} value={item.status} label={`Статус тендера ${item.title}`} onChange={status => setStatus(item, status)} /></td>
-            <td>{item.next_step || item.next_step_at
+            <td data-label="Площадка" className="crm-col-wide"><span className="crm-badge crm-badge-neutral">{platformLabel(item.platform)}</span></td>
+            <td data-label="Сумма">{money(item.amount)}</td>
+            <td data-label="Срок подачи"><span className={`crm-badge ${item.deadline ? 'crm-badge-yellow' : 'crm-badge-neutral'}`}>{formatDate(item.deadline) || 'Нет срока'}</span></td>
+            <td data-label="Статус" className="is-wide"><StatusSelect options={TENDER_STATUSES} value={item.status} label={`Статус тендера ${item.title}`} onChange={status => setStatus(item, status)} /></td>
+            <td data-label="Следующий шаг">{item.next_step || item.next_step_at
               ? <span className={`crm-step-note ${isStepDue(item.next_step_at) ? 'is-due' : ''}`}>{item.next_step ?? 'Связаться'}{item.next_step_at ? ` · ${formatDate(item.next_step_at)}` : ''}</span>
               : <span className="crm-subtle">Не назначен</span>}</td>
-            <td><OwnerTag name={item.owner_name} /></td>
+            <td data-label="Кто ведёт" className="crm-col-wide"><OwnerTag name={item.owner_name} /></td>
             <td className="crm-row-actions">
               <Button variant="outline" size="sm" onClick={() => setOpenId(item.id)}>Открыть</Button>
               {!item.owner_id && <Button variant="outline" size="sm" onClick={() => claim(item)}>Взять в работу</Button>}

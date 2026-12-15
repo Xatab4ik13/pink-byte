@@ -139,17 +139,17 @@ export function AdminDeals({ staff, search, notify, focus, onFocusDone, onOpen }
     </div>
 
     {closed.length > 0 && <Panel title={`Отложено и отказы · ${closed.length}`}>
-      <div className="crm-table-wrap"><table>
+      <div className="crm-table-wrap"><table className="crm-list">
         <thead><tr><th>Сделка</th><th>Сумма</th><th>Статус</th><th>Причина</th><th>Кто ведёт</th></tr></thead>
         <tbody>{closed.map(deal => <tr key={deal.id}>
           <td><button type="button" className="crm-open" onClick={() => setOpenId(deal.id)}><strong>{deal.title}</strong></button></td>
-          <td>{money(deal.amount)}</td>
-          <td><StatusSelectInline deal={deal} onStage={changeStage} /></td>
-          <td><input className="crm-inline-input" defaultValue={deal.refuse_reason ?? ''} placeholder="Причина" onBlur={event => {
+          <td data-label="Сумма">{money(deal.amount)}</td>
+          <td data-label="Статус"><StatusSelectInline deal={deal} onStage={changeStage} /></td>
+          <td data-label="Причина" className="is-wide"><input className="crm-inline-input" defaultValue={deal.refuse_reason ?? ''} placeholder="Причина" onBlur={event => {
             const value = event.target.value.trim();
             if (value !== (deal.refuse_reason ?? '')) void update(deal, { refuse_reason: value || null }, 'Записал причину', deal.title);
           }} /></td>
-          <td><OwnerTag name={deal.owner_name} /></td>
+          <td data-label="Кто ведёт"><OwnerTag name={deal.owner_name} /></td>
         </tr>)}</tbody>
       </table></div>
     </Panel>}

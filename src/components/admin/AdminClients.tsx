@@ -117,18 +117,18 @@ export function AdminClients({ staff, search, notify, focus, onFocusDone, onOpen
 
     <Panel title={`Клиенты · ${visible.length}`}>
       <div className="crm-table-wrap">
-        <table>
-          <thead><tr><th>Клиент</th><th>Контакт</th><th>Статус</th><th>Сделки</th><th>Получено</th><th>Кто ведёт</th><th /></tr></thead>
+        <table className="crm-list">
+          <thead><tr><th>Клиент</th><th>Контакт</th><th>Статус</th><th className="crm-col-wide">Сделки</th><th>Получено</th><th>Кто ведёт</th><th /></tr></thead>
           <tbody>{visible.map(client => {
             const deals = (dealData ?? []).filter(deal => deal.client_id === client.id);
             return <tr key={client.id} className="crm-row-open" onClick={() => setOpenId(client.id)}>
               <td><button type="button" className="crm-open crm-project-name" onClick={() => setOpenId(client.id)}><span className="crm-avatar">{client.name.slice(0, 1).toUpperCase()}</span>
                 <span><strong>{client.name}</strong><small>{client.niche ?? 'Ниша не указана'}</small></span></button></td>
-              <td>{[client.contact_person, client.phone ?? client.email ?? client.messenger].filter(Boolean).join(' · ') || <span className="crm-subtle">Не указан</span>}</td>
-              <td onClick={event => event.stopPropagation()}><StatusSelect options={CLIENT_STATUSES} value={client.status} label={`Статус клиента ${client.name}`} onChange={status => { void setStatus(client, status); }} /></td>
-              <td>{deals.length}</td>
-              <td>{money(paid(deals, payments))}</td>
-              <td><OwnerTag name={client.owner_name} /></td>
+              <td data-label="Контакт">{[client.contact_person, client.phone ?? client.email ?? client.messenger].filter(Boolean).join(' · ') || <span className="crm-subtle">Не указан</span>}</td>
+              <td data-label="Статус" onClick={event => event.stopPropagation()}><StatusSelect options={CLIENT_STATUSES} value={client.status} label={`Статус клиента ${client.name}`} onChange={status => { void setStatus(client, status); }} /></td>
+              <td data-label="Сделки" className="crm-col-wide">{deals.length}</td>
+              <td data-label="Получено">{money(paid(deals, payments))}</td>
+              <td data-label="Кто ведёт"><OwnerTag name={client.owner_name} /></td>
               <td className="crm-row-actions" onClick={event => event.stopPropagation()}><Button variant="outline" size="sm" onClick={() => setOpenId(client.id)}>Открыть</Button></td>
             </tr>;
           })}</tbody>

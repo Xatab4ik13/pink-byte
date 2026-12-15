@@ -117,16 +117,16 @@ export function AdminDocuments({ staff, search, notify, onOpen }: SectionProps) 
         {clients.map(client => <option key={client.id} value={client.id}>{client.name}</option>)}
       </select>}>
         {clientDocs.length === 0 && <Empty text="Документов пока нет" />}
-        {clientDocs.length > 0 && <div className="crm-table-wrap"><table>
+        {clientDocs.length > 0 && <div className="crm-table-wrap"><table className="crm-list crm-list-wide">
           <thead><tr><th>Документ</th><th>Тип</th><th>Клиент</th><th>Прикреплён</th><th>Загрузил</th><th /></tr></thead>
           <tbody>{clientDocs.map(({ file, clientId }) => <tr key={file.id}>
             <td><strong>{file.name}</strong> <span className="crm-subtle">{fileSize(file.size)}</span></td>
-            <td>{file.category ? clientDocCategoryLabel(file.category) : ''}</td>
-            <td>{clientId && clientName(clientId)
+            <td data-label="Тип">{file.category ? clientDocCategoryLabel(file.category) : ''}</td>
+            <td data-label="Клиент">{clientId && clientName(clientId)
               ? <button type="button" className="crm-open" onClick={() => onOpen('clients', 'client', clientId)}><strong>{clientName(clientId)}</strong></button>
               : ''}</td>
-            <td>{DOCUMENT_SOURCE_LABELS[file.entity]}</td>
-            <td>{file.uploaded_name ?? ''} · {formatDateTime(file.created_at)}</td>
+            <td data-label="Прикреплён">{DOCUMENT_SOURCE_LABELS[file.entity]}</td>
+            <td data-label="Загрузил">{file.uploaded_name ?? ''} · {formatDateTime(file.created_at)}</td>
             <td className="crm-docs-actions">
               <Button variant="outline" size="sm" onClick={() => { void download(file); }}><Download />Скачать</Button>
               <Button variant="ghost" size="icon-xs" aria-label={`Удалить файл ${file.name}`} onClick={() => { void remove(file); }}><X /></Button>

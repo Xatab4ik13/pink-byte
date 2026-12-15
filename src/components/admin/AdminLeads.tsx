@@ -118,20 +118,20 @@ export function AdminLeads({ staff, search, notify, focus, onFocusDone, onOpen }
 
     <Panel title={`Заявки · ${visible.length}`}>
       <div className="crm-table-wrap">
-        <table>
-          <thead><tr><th>Заявка</th><th>Статус</th><th>Следующий шаг</th><th>Кто ведёт</th><th>Когда</th><th /></tr></thead>
+        <table className="crm-list">
+          <thead><tr><th>Заявка</th><th>Статус</th><th>Следующий шаг</th><th className="crm-col-wide">Кто ведёт</th><th className="crm-col-wide">Когда</th><th /></tr></thead>
           <tbody>{visible.map(lead => <tr key={lead.id} className="crm-row-open" onClick={() => setOpenId(lead.id)}>
             <td>
               <button type="button" className="crm-open crm-project-name" onClick={() => setOpenId(lead.id)}><span className="crm-avatar">{lead.name.slice(0, 1).toUpperCase()}</span>
                 <span><strong>{lead.company?.trim() || lead.name}</strong><small>{lead.contact}{lead.message ? ` · ${lead.message.slice(0, 80)}` : ''}</small></span>
               </button>
             </td>
-            <td onClick={event => event.stopPropagation()}><StatusSelect options={LEAD_STATUSES} value={lead.status} label={`Статус заявки ${lead.name}`} onChange={status => setStatus(lead, status)} /></td>
-            <td>{lead.next_step || lead.next_step_at
+            <td data-label="Статус" onClick={event => event.stopPropagation()}><StatusSelect options={LEAD_STATUSES} value={lead.status} label={`Статус заявки ${lead.name}`} onChange={status => setStatus(lead, status)} /></td>
+            <td data-label="Следующий шаг">{lead.next_step || lead.next_step_at
               ? <span className={`crm-step-note ${isStepDue(lead.next_step_at) ? 'is-due' : ''}`}>{lead.next_step ?? 'Связаться'}{lead.next_step_at ? ` · ${formatDate(lead.next_step_at)}` : ''}</span>
               : <span className="crm-subtle">Не назначен</span>}</td>
-            <td><OwnerTag name={lead.owner_name} /></td>
-            <td><small className="crm-subtle">{formatDateTime(lead.created_at)}</small></td>
+            <td data-label="Кто ведёт" className="crm-col-wide"><OwnerTag name={lead.owner_name} /></td>
+            <td data-label="Когда" className="crm-col-wide"><small className="crm-subtle">{formatDateTime(lead.created_at)}</small></td>
             <td className="crm-row-actions" onClick={event => event.stopPropagation()}>
               <Button variant="outline" size="sm" onClick={() => setOpenId(lead.id)}>Открыть</Button>
               {!lead.owner_id && <Button variant="outline" size="sm" onClick={() => claim(lead)}>Взять в работу</Button>}

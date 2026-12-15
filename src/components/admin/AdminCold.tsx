@@ -195,18 +195,18 @@ export function AdminCold({ staff, search, notify, focus, onFocusDone, onOpen }:
 
     <Panel title={`Компании · ${visible.length}`}>
       <div className="crm-table-wrap">
-        <table>
-          <thead><tr><th>Компания</th><th>Сегмент</th><th>Сайт</th><th>Статус</th><th>Следующее касание</th><th>Кто ведёт</th><th /></tr></thead>
+        <table className="crm-list">
+          <thead><tr><th>Компания</th><th className="crm-col-wide">Сегмент</th><th className="crm-col-wide">Сайт</th><th>Статус</th><th>Следующее касание</th><th className="crm-col-wide">Кто ведёт</th><th /></tr></thead>
           <tbody>{visible.map(item => <tr key={item.id} className="crm-row-open" onClick={() => setOpenId(item.id)}>
             <td><button type="button" className="crm-open crm-project-name" onClick={() => setOpenId(item.id)}><span className="crm-avatar">{item.name.slice(0, 1).toUpperCase()}</span>
               <span><strong>{item.name}</strong><small>{[item.niche, item.phone ?? item.contact].filter(Boolean).join(' · ') || 'Контакт не указан'}</small></span></button></td>
-            <td>{item.segment ?? item.region ?? ''}</td>
-            <td>{item.site ?? ''}</td>
-            <td onClick={event => event.stopPropagation()}><StatusSelect options={COLD_STATUSES} value={item.status} label={`Статус компании ${item.name}`} onChange={status => { void setStatus(item, status); }} /></td>
-            <td>{item.next_contact_at
+            <td data-label="Сегмент" className="crm-col-wide">{item.segment ?? item.region ?? ''}</td>
+            <td data-label="Сайт" className="crm-col-wide">{item.site ?? ''}</td>
+            <td data-label="Статус" className="is-wide" onClick={event => event.stopPropagation()}><StatusSelect options={COLD_STATUSES} value={item.status} label={`Статус компании ${item.name}`} onChange={status => { void setStatus(item, status); }} /></td>
+            <td data-label="Следующее касание">{item.next_contact_at
               ? <><span className={`crm-badge ${isPastDate(item.next_contact_at) ? 'crm-badge-red' : 'crm-badge-yellow'}`}>{formatDate(item.next_contact_at)}</span>{item.next_step && <span className="crm-step-note">{item.next_step}</span>}</>
               : <span className="crm-subtle">Не назначено</span>}</td>
-            <td><OwnerTag name={item.owner_name} /></td>
+            <td data-label="Кто ведёт" className="crm-col-wide"><OwnerTag name={item.owner_name} /></td>
             <td className="crm-row-actions" onClick={event => event.stopPropagation()}>
               <Button variant="outline" size="sm" onClick={() => setOpenId(item.id)}>Открыть</Button>
               {!item.owner_id && <Button variant="outline" size="sm" onClick={() => claim(item)}>Взять в работу</Button>}

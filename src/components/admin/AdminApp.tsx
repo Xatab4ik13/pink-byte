@@ -103,7 +103,7 @@ export function AdminApp() {
 
     <nav className="crm-bottom-nav" aria-label="Мобильная навигация">
       {navigation.filter(item => ['today', 'leads', 'tenders', 'cold', 'deals'].includes(item.section)).map(item => <Button key={item.label} variant="ghost" asChild className={item.label === activeLabel ? 'is-active' : ''}>
-        <Link to="/admin" search={{ section: item.section }}><item.icon /><span>{item.label}</span></Link>
+        <Link to="/admin" search={{ section: item.section }}><item.icon /><span>{item.section === 'cold' ? 'База' : item.label}</span></Link>
       </Button>)}
       <Button variant="ghost" className={more ? 'is-active' : ''} onClick={() => setMore(true)}><MoreHorizontal /><span>Ещё</span></Button>
     </nav>
@@ -114,7 +114,7 @@ export function AdminApp() {
       <DialogContent className="crm-app crm-dialog">
         <DialogTitle>Рабочее пространство</DialogTitle>
         <DialogDescription className="sr-only">Разделы CRM</DialogDescription>
-        <nav>{navigation.map(({ label, icon: Icon, section: target }) => <Button key={label} variant="ghost" asChild className="crm-nav-item">
+        <nav>{navigation.filter(item => canOpenSection(staff.role, item.section)).map(({ label, icon: Icon, section: target }) => <Button key={label} variant="ghost" asChild className={`crm-nav-item ${label === activeLabel ? 'is-active' : ''}`}>
           <Link to="/admin" search={{ section: target }} onClick={() => setMore(false)}><Icon />{label}</Link>
         </Button>)}</nav>
       </DialogContent>
