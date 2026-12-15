@@ -7,11 +7,25 @@ export const briefContactSchema = z.object({
     .string()
     .trim()
     .max(40)
-    .refine((value) => !value || /^[+\d\s()-]{7,40}$/.test(value)),
+    .refine((value) => !value || /^\+7 \(\d{3}\) \d{3} \d{2} \d{2}$/.test(value)),
   consent: z.literal(true),
   brief: z.string().min(20).max(30000),
 });
 
 export function canDownloadBrief(saved: boolean, consent: boolean) {
   return saved && consent;
+}
+
+/** Formats typed or autofilled digits as a Russian number: +7 (999) 000 00 00. */
+export function formatRuPhone(raw: string, previous = "") {
+  let digits = raw.replace(/\D/g, "");
+  if (raw.trim().startsWith("+7") || digits.length === 11 || /^[78]$/.test(digits)) digits = digits.replace(/^[78]/, "");
+  digits = digits.slice(0, 10);
+  // Deleting the last digit clears the prefix too, otherwise the field could never be emptied.
+  if (!digits) return raw.length < previous.length || !raw.trim() ? "" : "+7 (";
+  let value = `+7 (${digits.slice(0, 3)}`;
+  if (digits.length > 3) value += `) ${digits.slice(3, 6)}`;
+  if (digits.length > 6) value += ` ${digits.slice(6, 8)}`;
+  if (digits.length > 8) value += ` ${digits.slice(8, 10)}`;
+  return value;
 }

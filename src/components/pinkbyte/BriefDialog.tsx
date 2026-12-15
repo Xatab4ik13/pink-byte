@@ -10,7 +10,7 @@ import { BriefContactForm } from "./BriefContactForm";
 import { useBriefViewport } from "./use-brief-viewport";
 import {
   QUIZ_STEP_COUNT, canAdvanceQuiz, createQuizBrief, getQuizQuestions, isQuizComplete,
-  needsQuizNext, needsQuizText, quizSummary, selectQuizOption, updateQuizAnswer, type QuizAnswer,
+  needsQuizNext, needsQuizText, selectQuizOption, updateQuizAnswer, type QuizAnswer,
 } from "./brief-quiz-model";
 
 export default function BriefDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -23,7 +23,6 @@ export default function BriefDialog({ open, onOpenChange }: { open: boolean; onO
   const question = getQuizQuestions(answers)[step];
   const answer = answers[step] ?? { selected: [], text: "" };
   const brief = useMemo(() => createQuizBrief(answers), [answers]);
-  const summary = useMemo(() => quizSummary(answers), [answers]);
   const progress = Math.round((step / QUIZ_STEP_COUNT) * 100);
 
   function moveTo(next: number) {
@@ -70,7 +69,7 @@ export default function BriefDialog({ open, onOpenChange }: { open: boolean; onO
               {!done && <span className="ml-auto shrink-0 text-xs text-muted-foreground">{step + 1} / {QUIZ_STEP_COUNT}</span>}
             </div>
             {done ? (
-              <BriefContactForm brief={brief} summary={summary} onBack={() => moveTo(QUIZ_STEP_COUNT - 1)} />
+              <BriefContactForm brief={brief} onBack={() => moveTo(QUIZ_STEP_COUNT - 1)} />
             ) : question ? (
               <form className="flex min-h-0 flex-1 flex-col" onSubmit={(event) => { event.preventDefault(); if (canAdvanceQuiz(step, answers)) moveTo(step + 1); }}>
                 <div className="pb-quiz-content min-h-0 flex-1 overflow-y-auto py-7">

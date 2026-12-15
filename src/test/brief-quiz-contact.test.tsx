@@ -18,18 +18,20 @@ function fillContacts() {
 describe("quiz contact submission", () => {
   it("sends the quiz summary using the existing submission only with consent", async () => {
     send.mockResolvedValueOnce({ id: "test" });
-    render(<BriefContactForm brief={brief} summary={[{ title: "Бизнес", value: "Продаём мебель" }]} onBack={vi.fn()} />);
+    render(<BriefContactForm brief={brief} onBack={vi.fn()} />);
     fillContacts();
+    fireEvent.change(screen.getByLabelText(/Телефон/), { target: { value: "89990000000" } });
+    expect(screen.queryByText("Ваши ответы")).toBeNull();
     expect(screen.getByRole("button", { name: "Обсудить проект" })).toBeDisabled();
     expect(send).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(screen.getByRole("button", { name: "Обсудить проект" }));
     await screen.findByText("Заявка отправлена");
-    expect(send).toHaveBeenCalledWith({ data: { name: "Андрей", email: "test@example.ru", phone: "", consent: true, brief } });
+    expect(send).toHaveBeenCalledWith({ data: { name: "Андрей", email: "test@example.ru", phone: "+7 (999) 000 00 00", consent: true, brief } });
   });
   it("retains contacts and allows retry after failed submission", async () => {
     send.mockRejectedValueOnce(new Error("failed")).mockResolvedValueOnce({ id: "retry" });
-    render(<BriefContactForm brief={brief} summary={[]} onBack={vi.fn()} />);
+    render(<BriefContactForm brief={brief} onBack={vi.fn()} />);
     fillContacts();
     fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(screen.getByRole("button", { name: "Обсудить проект" }));

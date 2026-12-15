@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { briefContactSchema, canDownloadBrief } from "../components/pinkbyte/brief-contact-model";
+import { briefContactSchema, canDownloadBrief, formatRuPhone } from "../components/pinkbyte/brief-contact-model";
 
 const contact = {
   name: "Андрей",
@@ -27,5 +27,20 @@ describe("brief completion rules", () => {
   });
   it("keeps downloading locked without consent", () => {
     expect(canDownloadBrief(true, false)).toBe(false);
+  });
+  it("formats a Russian phone as +7 (999) 000 00 00", () => {
+    expect(formatRuPhone("89990000000")).toBe("+7 (999) 000 00 00");
+    expect(formatRuPhone("+79990000000")).toBe("+7 (999) 000 00 00");
+    expect(formatRuPhone("9990000000")).toBe("+7 (999) 000 00 00");
+    expect(formatRuPhone("9")).toBe("+7 (9");
+    expect(formatRuPhone("+7 (999) 0")).toBe("+7 (999) 0");
+  });
+  it("lets the visitor clear the phone", () => {
+    expect(formatRuPhone("+7 (", "+7 (9")).toBe("");
+    expect(formatRuPhone("+7 (999) ", "+7 (999) 0")).toBe("+7 (999");
+  });
+  it("accepts only a complete phone when one is given", () => {
+    expect(briefContactSchema.safeParse({ ...contact, phone: "+7 (999) 000 00 00" }).success).toBe(true);
+    expect(briefContactSchema.safeParse({ ...contact, phone: "+7 (999) 000" }).success).toBe(false);
   });
 });

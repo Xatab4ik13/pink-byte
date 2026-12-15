@@ -5,10 +5,10 @@ import { ArrowLeft, ArrowUpRight, Check, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { briefContactSchema } from "./brief-contact-model";
+import { briefContactSchema, formatRuPhone } from "./brief-contact-model";
 import { submitBriefContact } from "./brief-contact.functions";
 
-export function BriefContactForm({ brief, summary, onBack }: { brief: string; summary: { title: string; value: string }[]; onBack: () => void }) {
+export function BriefContactForm({ brief, onBack }: { brief: string; onBack: () => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -56,16 +56,11 @@ export function BriefContactForm({ brief, summary, onBack }: { brief: string; su
           </div>
         ) : (
           <div className="space-y-4">
-            <details className="rounded-lg border border-border px-4 py-3">
-              <summary className="cursor-pointer text-sm font-semibold">Ваши ответы</summary>
-              <dl className="mt-3 space-y-2 text-xs leading-relaxed">
-                {summary.map((item) => <div key={item.title}><dt className="text-muted-foreground">{item.title}</dt><dd className="break-words text-foreground">{item.value}</dd></div>)}
-              </dl>
-            </details>
             <label className="block space-y-2 text-sm font-medium">
               Имя
               <Input
                 className="mt-2 h-11 rounded-lg bg-background"
+                name="name"
                 autoComplete="name"
                 required
                 minLength={2}
@@ -82,6 +77,8 @@ export function BriefContactForm({ brief, summary, onBack }: { brief: string; su
                 <Input
                   className="mt-2 h-11 rounded-lg bg-background"
                   type="email"
+                  name="email"
+                  inputMode="email"
                   autoComplete="email"
                   required
                   maxLength={254}
@@ -97,11 +94,13 @@ export function BriefContactForm({ brief, summary, onBack }: { brief: string; su
                 <Input
                   className="mt-2 h-11 rounded-lg bg-background"
                   type="tel"
+                  name="tel"
+                  inputMode="tel"
                   autoComplete="tel"
-                  maxLength={40}
+                  maxLength={32}
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+7"
+                  onChange={(e) => setPhone(formatRuPhone(e.target.value, phone))}
+                  placeholder="+7 (999) 000 00 00"
                   disabled={pending}
                 />
               </label>
