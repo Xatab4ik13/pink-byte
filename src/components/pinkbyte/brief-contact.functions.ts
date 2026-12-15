@@ -5,19 +5,14 @@ import { parseContactRequestForm } from "./contact-request-model";
 export const submitBriefContact = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => briefContactSchema.parse(input))
   .handler(async ({ data }) => {
-    const { createPublicDb } = await import("./public-db.server");
     const id = crypto.randomUUID();
-    const { error } = await createPublicDb().from("brief_submissions").insert({
-      id,
-      name: data.name,
-      email: data.email,
-      phone: data.phone || null,
-      brief: data.brief,
-      channel: data.channel,
-      consent_version: "2026-10-24",
-    });
-    if (error) {
-      console.error("brief insert failed", error.message);
+    try {
+      const { getSql } = await import("@/lib/crm/db.server");
+      const sql = await getSql();
+      await sql`insert into brief_submissions (id, name, email, phone, brief, channel, consent_version)
+        values (${id}, ${data.name}, ${data.email}, ${data.phone || null}, ${data.brief}, ${data.channel ?? null}, '2026-10-24')`;
+    } catch (error) {
+      console.error("brief insert failed", error);
       throw new Error("Не удалось отправить заявку. Попробуйте ещё раз.");
     }
     const { sendRequestEmail } = await import("./request-mail.server");
@@ -38,19 +33,14 @@ export const submitBriefContact = createServerFn({ method: "POST" })
 export const submitContactRequest = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => parseContactRequestForm(input))
   .handler(async ({ data }) => {
-    const { createPublicDb } = await import("./public-db.server");
     const id = crypto.randomUUID();
-    const { error } = await createPublicDb().from("contact_requests").insert({
-      id,
-      name: data.name,
-      contact: data.contact,
-      service: data.service || null,
-      about: data.about || null,
-      file_names: data.fileNames,
-      channel: data.channel,
-    });
-    if (error) {
-      console.error("contact insert failed", error.message);
+    try {
+      const { getSql } = await import("@/lib/crm/db.server");
+      const sql = await getSql();
+      await sql`insert into contact_requests (id, name, contact, service, about, file_names, channel)
+        values (${id}, ${data.name}, ${data.contact}, ${data.service || null}, ${data.about || null}, ${data.fileNames}, ${data.channel ?? null})`;
+    } catch (error) {
+      console.error("contact insert failed", error);
       throw new Error("Не удалось отправить заявку. Попробуйте ещё раз.");
     }
     const attachments = await Promise.all(

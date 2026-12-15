@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { db } from './crm-db';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { ClientLink, CrmDialog, Empty, OwnerTag, Panel, StatusSelect } from './crm-ui';
@@ -45,7 +45,7 @@ export function AdminDeals({ staff, search, notify, focus, onFocusDone, onOpen }
   const closed = visible.filter(deal => !DEAL_FUNNEL.includes(deal.stage));
 
   const update = async (deal: DealRow, patch: Partial<DealRow>, action: string, detail?: string) => {
-    const { error } = await supabase.from('crm_deals').update(patch).eq('id', deal.id);
+    const { error } = await db.from('crm_deals').update(patch).eq('id', deal.id);
     if (error) { notify('Не удалось сохранить изменение.'); return false; }
     await logActivity(staff, 'deal', deal.id, action, detail ?? null);
     void reload();
@@ -96,7 +96,7 @@ export function AdminDeals({ staff, search, notify, focus, onFocusDone, onOpen }
     const company = String(data.get('company') ?? '').trim();
     const contact = String(data.get('contact') ?? '').trim();
     const clientId = await ensureClient(staff, { name: company || title, ...contactParts(contact) }, `Из сделки: ${title}`);
-    const { error } = await supabase.from('crm_deals').insert({
+    const { error } = await db.from('crm_deals').insert({
       client_id: clientId,
       title,
       company: String(data.get('company') ?? '').trim() || null,

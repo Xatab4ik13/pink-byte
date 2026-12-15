@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { db } from './crm-db';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { CrmDialog, Empty, OwnerTag, Panel, StatusFilter, StatusSelect, Toolbar } from './crm-ui';
@@ -43,7 +43,7 @@ export function AdminTenders({ staff, search, notify, focus, onFocusDone }: Sect
   );
 
   const update = async (item: TenderRow, patch: Partial<TenderRow>, action: string, detail?: string) => {
-    const { error } = await supabase.from('crm_tenders').update(patch).eq('id', item.id);
+    const { error } = await db.from('crm_tenders').update(patch).eq('id', item.id);
     if (error) { notify('Не удалось сохранить изменение.'); return false; }
     await logActivity(staff, 'tender', item.id, action, detail ?? null);
     void reload();
@@ -74,7 +74,7 @@ export function AdminTenders({ staff, search, notify, focus, onFocusDone }: Sect
     setBusy(false);
     if (!created) { notify('Не удалось создать сделку.'); return; }
     const { dealId } = created;
-    await supabase.from('crm_deals').update({ amount: item.amount }).eq('id', dealId);
+    await db.from('crm_deals').update({ amount: item.amount }).eq('id', dealId);
     await update(item, { deal_id: dealId, status: 'won' }, 'Стала сделкой', item.title);
     notify('Сделка появилась в воронке.');
   };
@@ -86,7 +86,7 @@ export function AdminTenders({ staff, search, notify, focus, onFocusDone }: Sect
     const title = String(data.get('title') ?? '').trim();
     if (!title) return;
     const amount = String(data.get('amount') ?? '').trim();
-    const { error } = await supabase.from('crm_tenders').insert({
+    const { error } = await db.from('crm_tenders').insert({
       title,
       customer: String(data.get('customer') ?? '').trim() || null,
       platform: String(data.get('platform') ?? 'b2b-center'),

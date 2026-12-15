@@ -1,4 +1,4 @@
-import { supabase } from '@/integrations/supabase/client';
+import { db } from './crm-db';
 import { logActivity } from './use-crm';
 import {
   money, paymentsForDeal, stageAfterPayment,
@@ -17,11 +17,11 @@ const todayInput = () => {
 export async function createDealPaymentSchedule(user: StaffUser, deal: DealRow, existing: DealPaymentRow[]) {
   if (existing.length > 0) return 'exists' as const;
   if (!deal.amount || !Number.isFinite(deal.amount) || deal.amount <= 0) return 'missing_amount' as const;
-  const project = await supabase.from('crm_projects').select('id').eq('deal_id', deal.id).order('created_at').limit(1);
+  const project = await db.from('crm_projects').select('id').eq('deal_id', deal.id).order('created_at').limit(1);
   if (project.error) return 'error' as const;
   const projectId = project.data?.[0]?.id as string | undefined;
   const deposit = deal.amount / 2;
-  const { error } = await supabase.from('crm_deal_payments').insert([
+  const { error } = await db.from('crm_deal_payments').insert([
     {
       deal_id: deal.id, project_id: projectId ?? null, name: 'Предоплата', kind: 'deposit',
       amount: deposit, due: todayInput(), due_on_delivery: false, position: 0,
@@ -38,19 +38,19 @@ export async function createDealPaymentSchedule(user: StaffUser, deal: DealRow, 
 
 /** Пересчитывает этап после любой отметки оплаты: полная оплата только при всех полученных платежах. */
 async function syncDealStage(deal: DealRow) {
-  const { data, error } = await supabase.from('crm_deal_payments').select('*').eq('deal_id', deal.id);
+  const { data, error } = await db.from('crm_deal_payments').select('*').eq('deal_id', deal.id);
   if (error) return false;
   const payments = paymentsForDeal((data ?? []) as DealPaymentRow[], deal.id);
   const stage = stageAfterPayment(deal.stage, payments);
   if (stage !== deal.stage) {
-    const updated = await supabase.from('crm_deals').update({ stage }).eq('id', deal.id);
+    const updated = await db.from('crm_deals').update({ stage }).eq('id', deal.id);
     if (updated.error) return false;
   }
   return true;
 }
 
 export async function setPaymentPaid(user: StaffUser, payment: DealPaymentRow, paid: boolean, deal: DealRow | null) {
-  const { error } = await supabase.from('crm_deal_payments').update({
+  const { error } = await db.from('crm_deal_payments').update({
     paid, paid_at: paid ? new Date().toISOString() : null,
   }).eq('id', payment.id);
   if (error) return false;
@@ -68,7 +68,7 @@ export async function updatePayment(
   payment: DealPaymentRow,
   patch: Partial<Pick<DealPaymentRow, 'name' | 'amount' | 'due'>>,
 ) {
-  const { error } = await supabase.from('crm_deal_payments').update(patch).eq('id', payment.id);
+  const { error } = await db.from('crm_deal_payments').update(patch).eq('id', payment.id);
   if (error) return false;
   const entity = payment.deal_id ? 'deal' : 'project';
   const entityId = payment.deal_id ?? payment.project_id;
@@ -88,7 +88,7 @@ export async function addPayment(
   },
   deal: DealRow | null,
 ) {
-  const { error } = await supabase.from('crm_deal_payments').insert({ ...input, kind: 'other' });
+  const { error } = await db.from('crm_deal_payments').insert({ ...input, kind: 'other' });
   if (error) return false;
   if (deal && !(await syncDealStage(deal))) return false;
   const entity = input.deal_id ? 'deal' : 'project';

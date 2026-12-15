@@ -1,14 +1,12 @@
 import { useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { deleteCrmFile, downloadCrmFile, uploadCrmFile } from './crm-db';
 import { Button } from '@/components/ui/button';
 import { Paperclip, X } from 'lucide-react';
 import { MAX_CRM_FILE_BYTES, fileSize, formatDateTime, type ActivityEntity, type FileRow } from './crm-model';
 import { logActivity, useRecordFiles } from './use-crm';
 import type { StaffUser } from './crm-actions';
 
-const BUCKET = 'crm-files';
-
-/** Файлы карточки: КП, договор, ТЗ. Лежат в закрытом хранилище, открываются по временной ссылке. */
+/** Файлы карточки: КП, договор, ТЗ. Лежат на нашем сервере, скачать их может только вошедший сотрудник. */
 export function RecordFiles({ entity, id, staff }: { entity: ActivityEntity; id: string; staff: StaffUser }) {
   const { data, reload } = useRecordFiles(entity, id);
   const [busy, setBusy] = useState(false);
@@ -20,36 +18,18 @@ export function RecordFiles({ entity, id, staff }: { entity: ActivityEntity; id:
     setBusy(true);
     for (const file of list) {
       if (file.size > MAX_CRM_FILE_BYTES) { setError(`Файл «${file.name}» больше 25 МБ.`); continue; }
-      const extension = /\.([a-z0-9]{1,8})$/i.exec(file.name)?.[1]?.toLowerCase();
-      const path = `${entity}/${id}/${crypto.randomUUID()}${extension ? `.${extension}` : ''}`;
-      const sent = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type || 'application/octet-stream' });
-      if (sent.error) { setError(`Не удалось загрузить «${file.name}».`); continue; }
-      const saved = await supabase.from('crm_files').insert({
-        entity, entity_id: id, name: file.name.slice(0, 200), path, size: file.size,
-        uploaded_by: staff.id, uploaded_name: staff.name,
-      });
-      if (saved.error) {
-        await supabase.storage.from(BUCKET).remove([path]);
-        setError(`Не удалось сохранить «${file.name}».`);
-        continue;
-      }
+      if (!(await uploadCrmFile(file, entity, id))) { setError(`Не удалось загрузить «${file.name}».`); continue; }
       await logActivity(staff, entity, id, 'Прикрепил файл', file.name);
     }
     setBusy(false);
     void reload();
   };
 
-  const open = async (file: FileRow) => {
-    const { data: link } = await supabase.storage.from(BUCKET).createSignedUrl(file.path, 300, { download: file.name });
-    if (!link?.signedUrl) { setError('Не удалось открыть файл.'); return; }
-    window.location.assign(link.signedUrl);
-  };
+  const open = (file: FileRow) => downloadCrmFile(file.id);
 
   const remove = async (file: FileRow) => {
     if (!window.confirm(`Удалить файл «${file.name}»?`)) return;
-    const { error: failed } = await supabase.from('crm_files').delete().eq('id', file.id);
-    if (failed) { setError('Не удалось удалить файл.'); return; }
-    await supabase.storage.from(BUCKET).remove([file.path]);
+    if (!(await deleteCrmFile(file.id))) { setError('Не удалось удалить файл.'); return; }
     await logActivity(staff, entity, id, 'Удалил файл', file.name);
     void reload();
   };

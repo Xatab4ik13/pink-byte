@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, X } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { db } from './crm-db';
 import { Button } from '@/components/ui/button';
 import { Empty, Panel } from './crm-ui';
 import { formatDate, money, waitingTotal } from './crm-model';
@@ -54,7 +54,7 @@ export function AdminFinance({ staff, search, notify }: SectionProps) {
     const spentOn = String(data.get('spent_on') ?? '');
     if (!name || !spentOn || !Number.isFinite(amount) || amount <= 0) { notify('Укажите дату, название и сумму расхода.'); return; }
     setBusy(true);
-    const { error } = await supabase.from('crm_expenses').insert({
+    const { error } = await db.from('crm_expenses').insert({
       name: name.slice(0, 200), amount, spent_on: spentOn, category: String(data.get('category') ?? 'other'),
       created_by: staff.id, created_name: staff.name,
     });
@@ -67,7 +67,7 @@ export function AdminFinance({ staff, search, notify }: SectionProps) {
 
   const removeExpense = async (item: ExpenseRow) => {
     if (!window.confirm(`Удалить расход «${item.name}»?`)) return;
-    const { data, error } = await supabase.from('crm_expenses').delete().eq('id', item.id).select('id');
+    const { data, error } = await db.from('crm_expenses').delete().eq('id', item.id).select('id');
     if (error || (data ?? []).length === 0) { notify('Удалять расходы может только главный админ.'); return; }
     announceCrmChange();
     notify('Расход удалён.');

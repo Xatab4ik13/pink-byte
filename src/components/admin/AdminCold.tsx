@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { db } from './crm-db';
 import { Button } from '@/components/ui/button';
 import { ExternalLink, Phone, Plus, Upload } from 'lucide-react';
 import { ClientLink, CrmDialog, Empty, OwnerTag, Panel, StatusFilter, StatusSelect, Toolbar } from './crm-ui';
@@ -75,7 +75,7 @@ export function AdminCold({ staff, search, notify, focus, onFocusDone, onOpen }:
   const visible = scoped.filter(item => filter === 'all' || item.status === filter);
 
   const update = async (item: ColdRow, patch: Partial<ColdRow>, action: string, detail?: string) => {
-    const { error } = await supabase.from('crm_cold_companies').update(patch).eq('id', item.id);
+    const { error } = await db.from('crm_cold_companies').update(patch).eq('id', item.id);
     if (error) { notify('Не удалось сохранить изменение.'); return false; }
     await logActivity(staff, 'cold', item.id, action, detail ?? null);
     void reload();
@@ -122,7 +122,7 @@ export function AdminCold({ staff, search, notify, focus, onFocusDone, onOpen }:
     const value = (key: string) => String(data.get(key) ?? '').trim() || null;
     const name = value('name');
     if (!name) return;
-    const { error } = await supabase.from('crm_cold_companies').insert({
+    const { error } = await db.from('crm_cold_companies').insert({
       name, phone: value('phone'), contact: value('contact'), niche: value('niche'),
       region: value('region'), notes: value('notes'), next_contact_at: value('next'),
     });
@@ -157,14 +157,14 @@ export function AdminCold({ staff, search, notify, focus, onFocusDone, onOpen }:
       if (parsed.length === 0) { notify('Не нашли в файле колонку «Организация» или «Название».'); return; }
       let known: { name: string; phone: string | null }[];
       try {
-        known = await fetchAllRows((from, to) => supabase.from('crm_cold_companies').select('name, phone').order('id').range(from, to));
+        known = await fetchAllRows((from, to) => db.from('crm_cold_companies').select('name, phone').order('id').range(from, to));
       } catch { notify('Не удалось проверить повторы, файл не загружен.'); return; }
       const { fresh, skipped } = withoutDuplicates(parsed, known);
       if (fresh.length === 0) { notify(`Все компании из файла уже есть в базе: ${skipped}.`); return; }
       // Большой файл уходит частями: один запрос на тысячи строк база может не принять.
       let loaded = 0;
       for (let start = 0; start < fresh.length; start += IMPORT_CHUNK) {
-        const { error } = await supabase.from('crm_cold_companies').insert(fresh.slice(start, start + IMPORT_CHUNK));
+        const { error } = await db.from('crm_cold_companies').insert(fresh.slice(start, start + IMPORT_CHUNK));
         if (error) break;
         loaded = Math.min(start + IMPORT_CHUNK, fresh.length);
       }

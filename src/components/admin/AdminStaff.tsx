@@ -1,19 +1,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { createClient } from '@supabase/supabase-js';
 import { useRouteContext } from '@tanstack/react-router';
-import { supabase } from '@/integrations/supabase/client';
+import { crmStaffAdd, crmStaffList, crmStaffRemove } from '@/lib/crm/crm.functions';
 import { Button } from '@/components/ui/button';
 import { Panel } from './crm-ui';
 import { roleLabels, type StaffRole } from './staff-access';
 
 type Member = { id: string; email: string; name: string; role: StaffRole };
-
-/** Отдельный клиент без сохранения сессии: регистрация сотрудника не выкидывает админа из аккаунта. */
-function signupClient() {
-  return createClient(import.meta.env['VITE_SUPABASE_URL'], import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'], {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'pb-staff-signup' },
-  });
-}
 
 export function AdminStaff() {
   const staff = useRouteContext({ from: '/_authenticated' }).staff;
@@ -22,14 +14,9 @@ export function AdminStaff() {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
-    const [{ data: roles }, { data: profiles }] = await Promise.all([
-      supabase.from('user_roles').select('user_id, role'),
-      supabase.from('profiles').select('id, email, full_name'),
-    ]);
-    setMembers((roles ?? []).map(r => {
-      const p = profiles?.find(item => item.id === r.user_id);
-      return { id: r.user_id, role: r.role, email: p?.email ?? '', name: p?.full_name || p?.email || '' };
-    }));
+    // Одна повторная попытка: список грузится один раз при открытии CRM, и разовый сбой сети оставил бы его пустым.
+    const answer = await crmStaffList().catch(() => null) ?? await crmStaffList().catch(() => null);
+    if (answer) setMembers(answer.members);
   }, []);
   useEffect(() => { if (staff.role === 'admin') void load(); }, [load, staff.role]);
 
@@ -43,19 +30,17 @@ export function AdminStaff() {
     const role = String(data.get('role')) as StaffRole;
     if (password.length < 8) { setMessage('Временный пароль: минимум 8 символов.'); return; }
     setBusy(true); setMessage('');
-    const { data: signup, error } = await signupClient().auth.signUp({ email, password, options: { data: { full_name: name } } });
-    const userId = signup.user?.identities?.length ? signup.user.id : null;
-    if (error || !userId) { setBusy(false); setMessage(error?.code === 'weak_password' ? 'Пароль слишком простой или есть в утёкших базах. Придумайте другой.' : 'Не удалось создать аккаунт. Возможно, эта почта уже зарегистрирована.'); return; }
-    const { error: roleError } = await supabase.rpc('admin_add_staff', { _user_id: userId, _role: role, _full_name: name });
+    const result = await crmStaffAdd({ data: { name, email, password, role } }).then(answer => answer.result, () => 'failed' as const);
     setBusy(false);
-    if (roleError) { setMessage('Аккаунт создан, но роль не назначена. Попробуйте ещё раз.'); return; }
+    if (result === 'exists') { setMessage('Сотрудник с такой почтой уже есть.'); return; }
+    if (result !== 'added') { setMessage('Не удалось создать аккаунт. Попробуйте ещё раз.'); return; }
     form.reset(); setMessage(`Готово: ${email} может войти с временным паролем.`); void load();
   };
 
   const remove = async (member: Member) => {
     if (!window.confirm(`Закрыть доступ для ${member.email}?`)) return;
-    const { error } = await supabase.from('user_roles').delete().eq('user_id', member.id);
-    setMessage(error ? 'Не удалось закрыть доступ.' : `Доступ для ${member.email} закрыт.`); void load();
+    const ok = await crmStaffRemove({ data: { id: member.id } }).then(answer => answer.ok, () => false);
+    setMessage(ok ? `Доступ для ${member.email} закрыт.` : 'Не удалось закрыть доступ.'); void load();
   };
 
   if (staff.role !== 'admin') return null;

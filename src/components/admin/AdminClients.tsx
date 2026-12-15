@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { db } from './crm-db';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { CrmDialog, Empty, OwnerTag, Panel, StatusFilter, StatusPill, StatusSelect, Toolbar } from './crm-ui';
@@ -66,7 +66,7 @@ export function AdminClients({ staff, search, notify, focus, onFocusDone, onOpen
     && `${client.name} ${client.contact_person ?? ''} ${client.phone ?? ''} ${client.email ?? ''} ${client.niche ?? ''}`.toLowerCase().includes(search.toLowerCase()));
 
   const update = async (client: ClientRow, patch: Partial<ClientRow>, action: string, detail?: string) => {
-    const { error } = await supabase.from('crm_clients').update(patch).eq('id', client.id);
+    const { error } = await db.from('crm_clients').update(patch).eq('id', client.id);
     if (error) { notify('Не удалось сохранить изменение.'); return false; }
     await logActivity(staff, 'client', client.id, action, detail ?? null);
     void reload();
@@ -90,7 +90,7 @@ export function AdminClients({ staff, search, notify, focus, onFocusDone, onOpen
     const value = (key: string) => String(data.get(key) ?? '').trim() || null;
     const name = value('name');
     if (!name) return;
-    const { data: row, error } = await supabase.from('crm_clients').insert({
+    const { data: row, error } = await db.from('crm_clients').insert({
       name, contact_person: value('contact_person'), phone: value('phone'), email: value('email'), niche: value('niche'),
       owner_id: staff.id, owner_name: staff.name,
     }).select('id').single();

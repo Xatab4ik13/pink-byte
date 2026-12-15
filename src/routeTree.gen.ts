@@ -33,6 +33,7 @@ import { Route as UslugiInternetMagazinRouteImport } from './routes/uslugi.inter
 import { Route as UslugiKontekstnayaReklamaRouteImport } from './routes/uslugi.kontekstnaya-reklama'
 import { Route as UslugiKorporativnySaitRouteImport } from './routes/uslugi.korporativny-sait'
 import { Route as UslugiMobilnoePrilozhenieRouteImport } from './routes/uslugi.mobilnoe-prilozhenie'
+import { Route as ApiCrmFilesIdRouteImport } from './routes/api/crm-files.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -156,6 +157,11 @@ const UslugiMobilnoePrilozhenieRoute =
     path: '/uslugi/mobilnoe-prilozhenie',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiCrmFilesIdRoute = ApiCrmFilesIdRouteImport.update({
+  id: '/api/crm-files/$id',
+  path: '/api/crm-files/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -181,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/uslugi/kontekstnaya-reklama': typeof UslugiKontekstnayaReklamaRoute
   '/uslugi/korporativny-sait': typeof UslugiKorporativnySaitRoute
   '/uslugi/mobilnoe-prilozhenie': typeof UslugiMobilnoePrilozhenieRoute
+  '/api/crm-files/$id': typeof ApiCrmFilesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -206,6 +213,7 @@ export interface FileRoutesByTo {
   '/uslugi/kontekstnaya-reklama': typeof UslugiKontekstnayaReklamaRoute
   '/uslugi/korporativny-sait': typeof UslugiKorporativnySaitRoute
   '/uslugi/mobilnoe-prilozhenie': typeof UslugiMobilnoePrilozhenieRoute
+  '/api/crm-files/$id': typeof ApiCrmFilesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -233,6 +241,7 @@ export interface FileRoutesById {
   '/uslugi/kontekstnaya-reklama': typeof UslugiKontekstnayaReklamaRoute
   '/uslugi/korporativny-sait': typeof UslugiKorporativnySaitRoute
   '/uslugi/mobilnoe-prilozhenie': typeof UslugiMobilnoePrilozhenieRoute
+  '/api/crm-files/$id': typeof ApiCrmFilesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -260,6 +269,7 @@ export interface FileRouteTypes {
     | '/uslugi/kontekstnaya-reklama'
     | '/uslugi/korporativny-sait'
     | '/uslugi/mobilnoe-prilozhenie'
+    | '/api/crm-files/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -285,6 +295,7 @@ export interface FileRouteTypes {
     | '/uslugi/kontekstnaya-reklama'
     | '/uslugi/korporativny-sait'
     | '/uslugi/mobilnoe-prilozhenie'
+    | '/api/crm-files/$id'
   id:
     | '__root__'
     | '/'
@@ -311,6 +322,7 @@ export interface FileRouteTypes {
     | '/uslugi/kontekstnaya-reklama'
     | '/uslugi/korporativny-sait'
     | '/uslugi/mobilnoe-prilozhenie'
+    | '/api/crm-files/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -337,6 +349,7 @@ export interface RootRouteChildren {
   UslugiKontekstnayaReklamaRoute: typeof UslugiKontekstnayaReklamaRoute
   UslugiKorporativnySaitRoute: typeof UslugiKorporativnySaitRoute
   UslugiMobilnoePrilozhenieRoute: typeof UslugiMobilnoePrilozhenieRoute
+  ApiCrmFilesIdRoute: typeof ApiCrmFilesIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -509,6 +522,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UslugiMobilnoePrilozhenieRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/crm-files/$id': {
+      id: '/api/crm-files/$id'
+      path: '/api/crm-files/$id'
+      fullPath: '/api/crm-files/$id'
+      preLoaderRoute: typeof ApiCrmFilesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -547,6 +567,7 @@ const rootRouteChildren: RootRouteChildren = {
   UslugiKontekstnayaReklamaRoute: UslugiKontekstnayaReklamaRoute,
   UslugiKorporativnySaitRoute: UslugiKorporativnySaitRoute,
   UslugiMobilnoePrilozhenieRoute: UslugiMobilnoePrilozhenieRoute,
+  ApiCrmFilesIdRoute: ApiCrmFilesIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { db } from './crm-db';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { ClientLink, CrmDialog, Empty, OwnerTag, Panel, StatusFilter, StatusSelect, Toolbar } from './crm-ui';
@@ -46,7 +46,7 @@ export function AdminLeads({ staff, search, notify, focus, onFocusDone, onOpen }
   );
 
   const update = async (lead: LeadRow, patch: Partial<LeadRow>, action: string, detail?: string) => {
-    const { error } = await supabase.from('crm_leads').update(patch).eq('id', lead.id);
+    const { error } = await db.from('crm_leads').update(patch).eq('id', lead.id);
     if (error) { notify('Не удалось сохранить изменение.'); return false; }
     await logActivity(staff, 'lead', lead.id, action, detail ?? null);
     void reload();
@@ -92,7 +92,7 @@ export function AdminLeads({ staff, search, notify, focus, onFocusDone, onOpen }
     const name = String(data.get('name') ?? '').trim();
     const contact = String(data.get('contact') ?? '').trim();
     if (!name || !contact) return;
-    const { error } = await supabase.from('crm_leads').insert({
+    const { error } = await db.from('crm_leads').insert({
       name,
       contact,
       company: String(data.get('company') ?? '').trim() || null,

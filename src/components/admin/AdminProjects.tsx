@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { db } from './crm-db';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { CrmDialog, Empty, Panel, StatusSelect } from './crm-ui';
@@ -19,28 +19,28 @@ export function AdminProjects({ staff, search, notify }: SectionProps) {
   const visible = projects.filter(project => project.name.toLowerCase().includes(search.toLowerCase()));
 
   const setStage = async (project: ProjectWithDetails, stage: ProjectWithDetails['stage']) => {
-    const { error } = await supabase.from('crm_projects').update({ stage }).eq('id', project.id);
+    const { error } = await db.from('crm_projects').update({ stage }).eq('id', project.id);
     if (error) { notify('Не удалось сохранить этап.'); return; }
     await logActivity(staff, 'project', project.id, 'Сменил этап', stage);
     void reload();
   };
 
   const toggleStage = async (project: ProjectWithDetails, id: string, done: boolean) => {
-    const { error } = await supabase.from('crm_project_stages').update({ done }).eq('id', id);
+    const { error } = await db.from('crm_project_stages').update({ done }).eq('id', id);
     if (error) { notify('Не удалось сохранить этап.'); return; }
     await logActivity(staff, 'project', project.id, done ? 'Этап закрыт' : 'Этап открыт', null);
     void reload();
   };
 
   const setField = async (project: ProjectWithDetails, patch: { deadline?: string | null; amount?: number | null }, action: string) => {
-    const { error } = await supabase.from('crm_projects').update(patch).eq('id', project.id);
+    const { error } = await db.from('crm_projects').update(patch).eq('id', project.id);
     if (error) { notify('Не удалось сохранить проект.'); return; }
     await logActivity(staff, 'project', project.id, action, project.name);
     void reload();
   };
 
   const setStageDue = async (project: ProjectWithDetails, id: string, due: string) => {
-    const { error } = await supabase.from('crm_project_stages').update({ due: due || null }).eq('id', id);
+    const { error } = await db.from('crm_project_stages').update({ due: due || null }).eq('id', id);
     if (error) { notify('Не удалось сохранить срок.'); return; }
     await logActivity(staff, 'project', project.id, 'Изменил срок этапа', project.name);
     void reload();
@@ -49,7 +49,7 @@ export function AdminProjects({ staff, search, notify }: SectionProps) {
   const remove = async (project: ProjectWithDetails) => {
     if (!window.confirm(`Удалить проект «${project.name}» вместе с этапами и платежами?`)) return;
     if (!project.deal_id && project.payments.length > 0) {
-      const removed = await supabase.from('crm_deal_payments').delete().eq('project_id', project.id).is('deal_id', null);
+      const removed = await db.from('crm_deal_payments').delete().eq('project_id', project.id).is('deal_id', null);
       if (removed.error) { notify('Не удалось удалить платежи проекта. Это может сделать только главный админ.'); return; }
     }
     if (!(await deleteRecord('crm_projects', project.id))) { notify('Удалять проекты может только главный админ.'); return; }
@@ -64,7 +64,7 @@ export function AdminProjects({ staff, search, notify }: SectionProps) {
     const name = String(data.get('name') ?? '').trim();
     if (!name) return;
     const amount = String(data.get('amount') ?? '').trim();
-    const { data: created, error } = await supabase.from('crm_projects').insert({
+    const { data: created, error } = await db.from('crm_projects').insert({
       name,
       deal_id: String(data.get('deal') ?? '') || null,
       deadline: String(data.get('deadline') ?? '') || null,
@@ -72,7 +72,7 @@ export function AdminProjects({ staff, search, notify }: SectionProps) {
     }).select('id').single();
     if (error || !created) { notify('Не удалось создать проект.'); return; }
     const projectId = created.id as string;
-    await supabase.from('crm_project_stages').insert(DEFAULT_PROJECT_STAGES.map((stage, index) => ({
+    await db.from('crm_project_stages').insert(DEFAULT_PROJECT_STAGES.map((stage, index) => ({
       project_id: projectId, name: stage, position: index,
     })));
     await logActivity(staff, 'project', projectId, 'Проект создан', name);

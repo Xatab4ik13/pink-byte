@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { supabase } from '@/integrations/supabase/client';
+import { crmLogin } from '@/lib/crm/crm.functions';
+import { forgetStaff } from '@/components/admin/staff-session';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/pinkbyte/primitives';
 import adminCss from '@/components/admin/admin.css?url';
@@ -31,9 +32,12 @@ function AuthPage() {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     setBusy(true); setError('');
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email: String(data.get('email')).trim(), password: String(data.get('password')) });
+    const answer = await crmLogin({ data: { email: String(data.get('email')).trim(), password: String(data.get('password')) } })
+      .catch(() => ({ ok: false, failed: true }));
     setBusy(false);
-    if (signInError) { setError('Неверная почта или пароль.'); return; }
+    if (answer.failed) { setError('Не удалось войти: сервер не отвечает. Попробуйте ещё раз.'); return; }
+    if (!answer.ok) { setError('Неверная почта или пароль.'); return; }
+    forgetStaff();
     navigate({ to: '/admin', search: { section: 'today' }, replace: true });
   };
   return <main className="crm-app crm-auth">

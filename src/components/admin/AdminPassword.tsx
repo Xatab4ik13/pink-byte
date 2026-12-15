@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { crmChangePassword } from '@/lib/crm/crm.functions';
 import { Button } from '@/components/ui/button';
 import { Panel } from './crm-ui';
 
@@ -15,9 +15,9 @@ export function AdminPassword() {
     if (next.length < 8) { setMessage('Новый пароль: минимум 8 символов.'); return; }
     if (next !== String(data.get('repeat'))) { setMessage('Пароли не совпадают.'); return; }
     setBusy(true);
-    const { error } = await supabase.auth.updateUser({ password: next, current_password: current } as { password: string });
+    const ok = await crmChangePassword({ data: { current, next } }).then(result => result.ok, () => false);
     setBusy(false);
-    if (error) { setMessage(error.code === 'weak_password' ? 'Новый пароль слишком простой или есть в утёкших базах.' : 'Не удалось сменить пароль. Проверьте текущий пароль.'); return; }
+    if (!ok) { setMessage('Не удалось сменить пароль. Проверьте текущий пароль.'); return; }
     form.reset(); setMessage('Пароль изменён.');
   };
   return <Panel title="Пароль"><form className="crm-create-form" onSubmit={submit}>

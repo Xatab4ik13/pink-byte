@@ -1,6 +1,7 @@
 import { useCallback, useDeferredValue, useState } from 'react';
 import { Link, useNavigate, useRouteContext, useSearch } from '@tanstack/react-router';
-import { supabase } from '@/integrations/supabase/client';
+import { crmLogout } from '@/lib/crm/crm.functions';
+import { forgetStaff } from './staff-session';
 import { canOpenSection, roleLabels } from './staff-access';
 import { Bell, CalendarDays, ChartNoAxesColumnIncreasing, FileText, Folder, Gavel, Inbox, MoreHorizontal, PhoneCall, Search, Settings, Users, Wallet, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -41,7 +42,7 @@ export function AdminApp() {
   const section = canOpenSection(staff.role, requested) ? requested : 'today';
   const initial = (staff.name || staff.email).slice(0, 1).toUpperCase();
   const { requests, unread } = useSiteRequests();
-  const signOut = async () => { await supabase.auth.signOut(); navigate({ to: '/auth', replace: true }); };
+  const signOut = async () => { await crmLogout().catch(() => null); forgetStaff(); navigate({ to: '/auth', replace: true }); };
 
   const [search, setSearch] = useState('');
   // Поле поиска отвечает сразу, а списки всех разделов пересчитываются следом.
