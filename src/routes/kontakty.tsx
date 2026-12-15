@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { submitContactRequest } from "@/components/pinkbyte/brief-contact.functions";
+import { requestFilesError } from "@/components/pinkbyte/contact-request-model";
 import { ChevronDown, Minus, Paperclip, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,7 +43,7 @@ function ContactsPage() {
   const [contact, setContact] = useState("");
   const [service, setService] = useState("");
   const [about, setAbout] = useState("");
-  const [files, setFiles] = useState<string[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
   const [consent, setConsent] = useState(false);
   const [notice, setNotice] = useState("");
   const [sent, setSent] = useState(false);
@@ -142,9 +143,21 @@ function ContactsPage() {
                   setNotice("Нужно согласие на обработку персональных данных.");
                   return;
                 }
+                const filesError = requestFilesError(files);
+                if (filesError) {
+                  setNotice(filesError);
+                  return;
+                }
                 setNotice("");
                 setSending(true);
-                sendRequest({ data: { name, contact, service, about, fileNames: files, consent: true } })
+                const form = new FormData();
+                form.set("name", name);
+                form.set("contact", contact);
+                form.set("service", service);
+                form.set("about", about);
+                form.set("consent", "true");
+                files.forEach((file) => form.append("files", file));
+                sendRequest({ data: form })
                   .then(() => {
                     setSent(true);
                     setName(""); setContact(""); setService(""); setAbout(""); setFiles([]); setConsent(false);
@@ -215,10 +228,15 @@ function ContactsPage() {
                   type="file"
                   multiple
                   className="sr-only"
-                  onChange={(e) => setFiles(Array.from(e.target.files ?? []).map((file) => file.name))}
+                  onChange={(e) => {
+                    const picked = Array.from(e.target.files ?? []);
+                    e.target.value = "";
+                    setFiles(picked);
+                    setNotice(requestFilesError(picked));
+                  }}
                 />
               </label>
-              {files.length > 0 && <p className="mt-2 truncate text-xs text-muted-foreground">{files.join(", ")}</p>}
+              {files.length > 0 && <p className="mt-2 truncate text-xs text-muted-foreground">{files.map((file) => file.name).join(", ")}</p>}
 
               <div className="mt-5 flex items-start gap-3">
                 <Checkbox

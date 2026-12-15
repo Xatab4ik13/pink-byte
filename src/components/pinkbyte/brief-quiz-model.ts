@@ -32,6 +32,11 @@ export function needsQuizText(step: number, answer: QuizAnswer) {
   return step === 2 || answer.selected.includes("Другое") || (step === 5 && answer.selected.includes("Да, укажу сумму"));
 }
 
+/** Single-choice steps move on by themselves; «Далее» stays for several options or typed text. */
+export function needsQuizNext(question: QuizQuestion, step: number, answer: QuizAnswer) {
+  return !!question.multiple || !!question.textOnly || needsQuizText(step, answer);
+}
+
 export function canAdvanceQuiz(step: number, answers: QuizAnswer[]) {
   const question = getQuizQuestions(answers)[step];
   const answer = answers[step];

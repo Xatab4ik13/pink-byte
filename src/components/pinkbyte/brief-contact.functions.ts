@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { briefContactSchema } from "./brief-contact-model";
-import { contactRequestSchema } from "./contact-request-model";
+import { parseContactRequestForm } from "./contact-request-model";
 
 export const submitBriefContact = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => briefContactSchema.parse(input))
@@ -35,7 +35,7 @@ export const submitBriefContact = createServerFn({ method: "POST" })
   });
 
 export const submitContactRequest = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => contactRequestSchema.parse(input))
+  .inputValidator((input: unknown) => parseContactRequestForm(input))
   .handler(async ({ data }) => {
     const { createPublicDb } = await import("./public-db.server");
     const id = crypto.randomUUID();
@@ -51,6 +51,9 @@ export const submitContactRequest = createServerFn({ method: "POST" })
       console.error("contact insert failed", error.message);
       throw new Error("Не удалось отправить заявку. Попробуйте ещё раз.");
     }
+    const attachments = await Promise.all(
+      data.files.map(async (file) => ({ filename: file.name, content: Buffer.from(await file.arrayBuffer()) })),
+    );
     const { sendRequestEmail } = await import("./request-mail.server");
     await sendRequestEmail({
       source: "Форма на странице контактов",
@@ -59,10 +62,10 @@ export const submitContactRequest = createServerFn({ method: "POST" })
         ["Имя", data.name],
         ["Контакт", data.contact],
         ["Услуга", data.service],
-        ["Файлы (только названия)", data.fileNames.join(", ")],
+        ["Файлы во вложении", data.fileNames.join(", ")],
       ],
       details: { title: "О проекте", text: data.about },
       replyTo: data.contact,
-    });
+    }, attachments);
     return { id };
   });

@@ -10,7 +10,7 @@ import { BriefContactForm } from "./BriefContactForm";
 import { useBriefViewport } from "./use-brief-viewport";
 import {
   QUIZ_STEP_COUNT, canAdvanceQuiz, createQuizBrief, getQuizQuestions, isQuizComplete,
-  needsQuizText, quizSummary, selectQuizOption, updateQuizAnswer, type QuizAnswer,
+  needsQuizNext, needsQuizText, quizSummary, selectQuizOption, updateQuizAnswer, type QuizAnswer,
 } from "./brief-quiz-model";
 
 export default function BriefDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -81,7 +81,11 @@ export default function BriefDialog({ open, onOpenChange }: { open: boolean; onO
                       {question.options.map((option) => {
                         const selected = answer.selected.includes(option);
                         return (
-                          <button key={option} type="button" aria-pressed={selected} className="pb-quiz-option" onClick={() => changeAnswer(selectQuizOption(answer, option, !!question.multiple))}>
+                          <button key={option} type="button" aria-pressed={selected} className="pb-quiz-option" onClick={() => {
+                            const next = selectQuizOption(answer, option, !!question.multiple);
+                            changeAnswer(next);
+                            if (!needsQuizNext(question, step, next)) window.setTimeout(() => moveTo(step + 1), 180);
+                          }}>
                             <span className={`pb-quiz-choice${question.multiple ? " pb-quiz-choice-multiple" : ""}`} aria-hidden="true">{selected && <Check className="size-3.5" />}</span>
                             <span>{option}</span>
                           </button>
@@ -98,7 +102,7 @@ export default function BriefDialog({ open, onOpenChange }: { open: boolean; onO
                 </div>
                 <div className="pb-brief-composer pb-quiz-actions flex shrink-0 items-center justify-between gap-3">
                   <Button type="button" variant="ghost" disabled={step === 0} onClick={() => moveTo(step - 1)} className="rounded-full"><ArrowLeft className="size-4" />Назад</Button>
-                  <Button type="submit" disabled={!canAdvanceQuiz(step, answers)} className="h-11 rounded-full px-6">{step === QUIZ_STEP_COUNT - 1 ? "К контактам" : "Далее"}<ArrowRight className="size-4" /></Button>
+                  {needsQuizNext(question, step, answer) && <Button type="submit" disabled={!canAdvanceQuiz(step, answers)} className="h-11 rounded-full px-6">{step === QUIZ_STEP_COUNT - 1 ? "К контактам" : "Далее"}<ArrowRight className="size-4" /></Button>}
                 </div>
               </form>
             ) : null}

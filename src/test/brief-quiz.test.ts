@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAdvanceQuiz, createQuizBrief, getQuizQuestions, isQuizComplete, selectQuizOption, updateQuizAnswer, type QuizAnswer } from "../components/pinkbyte/brief-quiz-model";
+import { canAdvanceQuiz, needsQuizNext, createQuizBrief, getQuizQuestions, isQuizComplete, selectQuizOption, updateQuizAnswer, type QuizAnswer } from "../components/pinkbyte/brief-quiz-model";
 
 const completed = (): QuizAnswer[] => [
   { selected: ["Сайт"], text: "" },
@@ -64,5 +64,16 @@ describe("project quiz", () => {
       for (const value of answer.selected) expect(brief).toContain(value);
       if (answer.text) expect(brief).toContain(answer.text);
     }
+  });
+  it("shows the next button only for several options or typed text", () => {
+    const questions = getQuizQuestions(completed());
+    const pick = (value: string) => ({ selected: [value], text: "" });
+    expect(needsQuizNext(questions[0]!, 0, pick("Сайт"))).toBe(false);
+    expect(needsQuizNext(questions[4]!, 4, pick("Как можно скорее"))).toBe(false);
+    expect(needsQuizNext(questions[5]!, 5, pick("Нужна ваша оценка"))).toBe(false);
+    expect(needsQuizNext(questions[1]!, 1, pick("Другое"))).toBe(true);
+    expect(needsQuizNext(questions[2]!, 2, { selected: [], text: "" })).toBe(true);
+    expect(needsQuizNext(questions[3]!, 3, { selected: [], text: "" })).toBe(true);
+    expect(needsQuizNext(questions[5]!, 5, pick("Да, укажу сумму"))).toBe(true);
   });
 });
