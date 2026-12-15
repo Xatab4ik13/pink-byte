@@ -1,5 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
-import { logActivity } from './use-crm';
+import { fetchAllRows, logActivity } from './use-crm';
 import { findClient, type ActivityEntity, type AdminSection, type ClientSeed, type DealRow, type DealSource } from './crm-model';
 
 export type StaffUser = { id: string; name: string; isAdmin: boolean };
@@ -24,9 +24,11 @@ export const DEFAULT_PROJECT_STAGES = ['Старт', 'Дизайн', 'Разра
  * Клиентом становится только тот, с кем начали работу: вызывается при интересе и при создании сделки.
  */
 export async function ensureClient(user: StaffUser, seed: ClientSeed, origin: string): Promise<string | null> {
-  const existing = await supabase.from('crm_clients').select('id, name, phone, email').limit(1000);
-  if (existing.error) return null;
-  const match = findClient(existing.data ?? [], seed);
+  let existing: { id: string; name: string; phone: string | null; email: string | null }[];
+  try {
+    existing = await fetchAllRows((from, to) => supabase.from('crm_clients').select('id, name, phone, email').order('id').range(from, to));
+  } catch { return null; }
+  const match = findClient(existing, seed);
   if (match) return match.id;
   const { data, error } = await supabase.from('crm_clients').insert({
     name: seed.name.trim().slice(0, 200),

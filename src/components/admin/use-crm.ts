@@ -41,7 +41,9 @@ function refresh(key: string): Promise<void> {
     try {
       do {
         store.dirty = false;
-        const next = await store.fetcher();
+        let next: unknown;
+        // Сбой сети не должен очищать экран: оставляем прежние данные до следующей попытки.
+        try { next = await store.fetcher(); } catch { continue; }
         const json = JSON.stringify(next);
         if (json === store.json) continue;
         store.json = json;
@@ -95,6 +97,27 @@ function usePolled<T>(key: string, fetcher: () => Promise<T>, intervalMs = POLL_
   return { data, reload };
 }
 
+type QueryResult = { data: unknown; error: unknown };
+
+/** Строки ответа; ошибку бросает, чтобы список не подменялся пустым. */
+function rows<T>(result: QueryResult): T[] {
+  if (result.error) throw result.error;
+  return (result.data ?? []) as T[];
+}
+
+const PAGE_SIZE = 1000;
+
+/** Читает таблицу целиком страницами: один ответ базы не длиннее тысячи строк. */
+export async function fetchAllRows<T>(page: (from: number, to: number) => PromiseLike<QueryResult>): Promise<T[]> {
+  const all: T[] = [];
+  for (let from = 0; from < 50 * PAGE_SIZE; from += PAGE_SIZE) {
+    const part = rows<T>(await page(from, from + PAGE_SIZE - 1));
+    all.push(...part);
+    if (part.length < PAGE_SIZE) break;
+  }
+  return all;
+}
+
 const LEAD_COLUMNS = 'id, created_at, name, contact, company, message, status, owner_id, owner_name, deal_id, source_kind, notes, next_step, next_step_at, client_id';
 const TENDER_COLUMNS = 'id, created_at, title, customer, platform, amount, deadline, status, notes, owner_id, owner_name, deal_id, link, next_step, next_step_at';
 const COLD_COLUMNS = 'id, created_at, name, contact, region, notes, status, next_contact_at, owner_id, owner_name, deal_id, next_step, client_id, phone, niche, segment, address, site, site_url, observation, question, call_result, app, launch, launch_type, check_reason, check_note, links, list, batch';
@@ -104,49 +127,46 @@ const PROJECT_COLUMNS = 'id, created_at, name, deal_id, stage, deadline, amount'
 
 export function useLeads() {
   const fetcher = useCallback(async () => {
-    const { data } = await supabase.from('crm_leads').select(LEAD_COLUMNS).order('created_at', { ascending: false }).limit(300);
-    return (data ?? []) as LeadRow[];
+    return rows<LeadRow>(await supabase.from('crm_leads').select(LEAD_COLUMNS).order('created_at', { ascending: false }).limit(300));
   }, []);
   return usePolled('leads', fetcher);
 }
 
 export function useTenders() {
   const fetcher = useCallback(async () => {
-    const { data } = await supabase.from('crm_tenders').select(TENDER_COLUMNS).order('deadline', { ascending: true, nullsFirst: false }).order('created_at', { ascending: false }).limit(300);
-    return (data ?? []) as TenderRow[];
+    return rows<TenderRow>(await supabase.from('crm_tenders').select(TENDER_COLUMNS).order('deadline', { ascending: true, nullsFirst: false }).order('created_at', { ascending: false }).limit(300));
   }, []);
   return usePolled('tenders', fetcher);
 }
 
 export function useCold() {
   const fetcher = useCallback(async () => {
-    const { data } = await supabase.from('crm_cold_companies').select(COLD_COLUMNS).order('next_contact_at', { ascending: true, nullsFirst: false }).order('created_at', { ascending: false }).order('id', { ascending: true }).limit(1000);
-    return (data ?? []) as unknown as ColdRow[];
+    return fetchAllRows<ColdRow>((from, to) => supabase.from('crm_cold_companies').select(COLD_COLUMNS)
+      .order('next_contact_at', { ascending: true, nullsFirst: false }).order('created_at', { ascending: false }).order('id', { ascending: true })
+      .range(from, to));
   }, []);
   return usePolled('cold', fetcher);
 }
 
 export function useClients() {
   const fetcher = useCallback(async () => {
-    const { data } = await supabase.from('crm_clients').select(CLIENT_COLUMNS).order('created_at', { ascending: false }).limit(1000);
-    return (data ?? []) as ClientRow[];
+    return fetchAllRows<ClientRow>((from, to) => supabase.from('crm_clients').select(CLIENT_COLUMNS)
+      .order('created_at', { ascending: false }).order('id', { ascending: true }).range(from, to));
   }, []);
   return usePolled('clients', fetcher);
 }
 
 export function useDeals() {
   const fetcher = useCallback(async () => {
-    const { data } = await supabase.from('crm_deals').select(DEAL_COLUMNS).order('created_at', { ascending: false }).limit(300);
-    return (data ?? []) as DealRow[];
+    return rows<DealRow>(await supabase.from('crm_deals').select(DEAL_COLUMNS).order('created_at', { ascending: false }).limit(300));
   }, []);
   return usePolled('deals', fetcher);
 }
 
 export function usePayments() {
   const fetcher = useCallback(async () => {
-    const { data } = await supabase.from('crm_deal_payments').select('*')
-      .order('position', { ascending: true }).order('created_at', { ascending: true }).limit(2000);
-    return (data ?? []) as DealPaymentRow[];
+    return rows<DealPaymentRow>(await supabase.from('crm_deal_payments').select('*')
+      .order('position', { ascending: true }).order('created_at', { ascending: true }).limit(2000));
   }, []);
   return usePolled('payments', fetcher);
 }
@@ -158,9 +178,9 @@ export function useProjects() {
       supabase.from('crm_project_stages').select('id, project_id, name, due, done, position').order('position', { ascending: true }),
       supabase.from('crm_deal_payments').select('*').order('position', { ascending: true }),
     ]);
-    const list = (projects.data ?? []) as ProjectRow[];
-    const stageRows = (stages.data ?? []) as ProjectStageRow[];
-    const paymentRows = (payments.data ?? []) as DealPaymentRow[];
+    const list = rows<ProjectRow>(projects);
+    const stageRows = rows<ProjectStageRow>(stages);
+    const paymentRows = rows<DealPaymentRow>(payments);
     return list.map(project => ({
       ...project,
       stages: stageRows.filter(stage => stage.project_id === project.id),
@@ -172,10 +192,9 @@ export function useProjects() {
 
 export function useExpenses() {
   const fetcher = useCallback(async () => {
-    const { data } = await supabase.from('crm_expenses')
+    return rows<ExpenseRow>(await supabase.from('crm_expenses')
       .select('id, created_at, spent_on, name, category, amount, note, created_name')
-      .order('spent_on', { ascending: false }).order('id', { ascending: true }).limit(2000);
-    return (data ?? []) as ExpenseRow[];
+      .order('spent_on', { ascending: false }).order('id', { ascending: true }).limit(2000));
   }, []);
   return usePolled('expenses', fetcher);
 }
@@ -183,21 +202,19 @@ export function useExpenses() {
 /** Шаблоны и все файлы клиентов, их сделок и проектов для раздела «Документы». */
 export function useDocuments() {
   const fetcher = useCallback(async () => {
-    const { data } = await supabase.from('crm_files')
+    return rows<DocumentRow>(await supabase.from('crm_files')
       .select('id, created_at, entity, entity_id, name, path, size, uploaded_name, category')
       .in('entity', ['template', 'client', 'deal', 'project'])
-      .order('created_at', { ascending: false }).order('id', { ascending: true }).limit(1000);
-    return (data ?? []) as DocumentRow[];
+      .order('created_at', { ascending: false }).order('id', { ascending: true }).limit(1000));
   }, []);
   return usePolled('documents', fetcher);
 }
 
 export function useActivities() {
   const fetcher = useCallback(async () => {
-    const { data } = await supabase.from('crm_activities')
+    return rows<ActivityRow>(await supabase.from('crm_activities')
       .select('id, created_at, user_id, user_name, entity, entity_id, action, detail')
-      .order('created_at', { ascending: false }).limit(30);
-    return (data ?? []) as ActivityRow[];
+      .order('created_at', { ascending: false }).limit(30));
   }, []);
   return usePolled('activities', fetcher);
 }
@@ -210,6 +227,8 @@ export async function logActivity(
   action: string,
   detail: string | null = null,
 ) {
+  // Саму запись вызывающий код уже изменил: списки обновляем сразу, не дожидаясь строки истории.
+  announceCrmChange();
   await supabase.from('crm_activities').insert({
     user_id: user.id,
     user_name: user.name,
@@ -218,7 +237,7 @@ export async function logActivity(
     action,
     detail,
   });
-  announceCrmChange();
+  stores.forEach((_, key) => { if (key.startsWith('activities')) void refresh(key); });
 }
 
 /** Комментарии и история одной записи, новые сверху. */
@@ -232,8 +251,7 @@ export function useRecordActivities(entity: ActivityEntity, id: string | null, r
     const scoped = related
       ? query.in('entity_id', [id, ...related.split(',')])
       : query.eq('entity', entity).eq('entity_id', id);
-    const { data } = await scoped.order('created_at', { ascending: false }).limit(200);
-    return (data ?? []) as ActivityRow[];
+    return rows<ActivityRow>(await scoped.order('created_at', { ascending: false }).limit(200));
   }, [entity, id, related]);
   return usePolled(`activities:${entity}:${id ?? ''}:${related}`, fetcher);
 }
@@ -242,11 +260,10 @@ export function useRecordActivities(entity: ActivityEntity, id: string | null, r
 export function useRecordFiles(entity: ActivityEntity, id: string | null) {
   const fetcher = useCallback(async () => {
     if (!id) return [] as FileRow[];
-    const { data } = await supabase.from('crm_files')
+    return rows<FileRow>(await supabase.from('crm_files')
       .select('id, created_at, name, path, size, uploaded_name')
       .eq('entity', entity).eq('entity_id', id)
-      .order('created_at', { ascending: false });
-    return (data ?? []) as FileRow[];
+      .order('created_at', { ascending: false }));
   }, [entity, id]);
   return usePolled(`files:${entity}:${id ?? ''}`, fetcher, 120000);
 }

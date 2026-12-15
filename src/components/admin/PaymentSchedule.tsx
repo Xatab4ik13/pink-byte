@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Check, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Empty } from './crm-ui';
-import { formatDate, money, paidTotal, waitingTotal, type DealPaymentRow, type DealRow, type ProjectWithDetails } from './crm-model';
+import { formatDate, isCompleteDateInput, money, paidTotal, waitingTotal, type DealPaymentRow, type DealRow, type ProjectWithDetails } from './crm-model';
 import { addPayment, createDealPaymentSchedule, setPaymentPaid, updatePayment } from './payment-actions';
 import type { StaffUser } from './crm-actions';
 
@@ -92,6 +92,7 @@ export function PaymentSchedule({ deal, project = null, payments, staff, notify 
         ? <span className="crm-payment-delivery"><Check />При сдаче</span>
         : <label>Срок<input type="date" className="crm-inline-input" aria-label={`Срок платежа ${payment.name}`}
           defaultValue={payment.due ?? ''} disabled={busy} onChange={event => {
+            if (!isCompleteDateInput(event.target.value)) return;
             void run(() => updatePayment(staff, payment, { due: event.target.value || null }), 'Срок платежа сохранён.');
           }} /></label>}
     </li>)}</ul>

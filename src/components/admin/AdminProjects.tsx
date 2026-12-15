@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { CrmDialog, Empty, Panel, StatusSelect } from './crm-ui';
-import { PROJECT_STAGES, formatDate, isPastDate, money, type ProjectWithDetails } from './crm-model';
+import { PROJECT_STAGES, formatDate, isCompleteDateInput, isPastDate, money, type ProjectWithDetails } from './crm-model';
 import { logActivity, useDeals, useProjects } from './use-crm';
 import { DEFAULT_PROJECT_STAGES, deleteRecord, type SectionProps } from './crm-actions';
 import { PaymentSchedule } from './PaymentSchedule';
@@ -99,7 +99,7 @@ export function AdminProjects({ staff, search, notify }: SectionProps) {
           <span className={`crm-badge ${project.deadline && isPastDate(project.deadline) && project.stage !== 'delivered' ? 'crm-badge-red' : 'crm-badge-neutral'}`}>
             Срок: {formatDate(project.deadline) || 'не назначен'}
           </span>
-          <label>Срок<input type="date" className="crm-inline-input" aria-label={`Срок проекта ${project.name}`} defaultValue={project.deadline ?? ''} onChange={event => setField(project, { deadline: event.target.value || null }, 'Изменил срок проекта')} /></label>
+          <label>Срок<input type="date" className="crm-inline-input" aria-label={`Срок проекта ${project.name}`} defaultValue={project.deadline ?? ''} onChange={event => { if (isCompleteDateInput(event.target.value)) void setField(project, { deadline: event.target.value || null }, 'Изменил срок проекта'); }} /></label>
           <label>Сумма договора, ₽<input className="crm-inline-input" inputMode="numeric" aria-label={`Сумма договора ${project.name}`} defaultValue={project.amount ?? ''} onBlur={event => {
             const raw = event.target.value.replace(/\s/g, '');
             const next = raw ? Number(raw) : null;
@@ -119,7 +119,7 @@ export function AdminProjects({ staff, search, notify }: SectionProps) {
                 <span className={`crm-stage-dot ${stage.done ? 'is-done' : ''}`} />
               </Button>
               <span className="crm-stage-name">{stage.name}</span>
-              <input type="date" className="crm-inline-input" aria-label={`Срок этапа ${stage.name}`} defaultValue={stage.due ?? ''} onChange={event => setStageDue(project, stage.id, event.target.value)} />
+              <input type="date" className="crm-inline-input" aria-label={`Срок этапа ${stage.name}`} defaultValue={stage.due ?? ''} onChange={event => { if (isCompleteDateInput(event.target.value)) void setStageDue(project, stage.id, event.target.value); }} />
             </li>)}</ul>
           </div>
         </div>

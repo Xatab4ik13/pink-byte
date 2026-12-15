@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useDeferredValue, useState } from 'react';
 import { Link, useNavigate, useRouteContext, useSearch } from '@tanstack/react-router';
 import { supabase } from '@/integrations/supabase/client';
 import { canOpenSection, roleLabels } from './staff-access';
@@ -44,6 +44,8 @@ export function AdminApp() {
   const signOut = async () => { await supabase.auth.signOut(); navigate({ to: '/auth', replace: true }); };
 
   const [search, setSearch] = useState('');
+  // Поле поиска отвечает сразу, а списки всех разделов пересчитываются следом.
+  const query = useDeferredValue(search);
   const [notifications, setNotifications] = useState(false);
   const [more, setMore] = useState(false);
   const [notice, setNotice] = useState('');
@@ -56,7 +58,7 @@ export function AdminApp() {
     setFocus({ entity, id });
     void navigate({ to: '/admin', search: { section: target } });
   };
-  const shared = { staff: user, search, notify, focus, onFocusDone: clearFocus, onOpen: openRecord };
+  const shared = { staff: user, search: query, notify, focus, onFocusDone: clearFocus, onOpen: openRecord };
 
   return <div className="crm-app">
     <aside className="crm-sidebar">
@@ -88,7 +90,7 @@ export function AdminApp() {
       </header>
 
       <main className="crm-main">
-        <div hidden={section !== 'today'}><AdminToday search={search} staff={user} onOpen={openRecord} /></div>
+        <div hidden={section !== 'today'}><AdminToday search={query} staff={user} onOpen={openRecord} /></div>
         <div hidden={section !== 'leads'}><AdminLeads {...shared} /></div>
         <div hidden={section !== 'tenders'}><AdminTenders {...shared} /></div>
         <div hidden={section !== 'cold'}><AdminCold {...shared} /></div>

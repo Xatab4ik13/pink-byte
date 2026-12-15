@@ -567,3 +567,6 @@ export function leadBelongsToClient(client: ClientRow, lead: LeadRow) {
 export const ENTITY_LABELS: Record<ActivityEntity, string> = {
   lead: 'Заявка', tender: 'Тендер', cold: 'Холодная база', deal: 'Сделка', project: 'Проект', client: 'Клиент',
 };
+
+/** Дата из поля ввода готова к сохранению: пока год набирают с клавиатуры, поле отдаёт 0002, 0020, 0202. */
+export const isCompleteDateInput = (value: string) => value === '' || value >= '2000-01-01';

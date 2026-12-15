@@ -8,7 +8,7 @@ import {
   type CardField, type ClientSeed, type ColdRow, type ColdStatus,
 } from './crm-model';
 import { parseColdWorkbook, withoutDuplicates, type SheetInput } from './cold-import';
-import { logActivity, useClients, useCold, useOpenCard } from './use-crm';
+import { fetchAllRows, logActivity, useClients, useCold, useOpenCard } from './use-crm';
 import { createDealFromRecord, deleteRecord, ensureClient, type SectionProps } from './crm-actions';
 import { RecordCard } from './RecordCard';
 
@@ -28,6 +28,9 @@ const COLD_FIELDS: CardField[] = [
   { key: 'next_step', label: 'Что сделать', group: 'step' },
   { key: 'next_contact_at', label: 'Следующее касание', type: 'date', group: 'step' },
 ];
+
+const IMPORT_CHUNK = 500;
+const LIST_STEP = 200;
 
 const clientSeed = (item: ColdRow): ClientSeed => {
   const parts = contactParts(item.contact);
@@ -51,6 +54,7 @@ export function AdminCold({ staff, search, notify, focus, onFocusDone, onOpen }:
   const [batch, setBatch] = useState('');
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [shown, setShown] = useState(LIST_STEP);
   const [openId, setOpenId] = useOpenCard('cold', focus, onFocusDone);
   const opened = companies.find(item => item.id === openId) ?? null;
   const client = opened?.client_id ? (clientData ?? []).find(item => item.id === opened.client_id) ?? null : null;
@@ -151,13 +155,23 @@ export function AdminCold({ staff, search, notify, focus, onFocusDone, onOpen }:
       });
       const parsed = parseColdWorkbook(sheets, file.name.replace(/\.[^.]+$/, ''));
       if (parsed.length === 0) { notify('Не нашли в файле колонку «Организация» или «Название».'); return; }
-      const known = await supabase.from('crm_cold_companies').select('name, phone').limit(5000);
-      if (known.error) { notify('Не удалось проверить повторы, файл не загружен.'); return; }
-      const { fresh, skipped } = withoutDuplicates(parsed, known.data ?? []);
+      let known: { name: string; phone: string | null }[];
+      try {
+        known = await fetchAllRows((from, to) => supabase.from('crm_cold_companies').select('name, phone').order('id').range(from, to));
+      } catch { notify('Не удалось проверить повторы, файл не загружен.'); return; }
+      const { fresh, skipped } = withoutDuplicates(parsed, known);
       if (fresh.length === 0) { notify(`Все компании из файла уже есть в базе: ${skipped}.`); return; }
-      const { error } = await supabase.from('crm_cold_companies').insert(fresh);
-      if (error) { notify('Не удалось загрузить файл.'); return; }
-      notify(`Загрузили компаний: ${fresh.length}${skipped ? `, уже были в базе: ${skipped}` : ''}`);
+      // Большой файл уходит частями: один запрос на тысячи строк база может не принять.
+      let loaded = 0;
+      for (let start = 0; start < fresh.length; start += IMPORT_CHUNK) {
+        const { error } = await supabase.from('crm_cold_companies').insert(fresh.slice(start, start + IMPORT_CHUNK));
+        if (error) break;
+        loaded = Math.min(start + IMPORT_CHUNK, fresh.length);
+      }
+      if (loaded === 0) { notify('Не удалось загрузить файл.'); return; }
+      notify(loaded < fresh.length
+        ? `Загрузили компаний: ${loaded} из ${fresh.length}. Загрузите файл ещё раз, повторы пропустим.`
+        : `Загрузили компаний: ${fresh.length}${skipped ? `, уже были в базе: ${skipped}` : ''}`);
       void reload();
     } catch {
       notify('Не удалось прочитать файл. Проверьте формат Excel или CSV.');
@@ -197,7 +211,7 @@ export function AdminCold({ staff, search, notify, focus, onFocusDone, onOpen }:
       <div className="crm-table-wrap">
         <table className="crm-list">
           <thead><tr><th>Компания</th><th className="crm-col-wide">Сегмент</th><th className="crm-col-wide">Сайт</th><th>Статус</th><th>Следующее касание</th><th className="crm-col-wide">Кто ведёт</th><th /></tr></thead>
-          <tbody>{visible.map(item => <tr key={item.id} className="crm-row-open" onClick={() => setOpenId(item.id)}>
+          <tbody>{visible.slice(0, shown).map(item => <tr key={item.id} className="crm-row-open" onClick={() => setOpenId(item.id)}>
             <td><button type="button" className="crm-open crm-project-name" onClick={() => setOpenId(item.id)}><span className="crm-avatar">{item.name.slice(0, 1).toUpperCase()}</span>
               <span><strong>{item.name}</strong><small>{[item.niche, item.phone ?? item.contact].filter(Boolean).join(' · ') || 'Контакт не указан'}</small></span></button></td>
             <td data-label="Сегмент" className="crm-col-wide">{item.segment ?? item.region ?? ''}</td>
@@ -214,6 +228,7 @@ export function AdminCold({ staff, search, notify, focus, onFocusDone, onOpen }:
           </tr>)}</tbody>
         </table>
         {visible.length === 0 && <Empty text="Компаний в этом списке нет" />}
+        {visible.length > shown && <Button variant="outline" size="sm" className="crm-list-more" onClick={() => setShown(count => count + LIST_STEP)}>Показать ещё · осталось {visible.length - shown}</Button>}
       </div>
     </Panel>
 

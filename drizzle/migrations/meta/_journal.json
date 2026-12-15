@@ -71,6 +71,13 @@
       "when": 1797367270880,
       "tag": "0009_crm_finance_and_documents",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797374483079,
+      "tag": "0010_crm_backend_optimization",
+      "breakpoints": true
     }
   ]
 }

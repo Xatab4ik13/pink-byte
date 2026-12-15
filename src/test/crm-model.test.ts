@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  daysLeft, dueDealPayments, formatDate, isPastDate, money, overdueContacts,
+  daysLeft, dueDealPayments, formatDate, isCompleteDateInput, isPastDate, money, overdueContacts,
   paidTotal, parseAdminSection, paymentStageAllowed, sourceStats, stageAfterPayment, unownedLeads, waitingTotal,
   type DealPaymentRow, type DealRow, type LeadRow, type ColdRow, type ProjectRow,
 } from "@/components/admin/crm-model";
@@ -238,5 +238,15 @@ describe("оплата 50 на 50", () => {
     expect(dueDealPayments(rows, [deal({ stage: "awaiting_deposit" })], [project()], today).map(item => item.id)).toEqual(["p1"]);
     expect(dueDealPayments(rows, [deal({ stage: "awaiting_balance" })], [project({ stage: "delivered" })], today).map(item => item.id)).toEqual(["p1", "p2"]);
     expect(dueDealPayments(rows, [deal({ stage: "awaiting_balance" })], [project()], today).map(item => item.id)).toEqual(["p1"]);
+  });
+});
+
+describe('isCompleteDateInput', () => {
+  it('skips the partial years a date field reports while the year is typed', () => {
+    expect(['0002-05-01', '0020-05-01', '0202-05-01'].map(isCompleteDateInput)).toEqual([false, false, false]);
+    expect(isCompleteDateInput('2026-05-01')).toBe(true);
+  });
+  it('lets a cleared date through', () => {
+    expect(isCompleteDateInput('')).toBe(true);
   });
 });
