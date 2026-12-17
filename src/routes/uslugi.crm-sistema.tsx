@@ -15,8 +15,8 @@ import cost from "@/assets/shop-cost-panel.webp.asset.json";
 import mobileCost from "@/assets/shop-m-price.webp.asset.json";
 
 const PRICE = `От ${new Intl.NumberFormat("ru-RU").format(CRM_OFFER.priceFrom)} ₽`;
-const TITLE = "Разработка CRM-системы на заказ от 60 000 ₽ · Pink Byte";
-const DESC = "Создаём CRM под процессы вашей компании: клиенты, сделки, задачи, роли, отчёты и интеграции. От 60 000 ₽, от 15 рабочих дней.";
+const TITLE = "Разработка CRM-системы на заказ от 100 000 ₽ · Pink Byte";
+const DESC = "Создаём CRM под процессы вашей компании: клиенты, сделки, задачи, роли, отчёты и интеграции. От 100 000 ₽, от 15 рабочих дней.";
 const outlined = `${btn.paper} border border-foreground/70 shadow-[0_14px_30px_-16px_color-mix(in_oklab,var(--ink)_55%,transparent)]`;
 
 export const Route = createFileRoute("/uslugi/crm-sistema")({

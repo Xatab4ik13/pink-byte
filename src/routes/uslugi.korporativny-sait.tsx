@@ -18,8 +18,8 @@ import mDirections from "@/assets/corp-m-directions.webp.asset.json";
 import mForm from "@/assets/corp-m-form.webp.asset.json";
 
 const PRICE = `От ${new Intl.NumberFormat("ru-RU").format(CORPORATE_OFFER.priceFrom)} ₽`;
-const TITLE = "Разработка корпоративного сайта от 30 000 ₽ · Pink Byte";
-const DESC = "Создаём корпоративные сайты на собственном коде: от 5 страниц, от 8 рабочих дней, от 30 000 ₽. Дизайн, панель управления, наполнение и формы обращений.";
+const TITLE = "Разработка корпоративного сайта от 40 000 ₽ · Pink Byte";
+const DESC = "Создаём корпоративные сайты на собственном коде: от 5 страниц, от 8 рабочих дней, от 40 000 ₽. Дизайн, панель управления, наполнение и формы обращений.";
 const EXTRAS = ["Передаём исходный код", "Обучаем работе с сайтом", "Месяц поддержки: исправление ошибок и небольшие правки"];
 const CASE_LABELS = [
   { title: "Направления бизнеса", text: "Разные услуги, понятные разделы." },

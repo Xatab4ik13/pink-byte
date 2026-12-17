@@ -42,7 +42,7 @@ describe("RusDoors case data", () => {
 
   it("prices the store from the studio rate", () => {
     const price = RUSDOORS_FAQ.find((f) => f.q === "Сколько стоит магазин с каталогом поставщиков?");
-    expect(price?.a).toContain("от 40 000 ₽");
+    expect(price?.a).toContain("от 60 000 ₽");
   });
 
   it("links the case to the store", () => {

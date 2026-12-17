@@ -10,7 +10,7 @@ export const VOX_INSTAGRAM = "https://www.instagram.com/vox_alisalanskaja/";
 export const VOX_TERM = "2-3 недели";
 export const VOX_SALES_GROWTH = "+30%";
 export const VOX_CATALOG_SIZE = "163";
-export const VOX_SHOP_PRICE = "от 40 000 ₽";
+export const VOX_SHOP_PRICE = "от 60 000 ₽";
 
 export const VOX_FACTS: VoxFact[] = [
   { k: "Клиент", v: "VOX, бренд женской одежды" },

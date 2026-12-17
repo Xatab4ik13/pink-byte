@@ -9,7 +9,7 @@ export const RUSDOORS_SITE = "https://rusdoors.su/";
 export const RUSDOORS_TERM = "4 недели";
 export const RUSDOORS_SUPPLIERS = "10";
 export const RUSDOORS_CATALOG_SIZE = "10 000+";
-export const RUSDOORS_SHOP_PRICE = "от 40 000 ₽";
+export const RUSDOORS_SHOP_PRICE = "от 60 000 ₽";
 
 export const RUSDOORS_FACTS: RusdoorsFact[] = [
   { k: "Клиент", v: "RusDoors, магазин дверей" },

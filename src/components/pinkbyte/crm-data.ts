@@ -1,4 +1,4 @@
-export const CRM_OFFER = { priceFrom: 60000, workingDaysFrom: 15 } as const;
+export const CRM_OFFER = { priceFrom: 100000, workingDaysFrom: 15 } as const;
 
 export const CRM_INCLUDED = [
   { title: "Клиенты, сделки и задачи", text: "Карточки клиентов, этапы продаж, история работы и задачи сотрудников." },

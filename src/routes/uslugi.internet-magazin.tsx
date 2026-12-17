@@ -16,9 +16,9 @@ import mCart from "@/assets/shop-m-cart.webp.asset.json";
 import mForm from "@/assets/shop-m-form.webp.asset.json";
 import mPrice from "@/assets/shop-m-price.webp.asset.json";
 
-const TITLE = "Разработка интернет-магазина от 40 000 ₽ · Pink Byte";
+const TITLE = "Разработка интернет-магазина от 60 000 ₽ · Pink Byte";
 const DESC =
-  "Создаём интернет-магазины на собственном коде за 10 рабочих дней: дизайн, каталог с корзиной, управление товарами, оплата и доставка. От 40 000 ₽.";
+  "Создаём интернет-магазины на собственном коде за 10 рабочих дней: дизайн, каталог с корзиной, управление товарами, оплата и доставка. От 60 000 ₽.";
 
 export const Route = createFileRoute("/uslugi/internet-magazin")({
   head: () => ({
@@ -76,7 +76,7 @@ function ShopPage() {
                 <br /><span className="md:hidden">интернет-<br />магазинов</span><span className="hidden whitespace-nowrap md:inline">интернет-магазинов</span>
               </h1>
               <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xl font-bold md:text-3xl">
-                <span>От 40 000 ₽</span>
+                <span>От 60 000 ₽</span>
                 <span aria-hidden className="h-7 w-px bg-border" />
                 <span>10 рабочих дней</span>
               </div>
@@ -160,7 +160,7 @@ function ShopPage() {
             <div className="relative grid gap-8 p-6 md:gap-10 md:p-12 lg:grid-cols-[1fr_1.5fr] lg:pr-[16%]">
               <div>
                 <h2 id="price-title" className="font-display pr-16 text-[2.1rem] md:pr-0 font-extrabold leading-[0.95] tracking-[-0.04em] md:text-6xl">Сколько стоит разработка</h2>
-                <p className="font-display mt-4 text-5xl font-extrabold tracking-[-0.04em] whitespace-nowrap text-primary md:text-7xl">От 40 000 ₽</p>
+                <p className="font-display mt-4 text-5xl font-extrabold tracking-[-0.04em] whitespace-nowrap text-primary md:text-7xl">От 60 000 ₽</p>
                 <p className="mt-2 text-2xl font-bold md:text-3xl">10 рабочих дней</p>
                 <p className="mt-2 text-sm text-ink-muted">При готовых фотографиях и описаниях товаров.</p>
                 <Button onClick={openBrief} className={`${btn.lime} mt-7 h-auto px-10 py-4 max-md:hidden`}>Получить расчёт</Button>

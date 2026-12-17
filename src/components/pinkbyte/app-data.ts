@@ -1,4 +1,4 @@
-export const APP_OFFER = { priceFrom: 90000, workingDaysFrom: 20 } as const;
+export const APP_OFFER = { priceFrom: 150000, workingDaysFrom: 20 } as const;
 
 export const APP_STORE_URL = "https://apps.apple.com/ru/app/%D0%BC%D0%BE%D1%8F-%D0%B1%D1%80%D0%BE%D0%BD%D1%8C-%D0%B1%D1%80%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5-%D0%BE%D1%82%D0%B5%D0%BB%D0%B5%D0%B9/id6760191973";
 

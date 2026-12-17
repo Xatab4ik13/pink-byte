@@ -29,7 +29,7 @@ describe("VOX case data", () => {
 
   it("prices the store from the studio rate", () => {
     const price = VOX_FAQ.find((f) => f.q === "Сколько стоит интернет-магазин одежды?");
-    expect(price?.a).toContain("от 40 000 ₽");
+    expect(price?.a).toContain("от 60 000 ₽");
   });
 
   it("links the case to the store and the brand profile", () => {

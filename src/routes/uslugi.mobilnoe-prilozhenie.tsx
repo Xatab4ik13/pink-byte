@@ -16,8 +16,8 @@ import cost from "@/assets/shop-cost-panel.webp.asset.json";
 import mobileCost from "@/assets/shop-m-price.webp.asset.json";
 
 const PRICE = `От ${new Intl.NumberFormat("ru-RU").format(APP_OFFER.priceFrom)} ₽`;
-const TITLE = "Разработка мобильных приложений на заказ от 90 000 ₽ · Pink Byte";
-const DESC = "Создаём приложения для iOS и Android: дизайн, разработка, серверная часть и публикация в магазинах. От 90 000 ₽, от 20 рабочих дней.";
+const TITLE = "Разработка мобильных приложений на заказ от 150 000 ₽ · Pink Byte";
+const DESC = "Создаём приложения для iOS и Android: дизайн, разработка, серверная часть и публикация в магазинах. От 150 000 ₽, от 20 рабочих дней.";
 const outlined = `${btn.paper} border border-foreground/70 shadow-[0_14px_30px_-16px_color-mix(in_oklab,var(--ink)_55%,transparent)]`;
 
 export const Route = createFileRoute("/uslugi/mobilnoe-prilozhenie")({
