@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageUrl, shareImage, breadcrumbsLd } from "@/lib/seo";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/pinkbyte/Hero";
@@ -14,7 +15,6 @@ import r1 from "@/assets/aquarius/aquarius-rustore-1.webp.asset.json";
 import r2 from "@/assets/aquarius/aquarius-rustore-2.webp.asset.json";
 import r3 from "@/assets/aquarius/aquarius-rustore-3.webp.asset.json";
 
-const URL_PATH = "/portfolio/aquarius";
 const TITLE = "Кейс автомойки Aquarius: сайт, приложение и CRM для автомойки · Pink Byte";
 const DESC =
   "Как за 3 недели мы запустили автомойке Aquarius в Санкт-Петербурге сайт, приложения в RuStore и App Store, бонусы, онлайн-запись, CRM и карточку в Яндекс Картах. Загрузка боксов выросла с 30-40% до 70-80%.";
@@ -58,11 +58,13 @@ export const Route = createFileRoute("/portfolio_/aquarius")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: URL_PATH },
+      { property: "og:url", content: pageUrl("/portfolio/aquarius") },
+      ...shareImage("/portfolio/aquarius"),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: URL_PATH }],
+    links: [{ rel: "canonical", href: pageUrl("/portfolio/aquarius") }],
     scripts: [
+      breadcrumbsLd([["Портфолио", "/portfolio"], ["Aquarius", "/portfolio/aquarius"]]),
       { type: "application/ld+json", children: JSON.stringify({
         "@context": "https://schema.org", "@type": "Article", headline: "Сайт, приложение и CRM для автомойки Aquarius", description: DESC,
         author: { "@type": "Organization", name: "Pink Byte" }, about: { "@type": "AutoWash", name: "Aquarius", url: SITE, address: { "@type": "PostalAddress", addressLocality: "Санкт-Петербург", streetAddress: "проспект Большевиков, 18к2" } },
@@ -99,7 +101,7 @@ function AquariusCase() {
     <main>
       <article>
         <header className="container-pb pt-8 md:pt-10">
-          <Link to="/portfolio" preload="intent" className="text-sm font-semibold text-muted-foreground underline underline-offset-4">Все проекты</Link>
+          <Link to="/portfolio" preload="intent" className="pb-tap text-sm font-semibold text-muted-foreground underline underline-offset-4">Все проекты</Link>
           <h1 className="mt-4 font-display font-extrabold"><span className="pb-service-title block">Aquarius</span><span className="mt-3 block text-2xl leading-tight md:text-4xl">Сайт, приложение и CRM для автомойки</span></h1>
           <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">Мойка на 4-м уровне паркинга у метро «Улица Дыбенко» в Санкт-Петербурге. Хорошие мойщики, постоянные гости, и при этом ни сайта, ни онлайн-записи. За 3 недели мы собрали для Aquarius всё, чтобы клиент находил мойку, записывался сам и возвращался.</p>
           <dl className="mt-8 grid gap-4 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -179,7 +181,10 @@ function AquariusCase() {
         </section>
 
         <section className="container-pb mt-16 flex flex-col items-start gap-6 border-t border-border pt-10 md:flex-row md:items-center md:justify-between">
-          <p className="max-w-2xl text-2xl font-semibold leading-tight">Нужен сайт, приложение или CRM для автомойки?</p>
+          <div className="max-w-2xl">
+            <p className="text-2xl font-semibold leading-tight">Нужен сайт, приложение или CRM для автомойки?</p>
+            <p className="mt-3 text-base text-muted-foreground">Состав работ, сроки и стоимость: <Link to="/uslugi/crm-sistema" preload="intent" className="pb-tap font-semibold text-foreground underline underline-offset-4">разработка CRM-систем</Link> и <Link to="/uslugi/mobilnoe-prilozhenie" preload="intent" className="pb-tap font-semibold text-foreground underline underline-offset-4">разработка мобильных приложений</Link>.</p>
+          </div>
           <div className="flex flex-wrap gap-3">
             <Button onClick={openBrief} className={`${btn.lime} h-auto px-10 py-4`}>Обсудить проект</Button>
             <Button asChild variant="outline" className="h-auto rounded-full px-8 py-4 font-semibold"><a href={SITE} target="_blank" rel="noreferrer">Смотреть сайт</a></Button>

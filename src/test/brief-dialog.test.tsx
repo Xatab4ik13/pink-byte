@@ -1,0 +1,159 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import BriefDialog from "@/components/pinkbyte/BriefDialog";
+import { BriefProvider } from "@/components/pinkbyte/BriefProvider";
+import { useOpenBrief } from "@/components/pinkbyte/brief-context";
+import { briefPreset } from "@/components/pinkbyte/brief-quiz-model";
+
+const { send, reachGoal } = vi.hoisted(() => ({ send: vi.fn(), reachGoal: vi.fn() }));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: () => send }));
+vi.mock("@/components/pinkbyte/brief-contact.functions", () => ({ submitBriefContact: vi.fn() }));
+vi.mock("@/lib/metrika", () => ({ reachGoal }));
+
+beforeEach(() => {
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+  Element.prototype.scrollTo = () => {};
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { callback(0); return 0; });
+});
+afterEach(() => { cleanup(); vi.clearAllMocks(); vi.unstubAllGlobals(); window.history.replaceState(null, "", "/"); });
+
+const goals = (name: string) => reachGoal.mock.calls.filter(([goal]) => goal === name).length;
+const noop = () => {};
+async function pick(option: string, nextQuestion: string) {
+  fireEvent.click(screen.getByRole("button", { name: option }));
+  await screen.findByRole("heading", { name: nextQuestion });
+}
+async function answerFromTask() {
+  await pick("Автоматизировать процессы", "Чем занимается ваш бизнес?");
+  fireEvent.change(screen.getByLabelText("О вашем бизнесе"), { target: { value: "Клиника" } });
+  fireEvent.click(screen.getByRole("button", { name: "Далее" }));
+  await screen.findByRole("heading", { name: "Что уже есть?" });
+  fireEvent.click(screen.getByRole("button", { name: "Начинаем с нуля" }));
+  fireEvent.click(screen.getByRole("button", { name: "Далее" }));
+  await pick("Как можно скорее", "Бюджет уже определён?");
+  fireEvent.click(screen.getByRole("button", { name: "Нужна ваша оценка" }));
+  await screen.findByRole("heading", { name: "Обсудим вашу задачу." });
+}
+
+describe("brief dialog", () => {
+  it("starts the general brief with the product question and counts the contact screen", async () => {
+    render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset: null }} />);
+    expect(screen.getByRole("heading", { name: "Что хотите сделать?" })).toBeInTheDocument();
+    expect(screen.getByText("Шаг 1 из 7")).toBeInTheDocument();
+    expect(screen.queryByText(/Вы выбрали/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Закрыть бриф" })).toBeInTheDocument();
+    expect(goals("brief_start")).toBe(0);
+    await pick("CRM", "Какая основная задача?");
+    expect(screen.getByText("Шаг 2 из 7")).toBeInTheDocument();
+    expect(goals("brief_start")).toBe(1);
+  });
+
+  it("opens from a service page on the next question, shows the choice and lets the visitor change it", async () => {
+    render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset: briefPreset("/uslugi/crm-sistema") }} />);
+    expect(screen.getByRole("heading", { name: "Какая основная задача?" })).toBeInTheDocument();
+    expect(screen.getByText("Вы выбрали CRM-систему")).toBeInTheDocument();
+    expect(screen.getByText("Шаг 1 из 6")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Назад" })).toBeDisabled();
+    expect(goals("brief_start")).toBe(0);
+    fireEvent.click(screen.getByRole("button", { name: "Изменить" }));
+    expect(screen.getByRole("heading", { name: "Что хотите сделать?" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "CRM" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Шаг 1 из 7")).toBeInTheDocument();
+    expect(screen.queryByText(/Вы выбрали/)).toBeNull();
+  });
+
+  it("does not bring the service choice to a general page", () => {
+    const view = render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset: briefPreset("/uslugi/mobilnoe-prilozhenie") }} />);
+    expect(screen.getByText("Вы выбрали мобильное приложение")).toBeInTheDocument();
+    view.rerender(<BriefDialog open onOpenChange={noop} visit={{ id: 2, preset: null }} />);
+    expect(screen.getByRole("heading", { name: "Что хотите сделать?" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Приложение" })).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("offers the advertising scenario only from the advertising page", () => {
+    render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset: briefPreset("/uslugi/kontekstnaya-reklama") }} />);
+    expect(screen.getByText("Вы выбрали контекстную рекламу")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Запустить рекламу с нуля" })).toBeInTheDocument();
+  });
+
+  it("reports each funnel stage once, keeps answers and contacts, and sends after a failure", async () => {
+    send.mockRejectedValueOnce(new Error("pb_secret failure")).mockResolvedValueOnce({ id: "ok" });
+    render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset: briefPreset("/uslugi/crm-sistema") }} />);
+    await answerFromTask();
+    expect(screen.getByText("Шаг 6 из 6")).toBeInTheDocument();
+    expect(goals("brief_contacts")).toBe(1);
+    fireEvent.change(screen.getByLabelText("Имя"), { target: { value: "Андрей" } });
+    fireEvent.change(screen.getByLabelText("Почта"), { target: { value: "test@example.ru" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Назад" }));
+    expect(screen.getByRole("button", { name: "Нужна ваша оценка" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Нужна ваша оценка" }));
+    await screen.findByRole("heading", { name: "Обсудим вашу задачу." });
+    expect(screen.getByLabelText("Имя")).toHaveValue("Андрей");
+    expect(screen.getByLabelText("Почта")).toHaveValue("test@example.ru");
+    expect(goals("brief_contacts")).toBe(1);
+    expect(goals("brief_start")).toBe(1);
+
+    fireEvent.click(screen.getByRole("checkbox"));
+    const submit = screen.getByRole("button", { name: "Обсудить проект" });
+    fireEvent.click(submit);
+    fireEvent.click(submit);
+    await screen.findByRole("alert");
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(goals("brief_error")).toBe(1);
+    expect(goals("brief_submit")).toBe(0);
+    expect(screen.queryByText("Заявка отправлена")).toBeNull();
+    expect(screen.getByLabelText("Имя")).toHaveValue("Андрей");
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "Обсудить проект" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Обсудить проект" }));
+    await waitFor(() => expect(goals("brief_submit")).toBe(1));
+    expect(screen.getAllByText("Заявка отправлена").length).toBeGreaterThan(0);
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(send.mock.calls[1]?.[0].data.brief).toContain("Продукт: CRM");
+    // Goals carry a name only: no answers, contacts or error text.
+    for (const call of reachGoal.mock.calls) expect(call).toHaveLength(1);
+  });
+
+  it("explains an invalid mail or phone after the field is left", async () => {
+    render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset: briefPreset("/uslugi/crm-sistema") }} />);
+    await answerFromTask();
+    const mail = screen.getByLabelText("Почта");
+    fireEvent.change(mail, { target: { value: "test@" } });
+    fireEvent.blur(mail);
+    expect(screen.getByText(/Проверьте почту/)).toBeInTheDocument();
+    const phone = screen.getByLabelText(/Телефон/);
+    fireEvent.change(phone, { target: { value: "8999" } });
+    expect(phone).toHaveValue("+7 (999");
+    fireEvent.blur(phone);
+    expect(screen.getByText(/Введите номер полностью/)).toBeInTheDocument();
+    fireEvent.change(phone, { target: { value: "+7 999 123 45 67" } });
+    expect(phone).toHaveValue("+7 (999) 123 45 67");
+    expect(screen.queryByText(/Введите номер полностью/)).toBeNull();
+  });
+});
+
+function Page() {
+  const open = useOpenBrief();
+  return <><button>Другая кнопка</button><button onClick={open}>Получить расчёт CRM</button></>;
+}
+
+describe("brief opener", () => {
+  it("counts one opening, applies the page service and returns focus to the button after Escape", async () => {
+    window.history.replaceState(null, "", "/uslugi/crm-sistema?utm_source=pb_test");
+    render(<BriefProvider><Page /></BriefProvider>);
+    const opener = screen.getByRole("button", { name: "Получить расчёт CRM" });
+    fireEvent.click(opener);
+    await screen.findByText("Вы выбрали CRM-систему", undefined, { timeout: 5000 });
+    expect(goals("brief_open")).toBe(1);
+    fireEvent.click(screen.getByRole("button", { name: "Управлять клиентами и сделками" }));
+    await screen.findByRole("heading", { name: "Чем занимается ваш бизнес?" });
+    expect(goals("brief_open")).toBe(1);
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+    fireEvent.click(opener);
+    await screen.findByRole("heading", { name: "Чем занимается ваш бизнес?" });
+    expect(goals("brief_open")).toBe(2);
+  });
+});

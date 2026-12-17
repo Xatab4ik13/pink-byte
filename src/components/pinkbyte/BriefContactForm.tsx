@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { reachGoal } from "@/lib/metrika";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ArrowUpRight, Check, LoaderCircle } from "lucide-react";
@@ -9,7 +9,14 @@ import { briefContactSchema, formatRuPhone } from "./brief-contact-model";
 import { readLeadChannel } from "./lead-channel";
 import { submitBriefContact } from "./brief-contact.functions";
 
-export function BriefContactForm({ brief, onBack }: { brief: string; onBack: () => void }) {
+type Props = { brief: string; onBack: () => void; onSaved?: () => void; hidden?: boolean; notice?: ReactNode };
+const FIELD_ERRORS = {
+  name: "Укажите имя, хотя бы две буквы.",
+  email: "Проверьте почту. Пример: name@example.ru",
+  phone: "Введите номер полностью: +7 и 10 цифр. Поле можно оставить пустым.",
+};
+
+export function BriefContactForm({ brief, onBack, onSaved, hidden, notice }: Props) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -17,29 +24,46 @@ export function BriefContactForm({ brief, onBack }: { brief: string; onBack: () 
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [touched, setTouched] = useState<{ name?: boolean; email?: boolean; phone?: boolean }>({});
+  // A second tap can arrive before the pending state is rendered.
+  const sending = useRef(false);
   const send = useServerFn(submitBriefContact);
-  const valid = briefContactSchema.safeParse({ name, email, phone, consent, brief }).success;
+  const check = briefContactSchema.safeParse({ name, email, phone, consent, brief });
+  const valid = check.success;
+  const invalid = new Set(check.success ? [] : check.error.issues.map((issue) => String(issue.path[0])));
+  const fieldError = (field: keyof typeof FIELD_ERRORS) => touched[field] && invalid.has(field) ? FIELD_ERRORS[field] : "";
+  const touch = (field: keyof typeof FIELD_ERRORS) => setTouched((previous) => ({ ...previous, [field]: true }));
+  const errorProps = (field: keyof typeof FIELD_ERRORS) => fieldError(field) ? { "aria-invalid": true, "aria-describedby": `brief-${field}-error` } : {};
+  const errorText = (field: keyof typeof FIELD_ERRORS) => fieldError(field) ? <p id={`brief-${field}-error`} className="mt-1.5 text-xs text-destructive">{fieldError(field)}</p> : null;
 
   return (
     <form
       className="pb-brief-contact flex min-h-0 flex-1 flex-col"
+      hidden={hidden}
+      noValidate
       onSubmit={async (event) => {
         event.preventDefault();
-        if (!valid || pending || saved) return;
+        if (!valid) { setTouched({ name: true, email: true, phone: true }); return; }
+        if (sending.current || pending || saved) return;
+        sending.current = true;
         setPending(true);
         setError("");
         try {
           await send({ data: { name, email, phone, consent, brief, channel: readLeadChannel() } });
           reachGoal("brief_submit");
           setSaved(true);
+          onSaved?.();
         } catch {
+          reachGoal("brief_error");
           setError("Заявка не отправлена. Ваши данные сохранены в форме, попробуйте ещё раз.");
         } finally {
+          sending.current = false;
           setPending(false);
         }
       }}
     >
       <div className="pb-brief-contact-fields min-h-0 flex-1 px-1 py-6">
+        {notice}
         <h3 className="font-display text-3xl font-extrabold leading-tight">
           Обсудим вашу задачу.
         </h3>
@@ -57,7 +81,7 @@ export function BriefContactForm({ brief, onBack }: { brief: string; onBack: () 
           </div>
         ) : (
           <div className="space-y-4">
-            <label className="block space-y-2 text-sm font-medium">
+            <div><label className="block space-y-2 text-sm font-medium">
               Имя
               <Input
                 className="mt-2 h-11 rounded-lg bg-background"
@@ -70,10 +94,12 @@ export function BriefContactForm({ brief, onBack }: { brief: string; onBack: () 
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Как к вам обращаться"
                 disabled={pending}
+                onBlur={() => touch("name")}
+                {...errorProps("name")}
               />
-            </label>
+            </label>{errorText("name")}</div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="block text-sm font-medium">
+              <div><label className="block text-sm font-medium">
                 Почта
                 <Input
                   className="mt-2 h-11 rounded-lg bg-background"
@@ -87,9 +113,11 @@ export function BriefContactForm({ brief, onBack }: { brief: string; onBack: () 
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.ru"
                   disabled={pending}
+                  onBlur={() => touch("email")}
+                  {...errorProps("email")}
                 />
-              </label>
-              <label className="block text-sm font-medium">
+              </label>{errorText("email")}</div>
+              <div><label className="block text-sm font-medium">
                 Телефон{" "}
                 <span className="text-xs font-normal text-muted-foreground">необязательно</span>
                 <Input
@@ -103,8 +131,10 @@ export function BriefContactForm({ brief, onBack }: { brief: string; onBack: () 
                   onChange={(e) => setPhone(formatRuPhone(e.target.value, phone))}
                   placeholder="+7 (999) 000 00 00"
                   disabled={pending}
+                  onBlur={() => touch("phone")}
+                  {...errorProps("phone")}
                 />
-              </label>
+              </label>{errorText("phone")}</div>
             </div>
             <div className="flex items-start gap-3 pt-1">
               <Checkbox

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { pageUrl, shareImage, serviceLd, breadcrumbsLd } from "@/lib/seo";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/pinkbyte/Hero";
@@ -27,9 +28,15 @@ export const Route = createFileRoute("/uslugi/mobilnoe-prilozhenie")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: pageUrl("/uslugi/mobilnoe-prilozhenie") },
+      ...shareImage("/uslugi/mobilnoe-prilozhenie"),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "preload", as: "image", href: phones.url, fetchPriority: "high" }],
+    links: [{ rel: "canonical", href: pageUrl("/uslugi/mobilnoe-prilozhenie") }, { rel: "preload", as: "image", href: phones.url, fetchPriority: "high" }],
+    scripts: [
+      serviceLd({ name: "Разработка мобильных приложений на заказ", description: DESC, path: "/uslugi/mobilnoe-prilozhenie" }),
+      breadcrumbsLd([["Мобильное приложение", "/uslugi/mobilnoe-prilozhenie"]]),
+    ],
   }),
   component: AppPage,
 });
@@ -60,10 +67,11 @@ function AppPage() {
           </div>
           <div className="lg:pt-2">
             <p className="text-base leading-relaxed text-muted-foreground md:text-lg">Создаём приложения для iOS и Android: дизайн, разработка, серверная часть и публикация.</p>
-            <Button onClick={openBrief} className={`${outlined} mt-8 hidden h-auto px-10 py-4 text-base md:inline-flex`}>Рассчитать стоимость приложения</Button>
+            <Button onClick={openBrief} className={`${outlined} mt-8 hidden h-auto px-10 py-4 text-base md:inline-flex`}>Получить расчёт приложения</Button>
             <div className="mt-6 grid gap-3 md:hidden">
-              <Button onClick={openBrief} className="h-auto w-full whitespace-normal rounded-full bg-foreground px-6 py-4 text-base font-semibold text-background hover:bg-foreground/90">Рассчитать стоимость приложения</Button>
+              <Button onClick={openBrief} className="h-auto w-full whitespace-normal rounded-full bg-foreground px-6 py-4 text-base font-semibold text-background hover:bg-foreground/90">Получить расчёт приложения</Button>
             </div>
+            <p className="mt-3 max-w-sm text-sm text-muted-foreground">Ответьте на несколько вопросов и оставьте контакты. Мы подготовим предложение.</p>
           </div>
         </div>
         <figure className="mt-6 md:mt-8">
@@ -87,10 +95,11 @@ function AppPage() {
           <span>Карточка отеля</span>
           <span>Бронирование и оплата</span>
         </div>
-        <div className="mt-6 flex justify-center">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
           <Button asChild className={`${outlined} h-auto px-10 py-4 text-base max-md:w-full`}>
-            <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">Смотреть в App Store</a>
+            <Link to="/portfolio/moya-bron" preload="intent">Подробнее о проекте</Link>
           </Button>
+          <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center text-base font-semibold underline underline-offset-4">Смотреть в App Store</a>
         </div>
       </section>
 

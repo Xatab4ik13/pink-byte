@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { pageUrl, shareImage, serviceLd, breadcrumbsLd } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,9 +42,15 @@ export const Route = createFileRoute("/uslugi/kontekstnaya-reklama")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: pageUrl("/uslugi/kontekstnaya-reklama") },
+      ...shareImage("/uslugi/kontekstnaya-reklama"),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "preload", as: "image", href: hero.url, fetchPriority: "high" }],
+    links: [{ rel: "canonical", href: pageUrl("/uslugi/kontekstnaya-reklama") }, { rel: "preload", as: "image", href: hero.url, fetchPriority: "high" }],
+    scripts: [
+      serviceLd({ name: "Настройка контекстной рекламы в Яндекс Директе", description: DESC, path: "/uslugi/kontekstnaya-reklama" }),
+      breadcrumbsLd([["Контекстная реклама", "/uslugi/kontekstnaya-reklama"]]),
+    ],
   }),
   component: ContextPage,
 });
@@ -56,7 +63,7 @@ function ContextPage() {
     <main>
       <section className="container-pb pt-6 md:pt-8" aria-labelledby="ctx-title">
         <nav aria-label="Хлебные крошки" className="text-sm text-muted-foreground">
-          <Link to="/" className="hover:text-foreground">Главная</Link><span className="mx-2">/</span><span>Услуги</span><span className="mx-2">/</span><span className="text-foreground">Контекстная реклама</span>
+          <Link to="/" className="pb-tap hover:text-foreground">Главная</Link><span className="mx-2">/</span><span>Услуги</span><span className="mx-2">/</span><span className="text-foreground">Контекстная реклама</span>
         </nav>
         <div className="mt-5 grid gap-6 md:gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-start">
           <div>
@@ -72,8 +79,9 @@ function ContextPage() {
           <div className="lg:pt-2">
             <p className="text-base leading-relaxed text-muted-foreground md:text-lg">Настраиваем рекламу в Яндекс Директе. Подбираем запросы под ваши услуги и географию, готовим объявления и отслеживаем обращения с сайта.</p>
             <div className="mt-7 flex flex-wrap items-center gap-6">
-              <Button onClick={openBrief} className="h-auto rounded-full bg-foreground px-8 py-4 text-base font-semibold text-background hover:bg-foreground/90 max-sm:w-full">Обсудить проект</Button>
+              <Button onClick={openBrief} className="h-auto rounded-full bg-foreground px-8 py-4 text-base font-semibold text-background hover:bg-foreground/90 max-sm:w-full">Обсудить настройку рекламы</Button>
             </div>
+            <p className="mt-3 max-w-sm text-sm text-muted-foreground">Ответьте на несколько вопросов и оставьте контакты. Мы подготовим предложение.</p>
           </div>
         </div>
         <figure className="mt-6 md:mt-4">

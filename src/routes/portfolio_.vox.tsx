@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageUrl, shareImage, breadcrumbsLd } from "@/lib/seo";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/pinkbyte/Hero";
@@ -14,7 +15,6 @@ import mCatalog from "@/assets/vox/vox-mobile-catalog.webp.asset.json";
 import logo from "@/assets/vox/vox-logo.webp.asset.json";
 import { VOX_SITE as SITE, VOX_INSTAGRAM as INSTAGRAM, VOX_TERM as TERM, VOX_FACTS as FACTS, VOX_METRICS as METRICS, VOX_BEFORE_AFTER as BEFORE_AFTER, VOX_FAQ as FAQ } from "@/components/pinkbyte/vox-data";
 
-const URL_PATH = "/portfolio/vox";
 const TITLE = "Кейс VOX: интернет-магазин бренда женской одежды · Pink Byte";
 const DESC =
   `Как бренд женской одежды VOX перестал продавать только через Instagram. За ${TERM} мы сделали интернет-магазин: каталог на 163 товара с фильтрами, карточки с фото, цветами и размерами, удобная версия для телефона. Объём продаж вырос на 30%.`;
@@ -27,11 +27,13 @@ export const Route = createFileRoute("/portfolio_/vox")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: URL_PATH },
+      { property: "og:url", content: pageUrl("/portfolio/vox") },
+      ...shareImage("/portfolio/vox"),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: URL_PATH }],
+    links: [{ rel: "canonical", href: pageUrl("/portfolio/vox") }],
     scripts: [
+      breadcrumbsLd([["Портфолио", "/portfolio"], ["VOX", "/portfolio/vox"]]),
       { type: "application/ld+json", children: JSON.stringify({
         "@context": "https://schema.org", "@type": "Article", headline: "Интернет-магазин для бренда женской одежды VOX", description: DESC,
         author: { "@type": "Organization", name: "Pink Byte" },
@@ -68,7 +70,7 @@ function VoxCase() {
     <main>
       <article>
         <header className="container-pb pt-8 md:pt-10">
-          <Link to="/portfolio" preload="intent" className="text-sm font-semibold text-muted-foreground underline underline-offset-4">Все проекты</Link>
+          <Link to="/portfolio" preload="intent" className="pb-tap text-sm font-semibold text-muted-foreground underline underline-offset-4">Все проекты</Link>
           <h1 className="mt-4 font-display font-extrabold"><span className="pb-service-title block">VOX</span><span className="mt-3 block text-2xl leading-tight md:text-4xl">Интернет-магазин бренда женской одежды</span></h1>
           <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">Российский бренд дизайнерской одежды с собственным производством. До магазина весь путь проходил в переписке: человек писал в директ, спрашивал цену и наличие, ждал ответа. За 2-3 недели мы собрали магазин, где вещь видно целиком, а заказ оформляется без переписки.</p>
           <dl className="mt-8 grid gap-4 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -140,7 +142,10 @@ function VoxCase() {
         </section>
 
         <section className="container-pb mt-16 flex flex-col items-start gap-6 border-t border-border pt-10 md:flex-row md:items-center md:justify-between">
-          <p className="max-w-2xl text-2xl font-semibold leading-tight">Нужен магазин для бренда одежды?</p>
+          <div className="max-w-2xl">
+            <p className="text-2xl font-semibold leading-tight">Нужен магазин для бренда одежды?</p>
+            <p className="mt-3 text-base text-muted-foreground">Состав работ, сроки и стоимость: <Link to="/uslugi/internet-magazin" preload="intent" className="pb-tap font-semibold text-foreground underline underline-offset-4">разработка интернет-магазинов</Link>.</p>
+          </div>
           <div className="flex flex-wrap gap-3">
             <Button onClick={openBrief} className={`${btn.lime} h-auto px-10 py-4`}>Обсудить проект</Button>
             <Button asChild variant="outline" className="h-auto rounded-full px-8 py-4 font-semibold"><a href={SITE} target="_blank" rel="noreferrer">Смотреть магазин</a></Button>

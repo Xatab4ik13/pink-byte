@@ -4,6 +4,8 @@ import { Projects } from "@/components/pinkbyte/Projects";
 import { Services } from "@/components/pinkbyte/Services";
 import { Contact, Footer } from "@/components/pinkbyte/Closing";
 import { StudioSections } from "@/components/pinkbyte/StudioSections";
+import { CHANNELS, EMAIL, PHONE_HREF } from "@/components/pinkbyte/company-data";
+import { organizationLd, pageUrl, shareImage, websiteLd } from "@/lib/seo";
 
 const TITLE = "Pink Byte · разработка сайтов и веб-сервисов";
 const DESC =
@@ -17,7 +19,19 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: pageUrl("/") },
+      ...shareImage("/"),
+      { property: "og:site_name", content: "Pink Byte" },
       { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: pageUrl("/") }],
+    scripts: [
+      organizationLd({
+        email: EMAIL,
+        telephone: PHONE_HREF.replace("tel:", ""),
+        sameAs: CHANNELS.filter((channel) => channel.name === "Telegram").map((channel) => channel.href),
+      }),
+      websiteLd(),
     ],
   }),
   component: Index,

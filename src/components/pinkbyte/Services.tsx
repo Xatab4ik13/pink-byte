@@ -17,6 +17,13 @@ const DEVICES = [
   { src: phone.url, width: 768, height: 1152, cls: "pb-service-phone" },
 ] as const;
 
+const SERVICE_PAGES: Record<string, "/uslugi/internet-magazin" | "/uslugi/korporativny-sait" | "/uslugi/crm-sistema" | "/uslugi/mobilnoe-prilozhenie"> = {
+  shop: "/uslugi/internet-magazin",
+  corporate: "/uslugi/korporativny-sait",
+  crm: "/uslugi/crm-sistema",
+  app: "/uslugi/mobilnoe-prilozhenie",
+};
+
 export function Services() {
   const [active, setActive] = useState(0);
   const layers = useRef<Array<HTMLDivElement | null>>([]);
@@ -26,6 +33,7 @@ export function Services() {
   const mounted = useRef(true);
   const openBrief = useOpenBrief();
   const tab = SERVICES[active] ?? SERVICES[0];
+  const servicePage = tab ? SERVICE_PAGES[tab.id] : undefined;
 
   useEffect(() => {
     mounted.current = true;
@@ -138,8 +146,8 @@ export function Services() {
           <Button onClick={openBrief} className={cn(btn.paper, "mt-7 h-auto self-start hover:opacity-90")}>
             Обсудить решение
           </Button>
-          {tab.id === "shop" && (
-            <Link to="/uslugi/internet-magazin" className="mt-4 self-start text-sm font-semibold text-ink-foreground underline underline-offset-4 max-[900px]:text-foreground">
+          {servicePage && (
+            <Link to={servicePage} preload="intent" className="pb-tap mt-4 self-start text-sm font-semibold text-ink-foreground underline underline-offset-4 max-[900px]:text-foreground">
               Подробнее об услуге
             </Link>
           )}

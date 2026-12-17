@@ -10,12 +10,34 @@ import { BriefContactForm } from "./BriefContactForm";
 import { useBriefViewport } from "./use-brief-viewport";
 import {
   QUIZ_STEP_COUNT, canAdvanceQuiz, createQuizBrief, getQuizQuestions, isQuizComplete,
-  needsQuizNext, needsQuizText, selectQuizOption, updateQuizAnswer, type QuizAnswer,
+  needsQuizNext, needsQuizText, openQuizWith, quizProgress, selectQuizOption, updateQuizAnswer,
+  type BriefPreset, type QuizAnswer,
 } from "./brief-quiz-model";
+import { reachGoal } from "@/lib/metrika";
 
-export default function BriefDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<QuizAnswer[]>([]);
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Changes on every opening and carries the product of the service page, if any. */
+  visit?: { id: number; preset: BriefPreset | null };
+  onCloseFocus?: () => void;
+};
+
+export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }: Props) {
+  const [quiz, setQuiz] = useState<{ step: number; answers: QuizAnswer[]; preset: BriefPreset | null }>({ step: 0, answers: [], preset: null });
+  const [seenVisit, setSeenVisit] = useState(0);
+  const [contactsOpened, setContactsOpened] = useState(false);
+  const [sent, setSent] = useState(false);
+  // Funnel goals fire once per page load, whatever the number of renders or returns to a step.
+  const goals = useRef({ start: false, contacts: false });
+  let { step, answers, preset } = quiz;
+  if (visit && visit.id !== seenVisit) {
+    // Derived during render, so the dialog never paints the product question a service page has answered.
+    const next = sent ? quiz : openQuizWith(quiz, visit.preset);
+    setSeenVisit(visit.id);
+    setQuiz(next);
+    ({ step, answers, preset } = next);
+  }
   const dialog = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   useBriefViewport(open, dialog);
@@ -23,25 +45,45 @@ export default function BriefDialog({ open, onOpenChange }: { open: boolean; onO
   const question = getQuizQuestions(answers)[step];
   const answer = answers[step] ?? { selected: [], text: "" };
   const brief = useMemo(() => createQuizBrief(answers), [answers]);
-  const progress = Math.round((step / QUIZ_STEP_COUNT) * 100);
+  const position = quizProgress(step, !!preset);
+  const filled = sent ? 1 : (position.current - 1) / position.total;
+  const stepLabel = sent ? "Заявка отправлена" : `Шаг ${position.current} из ${position.total}`;
+  const firstStep = preset ? 1 : 0;
 
   function moveTo(next: number) {
-    setStep(next);
+    setQuiz((previous) => ({ ...previous, step: next }));
+    if (next === QUIZ_STEP_COUNT) {
+      setContactsOpened(true);
+      if (!goals.current.contacts) { goals.current.contacts = true; reachGoal("brief_contacts"); }
+    }
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
       heading.current?.closest(".pb-quiz-content")?.scrollTo({ top: 0 });
     });
   }
   function changeAnswer(next: QuizAnswer) {
-    setAnswers((previous) => updateQuizAnswer(previous, step, next));
+    if (!goals.current.start) { goals.current.start = true; reachGoal("brief_start"); }
+    setQuiz((previous) => ({ ...previous, answers: updateQuizAnswer(previous.answers, step, next) }));
   }
+  function changeProduct() {
+    setQuiz((previous) => ({ ...previous, preset: null, step: 0 }));
+    requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
+  }
+  const choice = preset && !sent ? (
+    <div className="pb-brief-choice">
+      <span>Вы выбрали {preset.label}</span>
+      <button type="button" onClick={changeProduct}>Изменить</button>
+    </div>
+  ) : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         ref={dialog}
         className={`pb-brief-dialog pb-quiz-dialog gap-0 overflow-visible border-border bg-background p-0 text-foreground${done ? " pb-brief-complete" : ""}`}
+        closeLabel="Закрыть бриф"
         onOpenAutoFocus={(event) => { event.preventDefault(); heading.current?.focus({ preventScroll: true }); }}
+        onCloseAutoFocus={(event) => { if (onCloseFocus) { event.preventDefault(); onCloseFocus(); } }}
       >
         <div className="pb-brief-robot pointer-events-none absolute z-20" aria-label="Робот Pink Byte сидит на нижней кромке, ноги свисают наружу">
           <img src={robot} alt="" width={768} height={832} className="block h-auto w-full" />
@@ -55,24 +97,25 @@ export default function BriefDialog({ open, onOpenChange }: { open: boolean; onO
               Ответьте на несколько вопросов. Разберём задачу и предложим решение.
             </DialogDescription>
             <div className="pb-brief-notes mt-7 border-t border-ink-border pt-5">
-              <p className="mb-4 text-sm font-semibold text-ink-foreground">{done ? "Ответы собраны" : `Шаг ${step + 1} из ${QUIZ_STEP_COUNT}`}</p>
-              <div className={done ? "pb-progress-complete" : ""} role="progressbar" aria-valuemin={0} aria-valuemax={QUIZ_STEP_COUNT} aria-valuenow={step} aria-label="Прогресс опроса">
-                <div className="pb-progress-track"><div className="pb-progress-fill" style={{ transform: `scaleX(${progress / 100})` }} /></div>
+              <p className="mb-4 text-sm font-semibold text-ink-foreground">{stepLabel}</p>
+              <div className={sent ? "pb-progress-complete" : ""} role="progressbar" aria-valuemin={0} aria-valuemax={position.total} aria-valuenow={sent ? position.total : position.current - 1} aria-valuetext={stepLabel} aria-label="Прогресс заполнения">
+                <div className="pb-progress-track"><div className="pb-progress-fill" style={{ transform: `scaleX(${filled})` }} /></div>
               </div>
-              {done && <p role="status" className="pb-progress-ready mt-3 text-sm font-medium text-primary">Осталось оставить контакты</p>}
+              {done && !sent && <p role="status" className="pb-progress-ready mt-3 text-sm font-medium text-primary">Осталось оставить контакты</p>}
             </div>
           </aside>
           <div className="pb-brief-main flex min-h-0 flex-1 flex-col">
             <div className="flex shrink-0 items-center gap-2.5 border-b border-border pb-4 pr-10">
               <span className="pb-agent-mark" aria-hidden="true"><img src={mark.url} alt="" width={28} height={28} /></span>
               <span className="text-sm font-semibold text-foreground">{done ? "Контакты для связи" : "Расскажите о проекте"}</span>
-              {!done && <span className="ml-auto shrink-0 text-xs text-muted-foreground">{step + 1} / {QUIZ_STEP_COUNT}</span>}
+              {!sent && <span className="ml-auto shrink-0 text-xs text-muted-foreground">{position.current} / {position.total}</span>}
             </div>
-            {done ? (
-              <BriefContactForm brief={brief} onBack={() => moveTo(QUIZ_STEP_COUNT - 1)} />
-            ) : question ? (
+            {/* Stays mounted once reached, so going back to a question keeps the typed contacts. */}
+            {(done || contactsOpened) && <BriefContactForm brief={brief} hidden={!done} notice={choice} onBack={() => moveTo(QUIZ_STEP_COUNT - 1)} onSaved={() => setSent(true)} />}
+            {done ? null : question ? (
               <form className="flex min-h-0 flex-1 flex-col" onSubmit={(event) => { event.preventDefault(); if (canAdvanceQuiz(step, answers)) moveTo(step + 1); }}>
                 <div className="pb-quiz-content min-h-0 flex-1 overflow-y-auto py-7">
+                  {step > 0 && choice}
                   <h3 ref={heading} tabIndex={-1} className="font-display text-3xl font-extrabold leading-tight outline-none">{question.question}</h3>
                   <p className="mb-6 mt-3 text-sm leading-relaxed text-muted-foreground">{question.hint}</p>
                   {!!question.options.length && (
@@ -100,7 +143,7 @@ export default function BriefDialog({ open, onOpenChange }: { open: boolean; onO
                   )}
                 </div>
                 <div className="pb-brief-composer pb-quiz-actions flex shrink-0 items-center justify-between gap-3">
-                  <Button type="button" variant="ghost" disabled={step === 0} onClick={() => moveTo(step - 1)} className="rounded-full"><ArrowLeft className="size-4" />Назад</Button>
+                  <Button type="button" variant="ghost" disabled={step <= firstStep} onClick={() => moveTo(step - 1)} className="rounded-full"><ArrowLeft className="size-4" />Назад</Button>
                   {needsQuizNext(question, step, answer) && <Button type="submit" disabled={!canAdvanceQuiz(step, answers)} className="h-11 rounded-full px-6">{step === QUIZ_STEP_COUNT - 1 ? "К контактам" : "Далее"}<ArrowRight className="size-4" /></Button>}
                 </div>
               </form>

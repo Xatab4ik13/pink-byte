@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageUrl, shareImage, breadcrumbsLd } from "@/lib/seo";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/pinkbyte/Hero";
@@ -11,7 +12,6 @@ import duo2 from "@/assets/gortrans/gortrans-duo-02.webp.asset.json";
 import logo from "@/assets/gortrans/gortrans-logo.webp.asset.json";
 import { GORTANS_BOT as BOT, GORTANS_TERM, GORTANS_FACTS as FACTS, GORTANS_METRICS as METRICS, GORTANS_BEFORE_AFTER as BEFORE_AFTER, GORTANS_FAQ as FAQ } from "@/components/pinkbyte/gortrans-data";
 
-const URL_PATH = "/portfolio/gortrans";
 const TITLE = "Кейс «Бюро находок»: Telegram Mini App для поиска забытых вещей в транспорте · Pink Byte";
 const DESC =
   `Как АО «Калининград-ГорТранс» разгрузило бюро находок от звонков о потерянных вещах. За ${GORTANS_TERM} мы сделали Telegram Mini App: пассажир выбирает маршрут и дату поездки и видит найденные вещи с фото за несколько дней до и после. Около 40-50 находок в день и 600-800 обращений в месяц.`;
@@ -24,11 +24,13 @@ export const Route = createFileRoute("/portfolio_/gortrans")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: URL_PATH },
+      { property: "og:url", content: pageUrl("/portfolio/gortrans") },
+      ...shareImage("/portfolio/gortrans"),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: URL_PATH }],
+    links: [{ rel: "canonical", href: pageUrl("/portfolio/gortrans") }],
     scripts: [
+      breadcrumbsLd([["Портфолио", "/portfolio"], ["ГорТранс", "/portfolio/gortrans"]]),
       { type: "application/ld+json", children: JSON.stringify({
         "@context": "https://schema.org", "@type": "Article", headline: "Telegram Mini App «Бюро находок» для ГорТранса", description: DESC,
         author: { "@type": "Organization", name: "Pink Byte" },
@@ -65,7 +67,7 @@ function GorTransCase() {
     <main>
       <article>
         <header className="container-pb pt-8 md:pt-10">
-          <Link to="/portfolio" preload="intent" className="text-sm font-semibold text-muted-foreground underline underline-offset-4">Все проекты</Link>
+          <Link to="/portfolio" preload="intent" className="pb-tap text-sm font-semibold text-muted-foreground underline underline-offset-4">Все проекты</Link>
           <h1 className="mt-4 font-display font-extrabold"><span className="pb-service-title block">ГорТранс</span><span className="mt-3 block text-2xl leading-tight md:text-4xl">Telegram Mini App «Бюро находок» для поиска забытых вещей</span></h1>
           <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">Автобусы, троллейбусы и трамваи Калининграда. Пассажиры каждый день оставляют вещи в салоне, и раньше за ними звонили в бюро находок. Мы собрали приложение внутри Telegram за 2 недели: человек выбирает маршрут и дату поездки и видит находки с фотографиями. Точную дату помнят не все, поэтому приложение показывает вещи ещё и за 3-4 дня до и после.</p>
           <dl className="mt-8 grid gap-4 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -123,7 +125,10 @@ function GorTransCase() {
         </section>
 
         <section className="container-pb mt-16 flex flex-col items-start gap-6 border-t border-border pt-10 md:flex-row md:items-center md:justify-between">
-          <p className="max-w-2xl text-2xl font-semibold leading-tight">Нужно приложение для поиска вещей или другого сервиса?</p>
+          <div className="max-w-2xl">
+            <p className="text-2xl font-semibold leading-tight">Нужно приложение для поиска вещей или другого сервиса?</p>
+            <p className="mt-3 text-base text-muted-foreground">Состав работ, сроки и стоимость: <Link to="/uslugi/mobilnoe-prilozhenie" preload="intent" className="pb-tap font-semibold text-foreground underline underline-offset-4">разработка мобильных приложений</Link>.</p>
+          </div>
           <div className="flex flex-wrap gap-3">
             <Button onClick={openBrief} className={`${btn.lime} h-auto px-10 py-4`}>Обсудить проект</Button>
             <Button asChild variant="outline" className="h-auto rounded-full px-8 py-4 font-semibold"><a href={BOT} target="_blank" rel="noreferrer">Открыть приложение</a></Button>

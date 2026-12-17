@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAdvanceQuiz, needsQuizNext, createQuizBrief, getQuizQuestions, isQuizComplete, selectQuizOption, updateQuizAnswer, type QuizAnswer } from "../components/pinkbyte/brief-quiz-model";
+import { ADS_PRODUCT, briefPreset, canAdvanceQuiz, needsQuizNext, createQuizBrief, getQuizQuestions, isQuizComplete, openQuizWith, quizProgress, selectQuizOption, updateQuizAnswer, type QuizAnswer } from "../components/pinkbyte/brief-quiz-model";
 
 const completed = (): QuizAnswer[] => [
   { selected: ["Сайт"], text: "" },
@@ -75,5 +75,69 @@ describe("project quiz", () => {
     expect(needsQuizNext(questions[2]!, 2, { selected: [], text: "" })).toBe(true);
     expect(needsQuizNext(questions[3]!, 3, { selected: [], text: "" })).toBe(true);
     expect(needsQuizNext(questions[5]!, 5, pick("Да, укажу сумму"))).toBe(true);
+  });
+});
+
+describe("brief opened from a service page", () => {
+  const empty = { step: 0, answers: [] as QuizAnswer[], preset: null };
+  it.each([
+    ["/uslugi/korporativny-sait", "Сайт"],
+    ["/uslugi/internet-magazin", "Интернет-магазин"],
+    ["/uslugi/crm-sistema", "CRM"],
+    ["/uslugi/mobilnoe-prilozhenie", "Приложение"],
+    ["/uslugi/kontekstnaya-reklama", ADS_PRODUCT],
+  ])("%s selects %s and skips the product question", (path, product) => {
+    const preset = briefPreset(path);
+    expect(preset?.product).toBe(product);
+    const state = openQuizWith(empty, preset);
+    expect(state.step).toBe(1);
+    expect(state.answers[0]?.selected).toEqual([product]);
+    expect(canAdvanceQuiz(0, state.answers)).toBe(true);
+    expect(getQuizQuestions(state.answers)[1]?.options.length).toBeGreaterThan(2);
+  });
+  it("keeps the general brief unchanged on other pages", () => {
+    for (const path of ["/", "/portfolio", "/kontakty", "/blog/mvp-mobilnogo-prilozheniya", "/portfolio/aquarius"]) expect(briefPreset(path)).toBeNull();
+    expect(openQuizWith(empty, null)).toEqual(empty);
+    expect(getQuizQuestions([])[0]?.options).toEqual(["Сайт", "Интернет-магазин", "Приложение", "CRM", "Пока не знаю"]);
+  });
+  it("does not carry a service choice to a general page, but keeps the other answers", () => {
+    const onService = openQuizWith(empty, briefPreset("/uslugi/crm-sistema"));
+    const answered = { ...onService, step: 3, answers: updateQuizAnswer(updateQuizAnswer(onService.answers, 1, { selected: ["Автоматизировать процессы"], text: "" }), 2, { selected: [], text: "Клиника" }) };
+    const general = openQuizWith(answered, null);
+    expect(general.step).toBe(0);
+    expect(general.preset).toBeNull();
+    expect(general.answers[0]?.selected).toEqual([]);
+    expect(general.answers[1]?.selected).toEqual([]);
+    expect(general.answers[2]?.text).toBe("Клиника");
+  });
+  it("keeps the place when the same service page reopens and restarts tasks for another service", () => {
+    const first = { ...openQuizWith(empty, briefPreset("/uslugi/crm-sistema")), step: 4 };
+    expect(openQuizWith(first, briefPreset("/uslugi/crm-sistema")).step).toBe(4);
+    const other = openQuizWith(first, briefPreset("/uslugi/internet-magazin"));
+    expect(other.step).toBe(1);
+    expect(other.answers[0]?.selected).toEqual(["Интернет-магазин"]);
+  });
+  it("keeps a product the visitor chose in the general brief", () => {
+    const chosen = { step: 2, answers: [{ selected: ["Приложение"], text: "" }], preset: null };
+    expect(openQuizWith(chosen, null)).toEqual(chosen);
+  });
+  it("counts the contact screen and leaves out a preset product", () => {
+    expect(quizProgress(0, false)).toEqual({ current: 1, total: 7 });
+    expect(quizProgress(6, false)).toEqual({ current: 7, total: 7 });
+    expect(quizProgress(1, true)).toEqual({ current: 1, total: 6 });
+    expect(quizProgress(6, true)).toEqual({ current: 6, total: 6 });
+  });
+  it("completes an advertising brief and drops materials other products do not offer", () => {
+    let answers = openQuizWith(empty, briefPreset("/uslugi/kontekstnaya-reklama")).answers;
+    answers = updateQuizAnswer(answers, 1, { selected: ["Запустить рекламу с нуля"], text: "" });
+    answers = updateQuizAnswer(answers, 2, { selected: [], text: "Доставка цветов" });
+    answers = updateQuizAnswer(answers, 3, { selected: ["Рекламный кабинет", "Действующий сайт"], text: "" });
+    answers = updateQuizAnswer(answers, 4, { selected: ["Как можно скорее"], text: "" });
+    answers = updateQuizAnswer(answers, 5, { selected: ["Нужна ваша оценка"], text: "" });
+    expect(isQuizComplete(answers)).toBe(true);
+    expect(createQuizBrief(answers)).toContain("Продукт: Контекстная реклама");
+    const changed = updateQuizAnswer(answers, 0, { selected: ["Сайт"], text: "" });
+    expect(changed[3]?.selected).toEqual(["Действующий сайт"]);
+    expect(getQuizQuestions(changed)[0]?.options).not.toContain(ADS_PRODUCT);
   });
 });

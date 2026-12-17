@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageUrl, shareImage, breadcrumbsLd } from "@/lib/seo";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/pinkbyte/Hero";
@@ -21,7 +22,6 @@ import {
   RUSDOORS_FAQ as FAQ,
 } from "@/components/pinkbyte/rusdoors-data";
 
-const URL_PATH = "/portfolio/rusdoors";
 const TITLE = "Кейс RusDoors: интернет-магазин дверей с парсером поставщиков · Pink Byte";
 const DESC =
   `Как магазин дверей RusDoors перешёл из офлайна в интернет. За ${TERM} мы собрали магазин с каталогом на 10 000+ карточек, личными кабинетами и оплатой. Цены и наличие 10 поставщиков обновляет парсер.`;
@@ -34,11 +34,13 @@ export const Route = createFileRoute("/portfolio_/rusdoors")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: URL_PATH },
+      { property: "og:url", content: pageUrl("/portfolio/rusdoors") },
+      ...shareImage("/portfolio/rusdoors"),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: URL_PATH }],
+    links: [{ rel: "canonical", href: pageUrl("/portfolio/rusdoors") }],
     scripts: [
+      breadcrumbsLd([["Портфолио", "/portfolio"], ["RusDoors", "/portfolio/rusdoors"]]),
       { type: "application/ld+json", children: JSON.stringify({
         "@context": "https://schema.org", "@type": "Article", headline: "Интернет-магазин дверей RusDoors с парсером поставщиков", description: DESC,
         author: { "@type": "Organization", name: "Pink Byte" },
@@ -82,7 +84,7 @@ function RusdoorsCase() {
     <main>
       <article>
         <header className="container-pb pt-8 md:pt-10">
-          <Link to="/portfolio" preload="intent" className="text-sm font-semibold text-muted-foreground underline underline-offset-4">Все проекты</Link>
+          <Link to="/portfolio" preload="intent" className="pb-tap text-sm font-semibold text-muted-foreground underline underline-offset-4">Все проекты</Link>
           <h1 className="mt-4 font-display font-extrabold"><span className="pb-service-title block">RusDoors</span><span className="mt-3 block text-2xl leading-tight md:text-4xl">Интернет-магазин дверей с парсером поставщиков</span></h1>
           <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">Магазин дверей в Москве. До нас продажи шли только офлайн: человек приезжал в салон, выбирал и покупал. Мы сделали магазин, где дверь видно целиком, цена и наличие не зависят от того, успел ли кто-то посмотреть прайс поставщика, а заказ оформляется без звонка.</p>
           <dl className="mt-8 grid gap-4 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -161,7 +163,10 @@ function RusdoorsCase() {
         </section>
 
         <section className="container-pb mt-16 flex flex-col items-start gap-6 border-t border-border pt-10 md:flex-row md:items-center md:justify-between">
-          <p className="max-w-2xl text-2xl font-semibold leading-tight">Нужен магазин с каталогом поставщиков?</p>
+          <div className="max-w-2xl">
+            <p className="text-2xl font-semibold leading-tight">Нужен магазин с каталогом поставщиков?</p>
+            <p className="mt-3 text-base text-muted-foreground">Состав работ, сроки и стоимость: <Link to="/uslugi/internet-magazin" preload="intent" className="pb-tap font-semibold text-foreground underline underline-offset-4">разработка интернет-магазинов</Link>.</p>
+          </div>
           <div className="flex flex-wrap gap-3">
             <Button onClick={openBrief} className={`${btn.lime} h-auto px-10 py-4`}>Обсудить проект</Button>
             <Button asChild variant="outline" className="h-auto rounded-full px-8 py-4 font-semibold"><a href={SITE} target="_blank" rel="noreferrer">Смотреть магазин</a></Button>

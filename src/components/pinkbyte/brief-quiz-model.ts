@@ -9,7 +9,28 @@ export type QuizQuestion = {
 };
 
 export const QUIZ_STEP_COUNT = 6;
+/** Not offered in the general brief; appears only when the brief is opened from the advertising page. */
+export const ADS_PRODUCT = "Контекстная реклама";
+const PRODUCTS = ["Сайт", "Интернет-магазин", "Приложение", "CRM", "Пока не знаю"];
+const MATERIALS = ["Действующий сайт", "Логотип и стиль", "Тексты и фото", "ТЗ", "Начинаем с нуля"];
+const ADS_MATERIALS = ["Действующий сайт", "Рекламный кабинет", "Яндекс Метрика", "Начинаем с нуля"];
+
+export type BriefPreset = { product: string; label: string };
+/** Service pages open the brief with their product already chosen; label completes «Вы выбрали …». */
+const PRESETS: Record<string, BriefPreset> = {
+  "/uslugi/korporativny-sait": { product: "Сайт", label: "корпоративный сайт" },
+  "/uslugi/internet-magazin": { product: "Интернет-магазин", label: "интернет-магазин" },
+  "/uslugi/crm-sistema": { product: "CRM", label: "CRM-систему" },
+  "/uslugi/mobilnoe-prilozhenie": { product: "Приложение", label: "мобильное приложение" },
+  "/uslugi/kontekstnaya-reklama": { product: ADS_PRODUCT, label: "контекстную рекламу" },
+};
+
+export function briefPreset(pathname: string): BriefPreset | null {
+  return PRESETS[pathname.replace(/\/+$/, "")] ?? null;
+}
+
 const TASKS: Record<string, string[]> = {
+  [ADS_PRODUCT]: ["Запустить рекламу с нуля", "Улучшить действующую рекламу", "Снизить стоимость обращения", "Другое"],
   Сайт: ["Получать заявки", "Презентовать компанию", "Продавать онлайн", "Другое"],
   "Интернет-магазин": ["Запустить продажи онлайн", "Обновить действующий магазин", "Автоматизировать продажи", "Другое"],
   Приложение: ["Запустить новый сервис", "Упростить работу клиентов", "Автоматизировать работу команды", "Другое"],
@@ -19,10 +40,10 @@ const TASKS: Record<string, string[]> = {
 export function getQuizQuestions(answers: QuizAnswer[]): QuizQuestion[] {
   const product = answers[0]?.selected[0] ?? "";
   return [
-    { title: "Продукт", question: "Что хотите сделать?", hint: "Если пока не определились, поможем выбрать формат.", options: ["Сайт", "Интернет-магазин", "Приложение", "CRM", "Пока не знаю"] },
+    { title: "Продукт", question: "Что хотите сделать?", hint: "Если пока не определились, поможем выбрать формат.", options: product === ADS_PRODUCT ? [ADS_PRODUCT, ...PRODUCTS] : PRODUCTS },
     { title: "Задача", question: "Какая основная задача?", hint: "Выберите то, что важнее всего для вашего проекта.", options: TASKS[product] ?? ["Получать заявки", "Продавать онлайн", "Презентовать компанию", "Автоматизировать работу", "Другое"] },
     { title: "Бизнес", question: "Чем занимается ваш бизнес?", hint: "Достаточно пары слов. Например: продаём мебель или открываем кофейню.", options: [], textOnly: true },
-    { title: "Материалы", question: "Что уже есть?", hint: "Можно выбрать несколько вариантов.", options: ["Действующий сайт", "Логотип и стиль", "Тексты и фото", "ТЗ", "Начинаем с нуля"], multiple: true },
+    { title: "Материалы", question: "Что уже есть?", hint: "Можно выбрать несколько вариантов.", options: product === ADS_PRODUCT ? ADS_MATERIALS : MATERIALS, multiple: true },
     { title: "Сроки", question: "Когда хотите запуститься?", hint: "Это ориентир, точные сроки обсудим после оценки задачи.", options: ["Как можно скорее", "В ближайшие месяцы", "Пока изучаю варианты"] },
     { title: "Бюджет", question: "Бюджет уже определён?", hint: "Если нет, оценим задачу и предложим варианты.", options: ["Да, укажу сумму", "Нужна ваша оценка"] },
   ];
@@ -51,8 +72,34 @@ export function updateQuizAnswer(answers: QuizAnswer[], step: number, answer: Qu
   const next = [...answers];
   next[step] = answer;
   // Task options depend on the product. Retain independent answers when editing earlier steps.
-  if (step === 0 && answers[0]?.selected[0] !== answer.selected[0]) next[1] = { selected: [], text: "" };
+  if (step === 0 && answers[0]?.selected[0] !== answer.selected[0]) {
+    next[1] = { selected: [], text: "" };
+    // Materials differ for advertising: drop the ones the new product no longer offers.
+    const materials = next[3];
+    const offered = getQuizQuestions(next)[3]?.options ?? [];
+    if (materials) next[3] = { ...materials, selected: materials.selected.filter((value) => offered.includes(value)) };
+  }
   return next;
+}
+
+/**
+ * Reconciles the saved answers with the page the brief is opened from. A service page sets its product and
+ * skips the product question; leaving it for a general page drops a product the visitor never chose.
+ */
+export function openQuizWith(state: { step: number; answers: QuizAnswer[]; preset: BriefPreset | null }, preset: BriefPreset | null) {
+  if (preset) {
+    const same = state.answers[0]?.selected[0] === preset.product;
+    const answers = same ? state.answers : updateQuizAnswer(state.answers, 0, { selected: [preset.product], text: "" });
+    return { answers, preset, step: same ? Math.max(state.step, 1) : 1 };
+  }
+  if (!state.preset) return { ...state, preset: null };
+  return { answers: updateQuizAnswer(state.answers, 0, { selected: [], text: "" }), preset: null, step: 0 };
+}
+
+/** Position for «Шаг N из M»: the contact screen is the last step, a preset product is not a step. */
+export function quizProgress(step: number, preset: boolean) {
+  const skipped = preset ? 1 : 0;
+  return { current: Math.max(1, step + 1 - skipped), total: QUIZ_STEP_COUNT + 1 - skipped };
 }
 
 export function selectQuizOption(answer: QuizAnswer, option: string, multiple: boolean) {

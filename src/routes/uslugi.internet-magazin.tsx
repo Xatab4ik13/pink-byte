@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { pageUrl, shareImage, serviceLd, breadcrumbsLd } from "@/lib/seo";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/pinkbyte/Hero";
@@ -27,10 +28,15 @@ export const Route = createFileRoute("/uslugi/internet-magazin")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/uslugi/internet-magazin" },
+      { property: "og:url", content: pageUrl("/uslugi/internet-magazin") },
+      ...shareImage("/uslugi/internet-magazin"),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/uslugi/internet-magazin" }, { rel: "preload", as: "image", href: heroDevices.url, fetchPriority: "high" }],
+    links: [{ rel: "canonical", href: pageUrl("/uslugi/internet-magazin") }, { rel: "preload", as: "image", href: heroDevices.url, fetchPriority: "high" }],
+    scripts: [
+      serviceLd({ name: "Разработка интернет-магазинов", description: DESC, path: "/uslugi/internet-magazin" }),
+      breadcrumbsLd([["Интернет-магазин", "/uslugi/internet-magazin"]]),
+    ],
   }),
   component: ShopPage,
 });
@@ -80,10 +86,11 @@ function ShopPage() {
               <p className="text-base leading-relaxed text-muted-foreground md:text-lg">
                 Создаём интернет-магазины на собственном коде для бизнеса по всей России. Разрабатываем дизайн, наполняем каталог, подключаем оплату и доставку.
               </p>
-              <Button onClick={openBrief} className={`${btn.paper} bg-background text-foreground border border-foreground/70 shadow-[0_14px_30px_-16px_color-mix(in_oklab,var(--ink)_55%,transparent)] hover:bg-background mt-8 hidden h-auto px-10 py-4 text-base md:inline-flex`}>Рассчитать стоимость магазина</Button>
+              <Button onClick={openBrief} className={`${btn.paper} bg-background text-foreground border border-foreground/70 shadow-[0_14px_30px_-16px_color-mix(in_oklab,var(--ink)_55%,transparent)] hover:bg-background mt-8 hidden h-auto px-10 py-4 text-base md:inline-flex`}>Получить расчёт интернет-магазина</Button>
               <div className="mt-6 grid gap-3 md:hidden">
-                <Button onClick={openBrief} className="h-auto w-full whitespace-normal rounded-full bg-foreground py-4 text-base font-semibold text-background hover:bg-foreground/90">Рассчитать стоимость магазина</Button>
+                <Button onClick={openBrief} className="h-auto w-full whitespace-normal rounded-full bg-foreground py-4 text-base font-semibold text-background hover:bg-foreground/90">Получить расчёт интернет-магазина</Button>
               </div>
+              <p className="mt-3 max-w-sm text-sm text-muted-foreground">Ответьте на несколько вопросов и оставьте контакты. Мы подготовим предложение.</p>
             </div>
           </div>
           <figure className="mt-8 md:mt-10">
@@ -112,14 +119,16 @@ function ShopPage() {
               <img src={mForm.url} width={800} height={220} loading="lazy" decoding="async" alt="Форма контактных данных для оформления заказа" className="mt-2 h-auto w-full" />
             </figure>
             <Button asChild className="h-auto w-full rounded-full bg-foreground py-4 text-base font-semibold text-background hover:bg-foreground/90">
-              <a href="https://brionilux.ru/" target="_blank" rel="noreferrer">Смотреть проект</a>
+              <Link to="/portfolio/brionilux" preload="intent">Подробнее о проекте</Link>
             </Button>
+            <a href="https://brionilux.ru/" target="_blank" rel="noreferrer" className="-mt-2 flex min-h-11 items-center justify-center text-base font-semibold underline underline-offset-4">Перейти на сайт</a>
           </div>
           <div className="relative mt-8 hidden md:block">
             <img src={brionilux.url} width={1448} height={1024} loading="lazy" decoding="async" alt="Brionilux: каталог рамок, карточка товара, корзина и оформление заказа без регистрации" className="h-auto w-full" />
             <Button asChild className={`${btn.paper} bg-background text-foreground border border-foreground/70 shadow-[0_14px_30px_-16px_color-mix(in_oklab,var(--ink)_55%,transparent)] hover:bg-background mt-6 h-auto px-12 py-4 text-lg`}>
-              <a href="https://brionilux.ru/" target="_blank" rel="noreferrer">Смотреть проект</a>
+              <Link to="/portfolio/brionilux" preload="intent">Подробнее о проекте</Link>
             </Button>
+            <a href="https://brionilux.ru/" target="_blank" rel="noreferrer" className="ml-6 text-base font-semibold underline underline-offset-4">Перейти на сайт</a>
           </div>
         </section>
 

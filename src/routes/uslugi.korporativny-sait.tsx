@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { pageUrl, shareImage, serviceLd, breadcrumbsLd } from "@/lib/seo";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/pinkbyte/Hero";
@@ -40,9 +41,15 @@ export const Route = createFileRoute("/uslugi/korporativny-sait")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: pageUrl("/uslugi/korporativny-sait") },
+      ...shareImage("/uslugi/korporativny-sait"),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "preload", as: "image", href: devices.url, fetchPriority: "high" }],
+    links: [{ rel: "canonical", href: pageUrl("/uslugi/korporativny-sait") }, { rel: "preload", as: "image", href: devices.url, fetchPriority: "high" }],
+    scripts: [
+      serviceLd({ name: "Разработка корпоративных сайтов", description: DESC, path: "/uslugi/korporativny-sait" }),
+      breadcrumbsLd([["Корпоративный сайт", "/uslugi/korporativny-sait"]]),
+    ],
   }),
   component: CorporatePage,
 });
@@ -68,10 +75,11 @@ function CorporatePage() {
           </div>
           <div className="lg:pt-2">
             <p className="text-base leading-relaxed text-muted-foreground md:text-lg">Создаём сайты на собственном коде для компаний по всей России. Дизайн, разработка и запуск под задачи вашего бизнеса.</p>
-            <Button onClick={openBrief} className={`${btn.paper} border border-foreground/70 shadow-[0_14px_30px_-16px_color-mix(in_oklab,var(--ink)_55%,transparent)] mt-8 hidden h-auto max-w-full whitespace-normal px-10 py-4 text-base md:inline-flex`}>Рассчитать стоимость сайта</Button>
+            <Button onClick={openBrief} className={`${btn.paper} border border-foreground/70 shadow-[0_14px_30px_-16px_color-mix(in_oklab,var(--ink)_55%,transparent)] mt-8 hidden h-auto max-w-full whitespace-normal px-10 py-4 text-base md:inline-flex`}>Получить расчёт сайта</Button>
             <div className="mt-6 grid gap-3 md:hidden">
-              <Button onClick={openBrief} className="h-auto w-full whitespace-normal rounded-full bg-foreground px-6 py-4 text-base font-semibold text-background hover:bg-foreground/90">Рассчитать стоимость сайта</Button>
+              <Button onClick={openBrief} className="h-auto w-full whitespace-normal rounded-full bg-foreground px-6 py-4 text-base font-semibold text-background hover:bg-foreground/90">Получить расчёт сайта</Button>
             </div>
+            <p className="mt-3 max-w-sm text-sm text-muted-foreground">Ответьте на несколько вопросов и оставьте контакты. Мы подготовим предложение.</p>
           </div>
         </div>
         <figure className="mt-6 md:mt-8">
@@ -89,8 +97,9 @@ function CorporatePage() {
           {CASE_LABELS.map((item) => <li key={item.title} className="lg:translate-x-20"><h3 className="text-base font-bold md:text-lg">{item.title}</h3><p className="mt-1 text-sm text-muted-foreground">{item.text}</p></li>)}
         </ul>
         <Button asChild className={`${btn.paper} border border-foreground/70 shadow-[0_14px_30px_-16px_color-mix(in_oklab,var(--ink)_55%,transparent)] mt-6 h-auto px-12 py-4 text-lg max-md:hidden`}>
-          <a href="https://conc.ru/" target="_blank" rel="noreferrer">Смотреть проект</a>
+          <Link to="/portfolio/konczentracziya" preload="intent">Подробнее о проекте</Link>
         </Button>
+        <a href="https://conc.ru/" target="_blank" rel="noreferrer" className="ml-6 text-base font-semibold underline underline-offset-4 max-md:hidden">Перейти на сайт</a>
 
         <div className="md:hidden">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Корпоративный сайт в деталях</p>
@@ -107,8 +116,9 @@ function CorporatePage() {
             </figure>)}
           </div>
           <Button asChild className="mt-7 h-auto w-full rounded-full bg-foreground px-6 py-4 text-base font-semibold text-background hover:bg-foreground/90">
-            <a href="https://conc.ru/" target="_blank" rel="noreferrer">Посмотреть сайт</a>
+            <Link to="/portfolio/konczentracziya" preload="intent">Подробнее о проекте</Link>
           </Button>
+          <a href="https://conc.ru/" target="_blank" rel="noreferrer" className="mt-2 flex min-h-11 items-center justify-center text-base font-semibold underline underline-offset-4">Перейти на сайт</a>
         </div>
       </section>
 

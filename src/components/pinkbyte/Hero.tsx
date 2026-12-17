@@ -183,6 +183,11 @@ export function Header({ tone = "dark" }: { tone?: "dark" | "light" }) {
   );
 }
 
+function HeroCta() {
+  const openBrief = useOpenBrief();
+  return <Button onClick={openBrief} className={`${btn.lime} h-auto`}>Обсудить проект</Button>;
+}
+
 export function Hero() {
   return (
     <div id="top" className="relative z-10 bg-ink text-ink-foreground">
@@ -198,6 +203,11 @@ export function Hero() {
           </div>
           <div className="relative z-10 max-w-[340px] text-ink-foreground lg:pt-1">
             <p className="text-lg leading-[1.35] md:text-xl">Проектируем и разрабатываем сайты, веб-сервисы и CRM для бизнеса. От интерфейса до запуска и поддержки.</p>
+            {/* The header button is hidden on phones and tablets, so the first screen gets its own. */}
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 lg:hidden">
+              <HeroCta />
+              <Link to="/portfolio" preload="intent" className="flex min-h-11 items-center text-base font-semibold underline underline-offset-4">Смотреть работы</Link>
+            </div>
           </div>
         </div>
         <div className="pointer-events-none absolute bottom-0 right-4 w-[clamp(200px,24vw,240px)] translate-y-[14%] lg:w-[clamp(270px,25vw,360px)]">

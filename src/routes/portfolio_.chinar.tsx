@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageUrl, shareImage, creativeWorkLd, breadcrumbsLd } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/pinkbyte/Hero";
 import { Contact, Footer } from "@/components/pinkbyte/Closing";
@@ -24,10 +25,15 @@ export const Route = createFileRoute("/portfolio_/chinar")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: "/portfolio/chinar" },
+      { property: "og:url", content: pageUrl("/portfolio/chinar") },
+      ...shareImage("/portfolio/chinar"),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/portfolio/chinar" }],
+    links: [{ rel: "canonical", href: pageUrl("/portfolio/chinar") }],
+    scripts: [
+      creativeWorkLd({ name: "CHINAR", description: DESC, path: "/portfolio/chinar" }),
+      breadcrumbsLd([["Портфолио", "/portfolio"], ["CHINAR", "/portfolio/chinar"]]),
+    ],
   }),
   component: ChinarCase,
 });
@@ -50,7 +56,7 @@ function ChinarCase() {
     <main>
       <article>
         <header className="container-pb pt-8 md:pt-10">
-          <Link to="/portfolio" preload="intent" className="text-sm font-semibold text-muted-foreground underline underline-offset-4">Все проекты</Link>
+          <Link to="/portfolio" preload="intent" className="pb-tap text-sm font-semibold text-muted-foreground underline underline-offset-4">Все проекты</Link>
           <h1 className="pb-service-title mt-4 font-display font-extrabold">CHINAR</h1>
           <p className="mt-4 max-w-3xl text-2xl font-semibold leading-tight md:text-4xl">Сайт центра китайского языка, на котором можно выбрать преподавателя и записаться на занятие за пару минут.</p>
           <dl className="mt-8 grid gap-4 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -109,9 +115,12 @@ function ChinarCase() {
         </section>
 
         <section className="container-pb mt-16 flex flex-col items-start gap-6 border-t border-border pt-10 md:flex-row md:items-center md:justify-between">
-          <p className="max-w-2xl text-2xl font-semibold leading-tight">Нужен сайт для вашей школы или студии?</p>
+          <div className="max-w-2xl">
+            <p className="text-2xl font-semibold leading-tight">Нужен сайт для вашей школы или студии?</p>
+            <p className="mt-3 text-base text-muted-foreground">Состав работ, сроки и стоимость: <Link to="/uslugi/korporativny-sait" preload="intent" className="pb-tap font-semibold text-foreground underline underline-offset-4">разработка корпоративных сайтов</Link>.</p>
+          </div>
           <div className="flex flex-wrap gap-3">
-            <Button onClick={openBrief} className={`${btn.lime} h-auto px-10 py-4`}>Рассчитать стоимость сайта</Button>
+            <Button onClick={openBrief} className={`${btn.lime} h-auto px-10 py-4`}>Получить расчёт сайта</Button>
             <Button asChild variant="outline" className="h-auto rounded-full px-8 py-4 font-semibold">
               <a href="https://onlinechinar.ru/" target="_blank" rel="noreferrer">Смотреть сайт</a>
             </Button>

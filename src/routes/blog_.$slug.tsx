@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Header } from "@/components/pinkbyte/Hero";
 import { Contact, Footer } from "@/components/pinkbyte/Closing";
 import { BlogCard } from "@/components/pinkbyte/BlogCard";
+import { breadcrumbsLd, pageUrl, shareImage } from "@/lib/seo";
 import { formatPostDate, postBySlug, readingMinutes, relatedPosts } from "@/components/pinkbyte/blog-data";
 
 export const Route = createFileRoute("/blog_/$slug")({
@@ -18,12 +19,13 @@ export const Route = createFileRoute("/blog_/$slug")({
       meta: [
         { title }, { name: "description", content: loaderData.description },
         { property: "og:title", content: title }, { property: "og:description", content: loaderData.description },
-        { property: "og:type", content: "article" }, { property: "og:url", content: path },
+        { property: "og:type", content: "article" }, { property: "og:url", content: pageUrl(path) }, ...shareImage(path),
         { name: "twitter:card", content: "summary_large_image" },
       ],
-      links: [{ rel: "canonical", href: path }],
-      scripts: [{ type: "application/ld+json", children: JSON.stringify({
+      links: [{ rel: "canonical", href: pageUrl(path) }],
+      scripts: [breadcrumbsLd([["Блог", "/blog"], [loaderData.title, path]]), { type: "application/ld+json", children: JSON.stringify({
         "@context": "https://schema.org", "@type": "BlogPosting", headline: loaderData.title,
+        url: pageUrl(path), mainEntityOfPage: pageUrl(path),
         description: loaderData.description, datePublished: `${loaderData.publishedAt}T22:58:00Z`,
         inLanguage: "ru-RU", author: { "@type": "Organization", name: "Pink Byte" },
         publisher: { "@type": "Organization", name: "Pink Byte" },
@@ -40,7 +42,7 @@ function BlogArticle() {
     <main>
       <article>
         <header className="container-pb pt-8 md:pt-10">
-          <Link to="/blog" preload="intent" className="text-sm font-semibold text-muted-foreground underline underline-offset-4">Все статьи</Link>
+          <Link to="/blog" preload="intent" className="pb-tap text-sm font-semibold text-muted-foreground underline underline-offset-4">Все статьи</Link>
           <div className="mt-6 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground"><span>{post.category}</span><span>·</span><time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time><span>·</span><span>{readingMinutes(post)} мин чтения</span></div>
           <h1 className="mt-5 max-w-5xl break-words font-display text-3xl font-extrabold leading-tight md:text-5xl lg:text-6xl">{post.title}</h1>
           <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">{post.description}</p>

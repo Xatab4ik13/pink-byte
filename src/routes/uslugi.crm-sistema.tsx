@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { pageUrl, shareImage, serviceLd, breadcrumbsLd } from "@/lib/seo";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/pinkbyte/Hero";
@@ -26,9 +27,15 @@ export const Route = createFileRoute("/uslugi/crm-sistema")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: pageUrl("/uslugi/crm-sistema") },
+      ...shareImage("/uslugi/crm-sistema"),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "preload", as: "image", href: devices.url, fetchPriority: "high" }],
+    links: [{ rel: "canonical", href: pageUrl("/uslugi/crm-sistema") }, { rel: "preload", as: "image", href: devices.url, fetchPriority: "high" }],
+    scripts: [
+      serviceLd({ name: "Разработка CRM-систем на заказ", description: DESC, path: "/uslugi/crm-sistema" }),
+      breadcrumbsLd([["CRM-система", "/uslugi/crm-sistema"]]),
+    ],
   }),
   component: CrmPage,
 });
@@ -59,10 +66,11 @@ function CrmPage() {
           </div>
           <div className="lg:pt-2">
             <p className="text-base leading-relaxed text-muted-foreground md:text-lg">Создаём CRM под процессы вашей компании: клиенты, сделки, задачи и отчёты в одной системе.</p>
-            <Button onClick={openBrief} className={`${outlined} mt-8 hidden h-auto px-10 py-4 text-base md:inline-flex`}>Рассчитать стоимость CRM</Button>
+            <Button onClick={openBrief} className={`${outlined} mt-8 hidden h-auto px-10 py-4 text-base md:inline-flex`}>Получить расчёт CRM</Button>
             <div className="mt-6 grid gap-3 md:hidden">
-              <Button onClick={openBrief} className="h-auto w-full whitespace-normal rounded-full bg-foreground px-6 py-4 text-base font-semibold text-background hover:bg-foreground/90">Рассчитать стоимость CRM</Button>
+              <Button onClick={openBrief} className="h-auto w-full whitespace-normal rounded-full bg-foreground px-6 py-4 text-base font-semibold text-background hover:bg-foreground/90">Получить расчёт CRM</Button>
             </div>
+            <p className="mt-3 max-w-sm text-sm text-muted-foreground">Ответьте на несколько вопросов и оставьте контакты. Мы подготовим предложение.</p>
           </div>
         </div>
         <figure className="mt-6 md:mt-8">
@@ -78,6 +86,7 @@ function CrmPage() {
           </div>
         </Reveal>
         <img src={panels.url} width={1600} height={730} loading="lazy" decoding="async" alt="Пример CRM: карточка клиента с историей общения, сделка со следующим действием и задачи команды" className="mt-8 h-auto w-full" />
+        <p className="mt-6 max-w-2xl text-base text-muted-foreground">Из наших работ: для автомойки Aquarius мы сделали сайт, приложение и CRM с онлайн-записью и бонусами. <Link to="/portfolio/aquarius" preload="intent" className="pb-tap font-semibold text-foreground underline underline-offset-4">Подробнее о проекте</Link></p>
       </section>
 
       <section className="container-pb pt-16 md:pt-28" aria-labelledby="crm-included-title">

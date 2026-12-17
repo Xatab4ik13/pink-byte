@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { pageUrl, shareImage, breadcrumbsLd } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { reachGoal } from "@/lib/metrika";
@@ -33,7 +34,13 @@ export const Route = createFileRoute("/kontakty")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: pageUrl("/kontakty") },
+      ...shareImage("/kontakty"),
       { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: pageUrl("/kontakty") }],
+    scripts: [
+      breadcrumbsLd([["Контакты", "/kontakty"]]),
     ],
   }),
   component: ContactsPage,
@@ -119,8 +126,8 @@ function ContactsPage() {
                   icon
                 )}
                 <h3 className="mt-4 text-lg font-bold md:text-xl">{channel.name}</h3>
-                {channel.name === "WhatsApp" && <a href={PHONE_HREF} className="mt-1 text-sm text-muted-foreground hover:text-foreground">{PHONE_LABEL}</a>}
-                {channel.name === "Почта" && <a href={`mailto:${EMAIL}`} className="mt-1 text-sm text-muted-foreground hover:text-foreground">{EMAIL}</a>}
+                {channel.name === "WhatsApp" && <a href={PHONE_HREF} className="pb-tap mt-1 text-sm text-muted-foreground hover:text-foreground">{PHONE_LABEL}</a>}
+                {channel.name === "Почта" && <a href={`mailto:${EMAIL}`} className="pb-tap mt-1 text-sm text-muted-foreground hover:text-foreground">{EMAIL}</a>}
               </li>
             );
           })}

@@ -1,0 +1,79 @@
+import { QueryClient } from "@tanstack/react-query";
+import { createRouter } from "@tanstack/react-router";
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { routeTree } from "@/routeTree.gen";
+import { pageUrl, SITE_URL } from "@/lib/seo";
+
+type Tag = Record<string, string | undefined>;
+type Head = { meta?: Tag[]; links?: Tag[]; scripts?: { type?: string; children?: string }[] };
+
+const sitemap = readFileSync("public/sitemap.xml", "utf8");
+const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1] ?? "");
+const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+function headOf(url: string): Head {
+  const path = url.slice(SITE_URL.length) || "/";
+  const match = router.matchRoutes(path).at(-1);
+  if (!match) throw new Error(`no route for ${path}`);
+  const options = router.routesById[match.routeId as keyof typeof router.routesById].options as unknown as {
+    loader?: (ctx: { params: unknown }) => unknown;
+    head?: (ctx: { loaderData: unknown; params: unknown }) => Head;
+  };
+  const loaderData = options.loader?.({ params: match.params });
+  return options.head?.({ loaderData, params: match.params }) ?? {};
+}
+
+describe("search metadata of public pages", () => {
+  it("lists thirty public pages and no private ones in the sitemap", () => {
+    expect(pages).toHaveLength(30);
+    expect(new Set(pages).size).toBe(pages.length);
+    for (const url of pages) {
+      expect(url.startsWith(`${SITE_URL}/`)).toBe(true);
+      expect(url).not.toMatch(/\/(admin|auth|api)(\/|$)|[?#]/);
+    }
+  });
+
+  it.each(pages)("%s has its own absolute canonical, og:url and share image", (url) => {
+    const head = headOf(url);
+    const canonical = (head.links ?? []).filter((link) => link["rel"] === "canonical");
+    expect(canonical).toHaveLength(1);
+    expect(canonical[0]?.["href"]).toBe(url);
+    const ogUrl = (head.meta ?? []).filter((tag) => tag["property"] === "og:url");
+    expect(ogUrl).toHaveLength(1);
+    expect(ogUrl[0]?.["content"]).toBe(url);
+    const image = (head.meta ?? []).find((tag) => tag["property"] === "og:image")?.["content"] ?? "";
+    expect(image).toMatch(/^https:\/\/pinkbyte\.pro\/.+\.jpg$/);
+    for (const key of ["og:title", "og:description"]) {
+      expect((head.meta ?? []).find((tag) => tag["property"] === key)?.["content"]?.length).toBeGreaterThan(10);
+    }
+  });
+
+  it("gives every page a unique title and description", () => {
+    const titles = pages.map((url) => (headOf(url).meta ?? []).find((tag) => tag["title"])?.["title"]);
+    const descriptions = pages.map((url) => (headOf(url).meta ?? []).find((tag) => tag["name"] === "description")?.["content"]);
+    expect(titles.every(Boolean)).toBe(true);
+    expect(new Set(titles).size).toBe(pages.length);
+    expect(new Set(descriptions).size).toBe(pages.length);
+  });
+
+  it("marks up inner pages with breadcrumbs and services with Service", () => {
+    const types = (url: string) => (headOf(url).scripts ?? []).map((script) => (JSON.parse(script.children ?? "{}") as { "@type"?: string })["@type"]);
+    for (const url of pages.filter((page) => page !== `${SITE_URL}/`)) expect(types(url)).toContain("BreadcrumbList");
+    for (const url of pages.filter((page) => page.includes("/uslugi/"))) expect(types(url)).toContain("Service");
+    expect(types(`${SITE_URL}/`)).toEqual(expect.arrayContaining(["Organization", "WebSite"]));
+    for (const url of pages.filter((page) => page.includes("/blog/"))) expect(types(url)).toContain("BlogPosting");
+  });
+
+  it("drops campaign parameters and fragments from canonical addresses", () => {
+    expect(pageUrl("/uslugi/crm-sistema?utm_source=yandex&yclid=1#top")).toBe("https://pinkbyte.pro/uslugi/crm-sistema");
+    expect(pageUrl("/")).toBe("https://pinkbyte.pro/");
+    expect(pageUrl("/portfolio/")).toBe("https://pinkbyte.pro/portfolio");
+  });
+
+  it("keeps private sections closed to crawlers and the sitemap declared", () => {
+    const robots = readFileSync("public/robots.txt", "utf8");
+    for (const rule of ["Disallow: /admin", "Disallow: /auth", "Disallow: /api/", "Sitemap: https://pinkbyte.pro/sitemap.xml"]) expect(robots).toContain(rule);
+    expect(robots).not.toMatch(/Disallow: \/\s*$/m);
+  });
+});

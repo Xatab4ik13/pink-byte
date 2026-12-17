@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageUrl, shareImage, breadcrumbsLd } from "@/lib/seo";
 import { Header } from "@/components/pinkbyte/Hero";
 import { Contact, Footer } from "@/components/pinkbyte/Closing";
 import { useState } from "react";
@@ -20,10 +21,14 @@ export const Route = createFileRoute("/blog")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "/blog" },
+      { property: "og:url", content: pageUrl("/blog") },
+      ...shareImage("/blog"),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/blog" }],
+    links: [{ rel: "canonical", href: pageUrl("/blog") }],
+    scripts: [
+      breadcrumbsLd([["Блог", "/blog"]]),
+    ],
   }),
   component: Blog,
 });

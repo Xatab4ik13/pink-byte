@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { pageUrl, shareImage, breadcrumbsLd } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -46,7 +47,13 @@ export const Route = createFileRoute("/portfolio")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: pageUrl("/portfolio") },
+      ...shareImage("/portfolio"),
       { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: pageUrl("/portfolio") }],
+    scripts: [
+      breadcrumbsLd([["Портфолио", "/portfolio"]]),
     ],
   }),
   component: PortfolioPage,
@@ -102,8 +109,8 @@ function PortfolioPage() {
                     </div>
                   </div>
                   {w.to
-                    ? <Link to={w.to} preload="intent" className="shrink-0 pt-2 text-sm font-semibold underline underline-offset-4">Смотреть кейс</Link>
-                    : <button type="button" onClick={() => open(w)} className="shrink-0 pt-2 text-sm font-semibold underline underline-offset-4">Смотреть кейс</button>}
+                    ? <Link to={w.to} preload="intent" className="pb-tap shrink-0 pt-2 text-sm font-semibold underline underline-offset-4">Смотреть кейс</Link>
+                    : <button type="button" onClick={() => open(w)} className="pb-tap shrink-0 pt-2 text-sm font-semibold underline underline-offset-4">Смотреть кейс</button>}
                 </div>
               </article>
             </Reveal>

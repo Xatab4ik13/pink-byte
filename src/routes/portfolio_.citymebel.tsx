@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageUrl, shareImage, creativeWorkLd, breadcrumbsLd } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/pinkbyte/Hero";
 import { Contact, Footer } from "@/components/pinkbyte/Closing";
@@ -24,10 +25,15 @@ export const Route = createFileRoute("/portfolio_/citymebel")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: "/portfolio/citymebel" },
+      { property: "og:url", content: pageUrl("/portfolio/citymebel") },
+      ...shareImage("/portfolio/citymebel"),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/portfolio/citymebel" }],
+    links: [{ rel: "canonical", href: pageUrl("/portfolio/citymebel") }],
+    scripts: [
+      creativeWorkLd({ name: "CityMebel MSK", description: DESC, path: "/portfolio/citymebel" }),
+      breadcrumbsLd([["Портфолио", "/portfolio"], ["CityMebel MSK", "/portfolio/citymebel"]]),
+    ],
   }),
   component: CityMebelCase,
 });
@@ -50,7 +56,7 @@ function CityMebelCase() {
     <main>
       <article>
         <header className="container-pb pt-8 md:pt-10">
-          <Link to="/portfolio" preload="intent" className="text-sm font-semibold text-muted-foreground underline underline-offset-4">Все проекты</Link>
+          <Link to="/portfolio" preload="intent" className="pb-tap text-sm font-semibold text-muted-foreground underline underline-offset-4">Все проекты</Link>
           <h1 className="pb-service-title mt-4 font-display font-extrabold">CityMebel MSK</h1>
           <p className="mt-4 max-w-3xl text-2xl font-semibold leading-tight md:text-4xl">Сайт московского производства корпусной мебели, где каждая кухня и шкаф показаны с материалами, размерами и итоговой ценой.</p>
           <dl className="mt-8 grid gap-4 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -109,9 +115,12 @@ function CityMebelCase() {
         </section>
 
         <section className="container-pb mt-16 flex flex-col items-start gap-6 border-t border-border pt-10 md:flex-row md:items-center md:justify-between">
-          <p className="max-w-2xl text-2xl font-semibold leading-tight">Нужен сайт для вашего производства?</p>
+          <div className="max-w-2xl">
+            <p className="text-2xl font-semibold leading-tight">Нужен сайт для вашего производства?</p>
+            <p className="mt-3 text-base text-muted-foreground">Состав работ, сроки и стоимость: <Link to="/uslugi/korporativny-sait" preload="intent" className="pb-tap font-semibold text-foreground underline underline-offset-4">разработка корпоративных сайтов</Link>.</p>
+          </div>
           <div className="flex flex-wrap gap-3">
-            <Button onClick={openBrief} className={`${btn.lime} h-auto px-10 py-4`}>Рассчитать стоимость сайта</Button>
+            <Button onClick={openBrief} className={`${btn.lime} h-auto px-10 py-4`}>Получить расчёт сайта</Button>
             <Button asChild variant="outline" className="h-auto rounded-full px-8 py-4 font-semibold">
               <a href="https://citymebel.online/" target="_blank" rel="noreferrer">Смотреть сайт</a>
             </Button>

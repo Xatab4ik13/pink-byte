@@ -20,7 +20,10 @@ export function canDownloadBrief(saved: boolean, consent: boolean) {
 /** Formats typed or autofilled digits as a Russian number: +7 (999) 000 00 00. */
 export function formatRuPhone(raw: string, previous = "") {
   let digits = raw.replace(/\D/g, "");
-  if (raw.trim().startsWith("+7") || digits.length === 11 || /^[78]$/.test(digits)) digits = digits.replace(/^[78]/, "");
+  const typed = raw.trim();
+  if (typed.startsWith("+7") || digits.length === 11 || /^[78]$/.test(digits)) digits = digits.replace(/^[78]/, "");
+  // A number pasted or autofilled in parts still starts with the trunk 8.
+  else if (!typed.startsWith("+") && digits.startsWith("8")) digits = digits.slice(1);
   digits = digits.slice(0, 10);
   // Deleting the last digit clears the prefix too, otherwise the field could never be emptied.
   if (!digits) return raw.length < previous.length || !raw.trim() ? "" : "+7 (";
