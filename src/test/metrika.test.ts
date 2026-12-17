@@ -81,14 +81,34 @@ describe("metrika", () => {
     expect(JSON.stringify(ym.mock.calls)).not.toMatch(/ivan|token|pass|frag/);
   });
 
-  it("drops unsafe referrers", async () => {
+  it("keeps an absent referrer empty and reduces private pages to the site root", async () => {
     const { metrika } = await load();
     expect(metrika.cleanReferrer("")).toBe("");
     expect(metrika.cleanReferrer("not a url")).toBe("");
     expect(metrika.cleanReferrer("android-app://com.app/?token=1")).toBe("");
-    expect(metrika.cleanReferrer("https://pinkbyte.pro/admin/deals?id=5")).toBe("");
-    expect(metrika.cleanReferrer("https://pinkbyte.pro/auth?password=1")).toBe("");
+    expect(metrika.cleanReferrer("https://pinkbyte.pro/auth?extra=pb_ref")).toBe("https://pinkbyte.pro/");
+    expect(metrika.cleanReferrer("https://pinkbyte.pro/admin/deals?id=5")).toBe("https://pinkbyte.pro/");
+    expect(metrika.cleanReferrer("https://pinkbyte.pro/api/crm/files?token=pb_token")).toBe("https://pinkbyte.pro/");
+    expect(metrika.cleanReferrer("https://crm.pinkbyte.pro/auth/confirm#private")).toBe("https://crm.pinkbyte.pro/");
     expect(metrika.cleanReferrer("https://google.com/search?q=secret&gclid=4")).toBe("https://google.com/search?gclid=4");
+  });
+
+  it.each([
+    ["https://pinkbyte.pro/auth?extra=pb_ref", "https://pinkbyte.pro/"],
+    ["https://pinkbyte.pro/admin", "https://pinkbyte.pro/"],
+    ["https://pinkbyte.pro/api?token=pb_token", "https://pinkbyte.pro/"],
+    ["https://pinkbyte.pro/admin/deals/42?secret=pb_secret", "https://pinkbyte.pro/"],
+    ["https://pinkbyte.pro/auth/confirm?code=pb_code", "https://pinkbyte.pro/"],
+    ["https://pinkbyte.pro/api/crm/files?token=pb_token", "https://pinkbyte.pro/"],
+    ["https://yandex.ru/search/?text=pb_query&utm_source=yandex", "https://yandex.ru/search/?utm_source=yandex"],
+  ])("passes a safe referrer to init and the first hit: %s", async (referrer, expected) => {
+    setReferrer(referrer);
+    const { ym, metrika } = await load();
+    metrika.trackPage(place("/kontakty"));
+    expect(calls(ym, "init")).toHaveLength(1);
+    expect(calls(ym, "init")[0]?.[2]).toMatchObject({ referrer: expected });
+    expect(calls(ym, "hit")).toHaveLength(1);
+    expect(calls(ym, "hit")[0]?.[3]).toEqual({ referer: expected });
   });
 
   it("sends every existing goal by its identifier", async () => {
@@ -122,6 +142,8 @@ describe("metrika", () => {
     metrika.trackPage(place("/", "", "localhost"));
     metrika.trackPage(place("/admin"));
     metrika.trackPage(place("/auth"));
+    metrika.trackPage(place("/api"));
+    metrika.trackPage(place("/admin/deals/42"));
     metrika.reachGoal("brief_open");
     expect(ym).not.toHaveBeenCalled();
   });

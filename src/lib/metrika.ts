@@ -39,7 +39,8 @@ export function cleanReferrer(referrer: string) {
   try {
     const url = new URL(referrer);
     if (url.protocol !== "https:" && url.protocol !== "http:") return "";
-    if (PUBLIC_HOST.test(url.hostname) && PRIVATE_PATH.test(url.pathname)) return "";
+    // An empty referrer makes tag.js fall back to document.referrer, exposing the private path again.
+    if (PUBLIC_HOST.test(url.hostname) && PRIVATE_PATH.test(url.pathname)) return `${url.origin}/`;
     return cleanPageUrl(url.origin, url.pathname, url.search);
   } catch {
     return "";
