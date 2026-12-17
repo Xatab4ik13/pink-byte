@@ -93,4 +93,23 @@ describe("search metadata of public pages", () => {
     for (const rule of ["Disallow: /admin", "Disallow: /auth", "Disallow: /api/", "Sitemap: https://pinkbyte.pro/sitemap.xml"]) expect(robots).toContain(rule);
     expect(robots).not.toMatch(/Disallow: \/\s*$/m);
   });
+
+  it("gives only a root 404 Russian noindex metadata and no canonical or share address", () => {
+    const options = router.routesById["__root__"].options as unknown as {
+      head: (ctx: { match: { _notFound?: boolean } }) => Head;
+      headers: (ctx: { match: { _notFound?: boolean } }) => Record<string, string> | undefined;
+    };
+    const notFound = options.head({ match: { _notFound: true } });
+    expect(notFound.meta?.find((tag) => tag["title"])?.["title"]).toBe("Ошибка 404: страница не найдена · Pink Byte");
+    expect(notFound.meta?.find((tag) => tag["name"] === "description")?.["content"]).toContain("Перейдите на главную Pink Byte");
+    expect(notFound.meta?.find((tag) => tag["name"] === "robots")?.["content"]).toBe("noindex, nofollow");
+    expect(notFound.meta?.some((tag) => tag["property"] === "og:url" || tag["property"] === "og:image")).toBe(false);
+    expect(notFound.links?.some((link) => link["rel"] === "canonical")).toBe(false);
+    expect(options.headers({ match: { _notFound: true } })).toEqual({ "x-robots-tag": "noindex, nofollow" });
+
+    const normal = options.head({ match: {} });
+    expect(normal.meta?.find((tag) => tag["title"])?.["title"]).toBe("Pink Byte · разработка сайтов и веб-сервисов");
+    expect(normal.meta?.some((tag) => tag["name"] === "robots")).toBe(false);
+    expect(options.headers({ match: {} })).toBeUndefined();
+  });
 });
