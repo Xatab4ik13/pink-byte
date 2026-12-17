@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ADS_PRODUCT, briefPreset, canAdvanceQuiz, needsQuizNext, createQuizBrief, getQuizQuestions, isQuizComplete, openQuizWith, quizProgress, selectQuizOption, updateQuizAnswer, type QuizAnswer } from "../components/pinkbyte/brief-quiz-model";
+import { ADS_PRODUCT, briefPreset, canAdvanceQuiz, needsQuizNext, createQuizBrief, getQuizQuestions, isQuizComplete, openQuizWith, quizProgress, selectQuizOption, updateQuizAnswer, type QuizAnswer, type QuizState } from "../components/pinkbyte/brief-quiz-model";
 
 const completed = (): QuizAnswer[] => [
   { selected: ["Сайт"], text: "" },
@@ -79,7 +79,7 @@ describe("project quiz", () => {
 });
 
 describe("brief opened from a service page", () => {
-  const empty = { step: 0, answers: [] as QuizAnswer[], preset: null };
+  const empty: QuizState = { step: 0, answers: [], preset: null };
   it.each([
     ["/uslugi/korporativny-sait", "Сайт"],
     ["/uslugi/internet-magazin", "Интернет-магазин"],
@@ -98,7 +98,7 @@ describe("brief opened from a service page", () => {
   it("keeps the general brief unchanged on other pages", () => {
     for (const path of ["/", "/portfolio", "/kontakty", "/blog/mvp-mobilnogo-prilozheniya", "/portfolio/aquarius"]) expect(briefPreset(path)).toBeNull();
     expect(openQuizWith(empty, null)).toEqual(empty);
-    expect(getQuizQuestions([])[0]?.options).toEqual(["Сайт", "Интернет-магазин", "Приложение", "CRM", "Пока не знаю"]);
+    expect(getQuizQuestions([])[0]?.options).toEqual(["Сайт", "Интернет-магазин", "Приложение", "CRM", "Контекстная реклама", "Пока не знаю"]);
   });
   it("does not carry a service choice to a general page, but keeps the other answers", () => {
     const onService = openQuizWith(empty, briefPreset("/uslugi/crm-sistema"));
@@ -138,6 +138,49 @@ describe("brief opened from a service page", () => {
     expect(createQuizBrief(answers)).toContain("Продукт: Контекстная реклама");
     const changed = updateQuizAnswer(answers, 0, { selected: ["Сайт"], text: "" });
     expect(changed[3]?.selected).toEqual(["Действующий сайт"]);
-    expect(getQuizQuestions(changed)[0]?.options).not.toContain(ADS_PRODUCT);
+    expect(getQuizQuestions(changed)[0]?.options).toContain(ADS_PRODUCT);
+  });
+  it("offers advertising in the general brief with its own tasks and materials", () => {
+    const answers = updateQuizAnswer([], 0, { selected: [ADS_PRODUCT], text: "" });
+    expect(canAdvanceQuiz(0, answers)).toBe(true);
+    const questions = getQuizQuestions(answers);
+    expect(questions[0]?.options.filter((option) => option === ADS_PRODUCT)).toHaveLength(1);
+    expect(questions[0]?.options.at(-1)).toBe("Пока не знаю");
+    expect(questions[1]?.options).toContain("Запустить рекламу с нуля");
+    expect(questions[3]?.options).toEqual(["Действующий сайт", "Рекламный кабинет", "Яндекс Метрика", "Начинаем с нуля"]);
+  });
+  it("keeps the answers another service still offers and clears only the rest", () => {
+    let answers = updateQuizAnswer([], 0, { selected: ["Сайт"], text: "" });
+    answers = updateQuizAnswer(answers, 1, { selected: ["Другое"], text: "Запись на приём" });
+    answers = updateQuizAnswer(answers, 2, { selected: [], text: "Клиника" });
+    answers = updateQuizAnswer(answers, 3, { selected: ["Действующий сайт", "ТЗ"], text: "" });
+    answers = updateQuizAnswer(answers, 4, { selected: ["Как можно скорее"], text: "" });
+    const ads = updateQuizAnswer(answers, 0, { selected: [ADS_PRODUCT], text: "" });
+    expect(ads[1]).toEqual({ selected: ["Другое"], text: "Запись на приём" });
+    expect(ads[2]?.text).toBe("Клиника");
+    expect(ads[3]?.selected).toEqual(["Действующий сайт"]);
+    expect(ads[4]?.selected).toEqual(["Как можно скорее"]);
+    const shop = updateQuizAnswer(updateQuizAnswer(ads, 1, { selected: ["Снизить стоимость обращения"], text: "" }), 0, { selected: ["Интернет-магазин"], text: "" });
+    expect(shop[1]?.selected).toEqual([]);
+    expect(canAdvanceQuiz(1, shop)).toBe(false);
+  });
+  it("keeps a choice the visitor made instead of the page service when the brief reopens there", () => {
+    const onCrm = openQuizWith(empty, briefPreset("/uslugi/crm-sistema"));
+    // «Изменить» on the CRM page, then the visitor picks a site and answers further.
+    const own = { step: 3, answers: updateQuizAnswer(onCrm.answers, 0, { selected: ["Сайт"], text: "" }), preset: null, changedOn: "CRM" };
+    expect(openQuizWith(own, briefPreset("/uslugi/crm-sistema"))).toEqual(own);
+    expect(openQuizWith(own, null).answers[0]?.selected).toEqual(["Сайт"]);
+    const onShop = openQuizWith(own, briefPreset("/uslugi/internet-magazin"));
+    expect(onShop.answers[0]?.selected).toEqual(["Интернет-магазин"]);
+    expect(onShop.step).toBe(1);
+    // Back on the CRM page after another service page, the page's own service applies again.
+    expect(openQuizWith(onShop, briefPreset("/uslugi/crm-sistema")).answers[0]?.selected).toEqual(["CRM"]);
+  });
+  it("replaces a service chosen on one page with the service of the next page", () => {
+    const onAds = openQuizWith(empty, briefPreset("/uslugi/kontekstnaya-reklama"));
+    const onCrm = openQuizWith({ ...onAds, step: 3 }, briefPreset("/uslugi/crm-sistema"));
+    expect(onCrm.answers[0]?.selected).toEqual(["CRM"]);
+    expect(onCrm.step).toBe(1);
+    expect(openQuizWith(onCrm, null).answers[0]?.selected).toEqual([]);
   });
 });

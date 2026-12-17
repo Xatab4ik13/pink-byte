@@ -1,0 +1,101 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
+import { Projects, SLIDES } from "@/components/pinkbyte/Projects";
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ to, children, preload: _preload, ...rest }: { to: string; children: ReactNode; preload?: string }) => <a href={to} {...rest}>{children}</a>,
+}));
+
+const showModal = vi.fn();
+beforeEach(() => {
+  vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { callback(0); return 0; });
+  HTMLDialogElement.prototype.showModal = showModal;
+});
+afterEach(() => { cleanup(); vi.clearAllMocks(); vi.unstubAllGlobals(); });
+
+// Both layouts render their own button; every copy must point at the same case.
+const targets = () => [...new Set(screen.getAllByRole("link", { name: /Смотреть проект/ }).map((link) => link.getAttribute("href")))];
+const next = () => fireEvent.click(screen.getByRole("button", { name: "Следующий проект" }));
+const previous = () => fireEvent.click(screen.getByRole("button", { name: "Предыдущий проект" }));
+function settle() {
+  const track = document.querySelector(".pb-project-track");
+  if (!track) throw new Error("no track");
+  const event = new Event("transitionend", { bubbles: true });
+  Object.defineProperty(event, "propertyName", { value: "transform" });
+  fireEvent(track, event);
+}
+
+describe("project slider", () => {
+  it("gives every project its own case address", () => {
+    expect(SLIDES.map((slide) => [slide.title, slide.to])).toEqual([
+      ["CityMebel", "/portfolio/citymebel"],
+      ["Никитский, 6", "/portfolio/nikitsky-6"],
+      ["CHINAR", "/portfolio/chinar"],
+      ["Brionilux", "/portfolio/brionilux"],
+    ]);
+  });
+
+  it("links the button to the case of the active slide through the whole cycle", () => {
+    render(<Projects />);
+    for (const slide of [...SLIDES, SLIDES[0]]) {
+      expect(targets()).toEqual([slide?.to]);
+      expect(screen.getByText(slide?.title ?? "")).toBeInTheDocument();
+      next();
+      settle();
+    }
+  });
+
+  it("goes back from the first project to the last one", () => {
+    render(<Projects />);
+    previous();
+    expect(targets()).toEqual(["/portfolio/brionilux"]);
+    settle();
+    expect(targets()).toEqual(["/portfolio/brionilux"]);
+    previous();
+    expect(targets()).toEqual(["/portfolio/chinar"]);
+  });
+
+  it("follows the latest request at once while the previous movement is still running", () => {
+    render(<Projects />);
+    next();
+    expect(targets()).toEqual(["/portfolio/nikitsky-6"]);
+    next();
+    expect(targets()).toEqual(["/portfolio/chinar"]);
+    expect(screen.getByText("CHINAR")).toBeInTheDocument();
+    settle();
+    expect(targets()).toEqual(["/portfolio/chinar"]);
+    settle();
+    expect(targets()).toEqual(["/portfolio/chinar"]);
+  });
+
+  it("switches with the arrow keys and enlarges the picture without leaving the page", () => {
+    render(<Projects />);
+    const zoom = screen.getByRole("button", { name: "Увеличить изображение: CityMebel" });
+    fireEvent.keyDown(zoom, { key: "ArrowRight" });
+    expect(targets()).toEqual(["/portfolio/nikitsky-6"]);
+    settle();
+    fireEvent.keyDown(zoom, { key: "ArrowLeft" });
+    expect(targets()).toEqual(["/portfolio/citymebel"]);
+    expect(showModal).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /Увеличить изображение/ }));
+    expect(showModal).toHaveBeenCalledTimes(1);
+  });
+
+  it("treats a swipe as a switch, not as a tap on the picture", () => {
+    render(<Projects />);
+    const zoom = screen.getByRole("button", { name: /Увеличить изображение/ });
+    // jsdom has no PointerEvent, so a touch is a mouse event carrying the pointer type.
+    const touch = (type: string, clientX: number) => {
+      const event = new MouseEvent(type, { bubbles: true, clientX });
+      Object.defineProperty(event, "pointerType", { value: "touch" });
+      fireEvent(zoom, event);
+    };
+    touch("pointerdown", 300);
+    touch("pointerup", 120);
+    fireEvent.click(zoom);
+    expect(targets()).toEqual(["/portfolio/nikitsky-6"]);
+    expect(showModal).not.toHaveBeenCalled();
+  });
+});

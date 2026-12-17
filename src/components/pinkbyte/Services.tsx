@@ -51,6 +51,8 @@ export function Services() {
 
   const go = async (i: number) => {
     requested.current = i;
+    // Tabs, copy and the service link follow the choice at once; only the device waits for its animation.
+    setActive(i);
     if (running.current || i === current.current) return;
     running.current = true;
     try {
@@ -80,7 +82,6 @@ export function Services() {
           { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 },
           { transform: `translate3d(${-direction * distance}px, 0, 0) scale(.94)`, opacity: 0 },
         ], options);
-        setActive(next);
         await Promise.all([entering.finished, leaving.finished]).catch(() => undefined);
         if (!mounted.current) break;
         enter.style.opacity = "1";

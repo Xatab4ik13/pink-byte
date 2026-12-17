@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -11,9 +11,10 @@ import { useBriefViewport } from "./use-brief-viewport";
 import {
   QUIZ_STEP_COUNT, canAdvanceQuiz, createQuizBrief, getQuizQuestions, isQuizComplete,
   needsQuizNext, needsQuizText, openQuizWith, quizProgress, selectQuizOption, updateQuizAnswer,
-  type BriefPreset, type QuizAnswer,
+  type BriefPreset, type QuizAnswer, type QuizState,
 } from "./brief-quiz-model";
 import { reachGoal } from "@/lib/metrika";
+import { setUnsavedWork } from "@/lib/chunk-recovery";
 
 type Props = {
   open: boolean;
@@ -24,7 +25,7 @@ type Props = {
 };
 
 export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }: Props) {
-  const [quiz, setQuiz] = useState<{ step: number; answers: QuizAnswer[]; preset: BriefPreset | null }>({ step: 0, answers: [], preset: null });
+  const [quiz, setQuiz] = useState<QuizState>({ step: 0, answers: [], preset: null });
   const [seenVisit, setSeenVisit] = useState(0);
   const [contactsOpened, setContactsOpened] = useState(false);
   const [sent, setSent] = useState(false);
@@ -38,6 +39,11 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
     setQuiz(next);
     ({ step, answers, preset } = next);
   }
+  // Answers live in this component even while the dialog is closed, so an automatic reload must wait for them.
+  useEffect(() => {
+    setUnsavedWork("brief", goals.current.start && !sent);
+    return () => setUnsavedWork("brief", false);
+  }, [answers, sent]);
   const dialog = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   useBriefViewport(open, dialog);
@@ -66,7 +72,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
     setQuiz((previous) => ({ ...previous, answers: updateQuizAnswer(previous.answers, step, next) }));
   }
   function changeProduct() {
-    setQuiz((previous) => ({ ...previous, preset: null, step: 0 }));
+    setQuiz((previous) => ({ ...previous, preset: null, step: 0, changedOn: previous.preset?.product ?? previous.changedOn ?? null }));
     requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
   }
   const choice = preset && !sent ? (

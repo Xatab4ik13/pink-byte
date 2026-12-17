@@ -1,5 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { routeTree } from "@/routeTree.gen";
@@ -47,6 +48,22 @@ describe("search metadata of public pages", () => {
     for (const key of ["og:title", "og:description"]) {
       expect((head.meta ?? []).find((tag) => tag["property"] === key)?.["content"]?.length).toBeGreaterThan(10);
     }
+  });
+
+  it("serves thirty share images that differ by content, each a 1200x630 JPEG", () => {
+    const hashes = new Set<string>();
+    for (const url of pages) {
+      const meta = headOf(url).meta ?? [];
+      const image = meta.find((tag) => tag["property"] === "og:image")?.["content"] ?? "";
+      expect(meta.find((tag) => tag["name"] === "twitter:image")?.["content"]).toBe(image);
+      const bytes = readFileSync(`public${image.slice(SITE_URL.length)}`);
+      expect(bytes.subarray(0, 3).toString("hex")).toBe("ffd8ff");
+      // Frame header: FF C0..C2, length, precision, then height and width.
+      const frame = bytes.findIndex((byte, at) => byte === 0xff && [0xc0, 0xc1, 0xc2].includes(bytes[at + 1] ?? 0));
+      expect([bytes.readUInt16BE(frame + 7), bytes.readUInt16BE(frame + 5)]).toEqual([1200, 630]);
+      hashes.add(createHash("sha256").update(bytes).digest("hex"));
+    }
+    expect(hashes.size).toBe(30);
   });
 
   it("gives every page a unique title and description", () => {
