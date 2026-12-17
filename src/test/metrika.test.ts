@@ -10,8 +10,16 @@ async function load() {
 }
 const calls = (ym: ReturnType<typeof vi.fn>, kind: string) => ym.mock.calls.filter((call) => call[1] === kind);
 
+const tagScripts = () => [...document.head.querySelectorAll<HTMLScriptElement>('script[src*="mc.yandex.ru"]')];
+const setReferrer = (value: string) => Object.defineProperty(document, "referrer", { value, configurable: true });
+
 beforeEach(() => { window.history.replaceState(null, "", "/"); });
-afterEach(() => { vi.unstubAllGlobals(); });
+afterEach(() => {
+  vi.unstubAllGlobals();
+  tagScripts().forEach((script) => script.remove());
+  delete (window as unknown as { ym?: unknown }).ym;
+  delete (document as unknown as { referrer?: string }).referrer;
+});
 
 describe("metrika", () => {
   it("counts only public pages of the live site", async () => {
@@ -36,6 +44,71 @@ describe("metrika", () => {
     expect(calls(ym, "init")[0]?.[2]).toMatchObject({ defer: true });
     expect(calls(ym, "hit").map((call) => call[2])).toEqual(["https://pinkbyte.pro/", "https://pinkbyte.pro/blog"]);
     expect(calls(ym, "hit")[1]?.[3]).toEqual({ referer: "https://pinkbyte.pro/" });
+  });
+
+  it("loads the tag with the counter id, which ssr: true requires, exactly once", async () => {
+    vi.resetModules();
+    const metrika = await import("@/lib/metrika");
+    metrika.trackPage(place("/"));
+    metrika.trackPage(place("/blog"));
+    metrika.trackPage(place("/kontakty"));
+    const scripts = tagScripts();
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0]?.src).toBe("https://mc.yandex.ru/metrika/tag.js?id=113930699");
+    const queued = (window as unknown as { ym: { a: unknown[][] } }).ym.a;
+    const inits = queued.filter((call) => call[1] === "init");
+    expect(inits).toHaveLength(1);
+    expect(inits[0]?.[0]).toBe(113930699);
+    expect(inits[0]?.[2]).toMatchObject({ ssr: true, defer: true, webvisor: true, clickmap: true, trackLinks: true, accurateTrackBounce: true });
+    // The shared tag.js without an id ignores init when ssr is on: the two must never be combined.
+    for (const call of inits) {
+      if ((call[2] as { ssr?: boolean }).ssr) expect(scripts[0]?.src).toMatch(/\/tag\.js\?id=113930699$/);
+    }
+    expect(queued.filter((call) => call[1] === "hit").map((call) => call[2]))
+      .toEqual(["https://pinkbyte.pro/", "https://pinkbyte.pro/blog", "https://pinkbyte.pro/kontakty"]);
+  });
+
+  it("starts the counter with cleaned page and referrer addresses", async () => {
+    setReferrer("https://user:pass@yandex.ru/search/?text=ivan@mail.ru&utm_source=yandex#frag");
+    const { ym, metrika } = await load();
+    metrika.trackPage(place("/blog", "?q=ivan@mail.ru&token=abc&utm_medium=cpc&ysclid=9"));
+    const options = calls(ym, "init")[0]?.[2];
+    expect(options).toMatchObject({
+      url: "https://pinkbyte.pro/blog?utm_medium=cpc&ysclid=9",
+      referrer: "https://yandex.ru/search/?utm_source=yandex",
+    });
+    expect(calls(ym, "hit")[0]).toEqual([113930699, "hit", "https://pinkbyte.pro/blog?utm_medium=cpc&ysclid=9", { referer: "https://yandex.ru/search/?utm_source=yandex" }]);
+    expect(JSON.stringify(ym.mock.calls)).not.toMatch(/ivan|token|pass|frag/);
+  });
+
+  it("drops unsafe referrers", async () => {
+    const { metrika } = await load();
+    expect(metrika.cleanReferrer("")).toBe("");
+    expect(metrika.cleanReferrer("not a url")).toBe("");
+    expect(metrika.cleanReferrer("android-app://com.app/?token=1")).toBe("");
+    expect(metrika.cleanReferrer("https://pinkbyte.pro/admin/deals?id=5")).toBe("");
+    expect(metrika.cleanReferrer("https://pinkbyte.pro/auth?password=1")).toBe("");
+    expect(metrika.cleanReferrer("https://google.com/search?q=secret&gclid=4")).toBe("https://google.com/search?gclid=4");
+  });
+
+  it("sends every existing goal by its identifier", async () => {
+    const { ym, metrika } = await load();
+    vi.stubGlobal("location", { ...place("/kontakty"), reload: vi.fn() });
+    metrika.trackPage(place("/kontakty"));
+    const goals = ["brief_open", "brief_submit", "lead_submit"];
+    goals.forEach((goal) => metrika.reachGoal(goal));
+    const stop = metrika.watchMessengerClicks();
+    for (const href of ["https://t.me/pinkbyt", "https://wa.me/79992167676", "https://max.ru/u/f9LHodD0cOLBwIyoEd-ExnzQMqCzTx9VtKyn2HKENvXJMpsSyVQZz6EjQ4s", "https://t.me/GorTrans39_bot"]) {
+      const link = document.createElement("a");
+      link.href = href;
+      link.addEventListener("click", (event) => event.preventDefault());
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+    stop();
+    expect(calls(ym, "reachGoal").map((call) => call[2]))
+      .toEqual([...goals, "telegram_click", "whatsapp_click", "max_click"]);
   });
 
   it("keeps campaign markers and drops other query values from the address", async () => {

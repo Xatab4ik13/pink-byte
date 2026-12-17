@@ -34,6 +34,18 @@ export function cleanPageUrl(origin: string, pathname: string, search: string) {
   return `${origin}${pathname}${query ? `?${query}` : ""}`;
 }
 
+// Address of the page the visitor came from, without credentials, hash or any query value except campaign markers.
+export function cleanReferrer(referrer: string) {
+  try {
+    const url = new URL(referrer);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return "";
+    if (PUBLIC_HOST.test(url.hostname) && PRIVATE_PATH.test(url.pathname)) return "";
+    return cleanPageUrl(url.origin, url.pathname, url.search);
+  } catch {
+    return "";
+  }
+}
+
 function linkKey(href: string) {
   try {
     const url = new URL(href);
@@ -59,7 +71,7 @@ function ym(): Ym | undefined {
   return (window as unknown as { ym?: Ym }).ym;
 }
 
-function start() {
+function start(url: string, referrer: string) {
   if (started) return;
   started = true;
   const w = window as unknown as { ym?: Ym & { a?: unknown[]; l?: number } };
@@ -69,11 +81,12 @@ function start() {
     w.ym = queue;
     const script = document.createElement("script");
     script.async = true;
-    script.src = "https://mc.yandex.ru/metrika/tag.js";
+    // With ssr: true the tag accepts init only when it is loaded with the counter id in its address.
+    script.src = `https://mc.yandex.ru/metrika/tag.js?id=${METRIKA_ID}`;
     document.head.appendChild(script);
   }
   // defer: views are sent by trackPage with a cleaned address, so there is no automatic one to double.
-  w.ym(METRIKA_ID, "init", { ssr: true, defer: true, webvisor: true, clickmap: true, trackLinks: true, accurateTrackBounce: true });
+  w.ym(METRIKA_ID, "init", { ssr: true, defer: true, webvisor: true, clickmap: true, trackLinks: true, accurateTrackBounce: true, url, referrer });
 }
 
 // Call on first render and after every finished navigation; repeats, hashes and query changes are ignored.
@@ -86,10 +99,10 @@ export function trackPage(place: Place = window.location) {
     return;
   }
   const url = cleanPageUrl(place.origin, place.pathname, place.search);
-  const referer = lastUrl || document.referrer;
+  const referer = lastUrl || cleanReferrer(document.referrer);
   lastUrl = url;
   try {
-    start();
+    start(url, referer);
     ym()?.(METRIKA_ID, "hit", url, { referer });
   } catch { /* analytics never breaks the page */ }
 }
