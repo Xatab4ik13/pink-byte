@@ -57,4 +57,13 @@ describe("services on the home page", () => {
     fireEvent.keyDown(tab("Интернет-магазин"), { key: "ArrowLeft" });
     expect(link()).toBe("/uslugi/mobilnoe-prilozhenie");
   });
+  it("fetches only the visible device at first and the other three once a tab is used", () => {
+    render(<Services />);
+    const fetched = () => [...document.querySelectorAll(".pb-device-motion img")].map((image) => (image.getAttribute("src") ? 1 : 0)).join("");
+    expect(fetched()).toBe("1000");
+    expect(document.querySelector(".pb-device-motion img")).toHaveAttribute("loading", "lazy");
+    fireEvent.click(tab("CRM-система"));
+    expect(fetched()).toBe("1111");
+    expect(link()).toBe("/uslugi/crm-sistema");
+  });
 });

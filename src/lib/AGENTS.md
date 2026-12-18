@@ -1,0 +1,6 @@
+# Responsive images
+
+- Every site image gets its attributes from pic(url, sizes) in responsive.ts; `sizes` is the width the image takes in the layout, and `src` stays last so a client-created image never fetches the original first.
+- Smaller WebP copies of asset pointers are built by scripts/responsive-images.py into public/assets/r/<asset id>-<width>.webp and listed in responsive-manifest.json; bundled images keep theirs in src/assets/responsive as <name>-<width>-of-<full width>.webp. responsive-images.test.ts checks the set.
+- A changed image gets a new asset id, never new bytes at an old address: the server caches /assets/ for a year.
+- Open Graph pictures and the hero eye layers have no copies.

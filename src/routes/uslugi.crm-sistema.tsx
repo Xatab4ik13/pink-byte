@@ -13,6 +13,7 @@ import panels from "@/assets/crm-panels.webp.asset.json";
 import access from "@/assets/crm-access-panel.webp.asset.json";
 import cost from "@/assets/shop-cost-panel.webp.asset.json";
 import mobileCost from "@/assets/shop-m-price.webp.asset.json";
+import { pic, SIZES } from "@/lib/responsive";
 
 const PRICE = `От ${new Intl.NumberFormat("ru-RU").format(CRM_OFFER.priceFrom)} ₽`;
 const TITLE = "Разработка CRM-системы на заказ от 100 000 ₽ · Pink Byte";
@@ -74,7 +75,7 @@ function CrmPage() {
           </div>
         </div>
         <figure className="mt-6 md:mt-8">
-          <img src={devices.url} width={1479} height={880} alt="Монитор с воронкой сделок CRM и смартфон со списком задач" fetchPriority="high" decoding="async" className="mx-auto h-auto w-full max-w-[1200px]" />
+          <img {...pic(devices.url, SIZES.full)} width={1479} height={880} alt="Монитор с воронкой сделок CRM и смартфон со списком задач" fetchPriority="high" decoding="async" className="mx-auto h-auto w-full max-w-[1200px]" />
         </figure>
       </section>
 
@@ -85,7 +86,7 @@ function CrmPage() {
             <p className="max-w-sm text-base text-muted-foreground">Показываем пример интерфейса. Состав и логика системы определяются вашими процессами.</p>
           </div>
         </Reveal>
-        <img src={panels.url} width={1600} height={730} loading="lazy" decoding="async" alt="Пример CRM: карточка клиента с историей общения, сделка со следующим действием и задачи команды" className="mt-8 h-auto w-full" />
+        <img {...pic(panels.url, SIZES.full)} width={1600} height={730} loading="lazy" decoding="async" alt="Пример CRM: карточка клиента с историей общения, сделка со следующим действием и задачи команды" className="mt-8 h-auto w-full" />
         <p className="mt-6 max-w-2xl text-base text-muted-foreground">Из наших работ: для автомойки Aquarius мы сделали сайт, приложение и CRM с онлайн-записью и бонусами. <Link to="/portfolio/aquarius" preload="intent" className="pb-tap font-semibold text-foreground underline underline-offset-4">Подробнее о проекте</Link></p>
       </section>
 
@@ -99,7 +100,7 @@ function CrmPage() {
             {CRM_INCLUDED.map((i) => <li key={i.title} className="border-b border-border py-4 first:pt-0 last:border-0 md:py-6"><h3 className="text-lg font-bold md:text-2xl">{i.title}</h3><p className="mt-1 text-sm text-muted-foreground md:text-base">{i.text}</p></li>)}
           </ul>
           <figure className="relative order-1 flex flex-col lg:order-none lg:min-h-[42rem]">
-            <img src={access.url} width={816} height={819} loading="lazy" decoding="async" alt="Объёмные панели прав доступа по ролям и импорта клиентов" className="pb-shop-products-img h-auto w-full" />
+            <img {...pic(access.url, SIZES.panel)} width={816} height={819} loading="lazy" decoding="async" alt="Объёмные панели прав доступа по ролям и импорта клиентов" className="pb-shop-products-img h-auto w-full" />
           </figure>
         </div>
       </section>
@@ -116,8 +117,8 @@ function CrmPage() {
 
       <section className="container-pb pt-12 md:pt-16" aria-labelledby="crm-price-title">
         <div className="relative overflow-hidden rounded-[2rem] bg-ink text-ink-foreground">
-          <img src={mobileCost.url} width={760} height={1710} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full md:hidden" />
-          <img src={cost.url} width={1800} height={631} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-right md:block" />
+          <img {...pic(mobileCost.url, SIZES.phone)} width={760} height={1710} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full md:hidden" />
+          <img {...pic(cost.url, SIZES.full)} width={1800} height={631} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-right md:block" />
           <div className="relative grid gap-8 p-6 md:gap-10 md:p-12 lg:grid-cols-[1fr_1.5fr] lg:pr-[16%]">
             <div>
               <h2 id="crm-price-title" className="font-display pr-16 text-[2.1rem] font-extrabold leading-[0.95] tracking-[-0.04em] md:pr-0 md:text-6xl">Сколько стоит разработка</h2>

@@ -7,6 +7,7 @@ import corporateIcon from "@/assets/nav-corporate.webp.asset.json";
 import crmIcon from "@/assets/nav-crm.webp.asset.json";
 import appIcon from "@/assets/nav-app.webp.asset.json";
 import contextIcon from "@/assets/nav-context.webp.asset.json";
+import { pic } from "@/lib/responsive";
 
 export const SERVICE_LINKS = [
   { href: "/uslugi/internet-magazin", label: "Интернет-магазин", image: shopIcon.url },
@@ -27,18 +28,21 @@ export const NAV: { href: string; label: string; children?: typeof SERVICE_LINKS
 export const TELEGRAM_URL = "https://t.me/pinkbyt";
 
 /** Light logo for dark surfaces; dark logo with the lime eyes kept for light surfaces. */
-export function Logo({ tone = "light", className }: { tone?: "light" | "dark"; className?: string }) {
+/** `lazy` is for copies below the first screen, such as the footer: they must not compete with the header. */
+export function Logo({ tone = "light", className, lazy }: { tone?: "light" | "dark"; className?: string; lazy?: boolean }) {
+  const loading = lazy ? "lazy" : undefined;
   if (tone === "light") {
-    return <img src={logo.url} alt="pink byte" width={600} height={212} className={cn("h-auto w-32", className)} />;
+    return <img {...pic(logo.url, "160px")} alt="pink byte" width={600} height={212} loading={loading} className={cn("h-auto w-32", className)} />;
   }
   // Dark variant has an extra 18px of canvas on the left for the circle, so the mark keeps the home logo's exact size and position.
   return (
     <span className={cn("relative inline-block aspect-[600/212] w-32", className)}>
       <img
-        src={logoDark.url}
+        {...pic(logoDark.url, "170px")}
         alt="pink byte"
         width={618}
         height={212}
+        loading={loading}
         className="absolute top-0 h-auto max-w-none"
         style={{ left: "-3%", width: "103%" }}
       />

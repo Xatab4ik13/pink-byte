@@ -1,20 +1,23 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Reveal, btn } from "./primitives";
 import { useOpenBrief } from "./brief-context";
 import { SERVICES } from "./service-data";
+import { pic } from "@/lib/responsive";
 import tablet from "@/assets/service-tablet-ipad.webp.asset.json";
 import macbook from "@/assets/macbook-lsystems.webp.asset.json";
 import monitor from "@/assets/service-crm-monitor.webp.asset.json";
 import phone from "@/assets/service-app-iphone.webp.asset.json";
 
+const WIDE = "(min-width: 1500px) 800px, (min-width: 901px) 55vw, (min-width: 641px) 560px, 92vw";
 const DEVICES = [
-  { src: tablet.url, width: 1280, height: 879, cls: "" },
-  { src: macbook.url, width: 1280, height: 879, cls: "" },
-  { src: monitor.url, width: 1280, height: 853, cls: "pb-service-monitor" },
-  { src: phone.url, width: 768, height: 1152, cls: "pb-service-phone" },
+  { src: tablet.url, width: 1280, height: 879, cls: "", sizes: WIDE },
+  { src: macbook.url, width: 1280, height: 879, cls: "", sizes: WIDE },
+  { src: monitor.url, width: 1280, height: 853, cls: "pb-service-monitor", sizes: WIDE },
+  { src: phone.url, width: 768, height: 1152, cls: "pb-service-phone", sizes: "(min-width: 901px) 300px, 200px" },
 ] as const;
 
 const SERVICE_PAGES: Record<string, "/uslugi/internet-magazin" | "/uslugi/korporativny-sait" | "/uslugi/crm-sistema" | "/uslugi/mobilnoe-prilozhenie"> = {
@@ -26,6 +29,9 @@ const SERVICE_PAGES: Record<string, "/uslugi/internet-magazin" | "/uslugi/korpor
 
 export function Services() {
   const [active, setActive] = useState(0);
+  // The first device loads as the section comes near; the other three follow in the background
+  // or as soon as the visitor reaches for the tabs.
+  const [ready, setReady] = useState(false);
   const layers = useRef<Array<HTMLDivElement | null>>([]);
   const current = useRef(0);
   const requested = useRef(0);
@@ -36,11 +42,52 @@ export function Services() {
   const servicePage = tab ? SERVICE_PAGES[tab.id] : undefined;
 
   useEffect(() => {
-    mounted.current = true;
-    // Decode the small renders before the first switch, not during its frames.
+    // Decode the renders before the first switch, not during its frames.
     layers.current.forEach((layer) => {
-      void layer?.querySelector("img")?.decode().catch(() => undefined);
+      const image = layer?.querySelector("img");
+      if (image?.getAttribute("src")) void image.decode().catch(() => undefined);
     });
+  }, [ready]);
+
+  useEffect(() => {
+    if (ready) return;
+    const first = layers.current[0]?.querySelector("img");
+    if (!first) return;
+    let idle = 0;
+    let timer = 0;
+    const prepare = () => {
+      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(() => setReady(true), { timeout: 3000 });
+      else timer = window.setTimeout(() => setReady(true), 1200);
+    };
+    // After the visible device has arrived and the page itself has finished loading.
+    const afterPage = () => {
+      if (document.readyState === "complete") prepare();
+      else window.addEventListener("load", prepare, { once: true });
+    };
+    const afterFirst = () => {
+      if (first.complete && first.naturalWidth > 0) afterPage();
+      else first.addEventListener("load", afterPage, { once: true });
+    };
+    // Only once the visitor is about to see the block: a page that is never scrolled fetches one device.
+    const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer?.disconnect();
+      afterFirst();
+    }, { rootMargin: "300px 0px" });
+    const block = first.closest("section");
+    if (observer && block) observer.observe(block);
+    else afterFirst();
+    return () => {
+      observer?.disconnect();
+      first.removeEventListener("load", afterPage);
+      window.removeEventListener("load", prepare);
+      if (idle) window.cancelIdleCallback(idle);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [ready]);
+
+  useEffect(() => {
+    mounted.current = true;
     return () => {
       mounted.current = false;
       layers.current.forEach((layer) => {
@@ -53,6 +100,8 @@ export function Services() {
     requested.current = i;
     // Tabs, copy and the service link follow the choice at once; only the device waits for its animation.
     setActive(i);
+    // The chosen device needs its picture now, before the animation waits for it.
+    if (!ready) flushSync(() => setReady(true));
     if (running.current || i === current.current) return;
     running.current = true;
     try {
@@ -112,7 +161,7 @@ export function Services() {
         <h2 id="services-title" className="font-display text-4xl font-extrabold leading-tight md:text-5xl">
           Что создадим для вас?
         </h2>
-        <div role="tablist" aria-label="Услуги" className="pb-service-tabs mt-6">
+        <div role="tablist" aria-label="Услуги" className="pb-service-tabs mt-6" onPointerEnter={() => setReady(true)} onTouchStart={() => setReady(true)} onFocus={() => setReady(true)}>
           {SERVICES.map((t, i) => (
             <Button
               key={t.id}
@@ -162,7 +211,7 @@ export function Services() {
               className={cn("pb-service-tablet", d.cls)}
             >
               <div className="pb-device-motion" style={{ opacity: i === 0 ? 1 : 0 }}>
-                <img src={d.src} width={d.width} height={d.height} loading="eager" decoding="async" alt="" />
+                <img {...(i === 0 || ready ? pic(d.src, d.sizes) : {})} width={d.width} height={d.height} loading={i === 0 ? "lazy" : undefined} decoding="async" alt="" />
               </div>
             </div>
           ))}

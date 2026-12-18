@@ -48,3 +48,4 @@
 - CRM data, staff sign-in and documents live on the owner's own server (PostgreSQL, files on disk), never in Lovable Cloud: the owner rejected storing data at Lovable. Rules are in src/lib/crm/AGENTS.md; site forms write contact_requests and brief_submissions, whose triggers create crm_leads.
 - The site still stores utm_source as a channel on both form tables (lead-channel.ts), but the CRM does not show or filter by it: the owner treats every request as coming from the site, and the dashboard groups deals by entry point (requests, tenders, cold base, manual).
 - Stale-chunk reloads live only in src/lib/chunk-recovery.ts, keeping reload rules in one place.
+- Images use pic() from src/lib/responsive.ts; copies are built by scripts/responsive-images.py (rules in src/lib/AGENTS.md). Initially hidden pictures render without src, so they are neither preloaded nor fetched.

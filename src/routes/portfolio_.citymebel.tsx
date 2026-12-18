@@ -12,6 +12,7 @@ import process from "@/assets/citymebel-process.webp.asset.json";
 import works from "@/assets/citymebel-portfolio.webp.asset.json";
 import m1 from "@/assets/citymebel-mobile-1.webp.asset.json";
 import m2 from "@/assets/citymebel-mobile-2.webp.asset.json";
+import { pic, SIZES } from "@/lib/responsive";
 
 const TITLE = "CityMebel MSK: сайт корпусной мебели на заказ · кейс Pink Byte";
 const DESC =
@@ -46,7 +47,7 @@ const FACTS = [
 ];
 
 const Shot = ({ src, alt, w, h }: { src: string; alt: string; w: number; h: number }) => (
-  <img src={src} alt={alt} width={w} height={h} loading="lazy" decoding="async" className="h-auto w-full rounded-2xl border border-border shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--ink)_45%,transparent)]" />
+  <img {...pic(src, w < 800 ? SIZES.pair : SIZES.full)} alt={alt} width={w} height={h} loading="lazy" decoding="async" className="h-auto w-full rounded-2xl border border-border shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--ink)_45%,transparent)]" />
 );
 
 function CityMebelCase() {

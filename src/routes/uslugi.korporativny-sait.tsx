@@ -16,6 +16,7 @@ import mobileCost from "@/assets/shop-m-price.webp.asset.json";
 import mHero from "@/assets/corp-m-hero.webp.asset.json";
 import mDirections from "@/assets/corp-m-directions.webp.asset.json";
 import mForm from "@/assets/corp-m-form.webp.asset.json";
+import { pic, SIZES } from "@/lib/responsive";
 
 const PRICE = `От ${new Intl.NumberFormat("ru-RU").format(CORPORATE_OFFER.priceFrom)} ₽`;
 const TITLE = "Разработка корпоративного сайта от 40 000 ₽ · Pink Byte";
@@ -83,7 +84,7 @@ function CorporatePage() {
           </div>
         </div>
         <figure className="mt-6 md:mt-8">
-          <img src={devices.url} width={1446} height={1004} alt="Монитор и смартфон с сайтом архитектурного бюро ФОРМА" fetchPriority="high" decoding="async" className="pb-corporate-devices mx-auto h-auto w-full" />
+          <img {...pic(devices.url, SIZES.bleed)} width={1446} height={1004} alt="Монитор и смартфон с сайтом архитектурного бюро ФОРМА" fetchPriority="high" decoding="async" className="pb-corporate-devices mx-auto h-auto w-full" />
         </figure>
       </section>
 
@@ -92,7 +93,7 @@ function CorporatePage() {
           <h2 id="corporate-case-title" className="font-display text-3xl font-extrabold leading-none md:text-6xl">Корпоративный сайт в деталях</h2>
           <p className="mt-3 max-w-3xl text-lg text-muted-foreground">Разработали сайт „Концентрации“ под ключ: дизайн, адаптивную версию и функциональность</p>
         </Reveal>
-        <img src={project.url} width={1600} height={647} alt="Сайт Концентрации: главная страница, направления бизнеса и форма обращения" loading="lazy" decoding="async" className="mt-7 -ml-[7.5%] h-auto w-[115%] max-w-none max-md:hidden" />
+        <img {...pic(project.url, "(min-width: 1280px) 1380px, 106vw")} width={1600} height={647} alt="Сайт Концентрации: главная страница, направления бизнеса и форма обращения" loading="lazy" decoding="async" className="mt-7 -ml-[7.5%] h-auto w-[115%] max-w-none max-md:hidden" />
         <ul className="mt-4 grid gap-5 max-md:hidden md:-mt-2 md:grid-cols-[1.45fr_1fr_0.85fr]">
           {CASE_LABELS.map((item) => <li key={item.title} className="lg:translate-x-20"><h3 className="text-base font-bold md:text-lg">{item.title}</h3><p className="mt-1 text-sm text-muted-foreground">{item.text}</p></li>)}
         </ul>
@@ -111,7 +112,7 @@ function CorporatePage() {
           </ul>
           <div className="mt-6 grid gap-6">
             {CASE_SCREENS.map((screen) => <figure key={screen.title}>
-              <img src={screen.img.url} width={screen.width} height={screen.height} alt={screen.alt} loading="lazy" decoding="async" className="h-auto w-full" />
+              <img {...pic(screen.img.url, SIZES.phone)} width={screen.width} height={screen.height} alt={screen.alt} loading="lazy" decoding="async" className="h-auto w-full" />
               <figcaption className="mt-3"><h3 className="text-lg font-bold">{screen.title}</h3><p className="mt-1 text-sm text-muted-foreground">{screen.text}</p></figcaption>
             </figure>)}
           </div>
@@ -132,15 +133,15 @@ function CorporatePage() {
             {CORPORATE_INCLUDED.map((item) => <li key={item.title} className="border-b border-border py-4 first:pt-0 last:border-0 md:py-5"><h3 className="text-lg font-bold md:text-2xl">{item.title}</h3><p className="mt-1 max-w-md text-sm text-muted-foreground md:text-base">{item.text}</p></li>)}
           </ul>
           <figure className="relative order-1 flex flex-col lg:order-none lg:min-h-[42rem]">
-            <img src={pages.url} width={835} height={795} loading="lazy" decoding="async" alt="Объёмная панель управления страницами сайта с редактором текста и изображений" className="pb-shop-products-img h-auto w-full" />
+            <img {...pic(pages.url, SIZES.panel)} width={835} height={795} loading="lazy" decoding="async" alt="Объёмная панель управления страницами сайта с редактором текста и изображений" className="pb-shop-products-img h-auto w-full" />
           </figure>
         </div>
       </section>
 
       <section className="container-pb pt-12 md:pt-16" aria-labelledby="corporate-price-title">
         <div className="relative overflow-hidden rounded-[2rem] bg-ink text-ink-foreground">
-          <img src={mobileCost.url} width={760} height={1710} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full md:hidden" />
-          <img src={cost.url} width={1800} height={631} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-right md:block" />
+          <img {...pic(mobileCost.url, SIZES.phone)} width={760} height={1710} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full md:hidden" />
+          <img {...pic(cost.url, SIZES.full)} width={1800} height={631} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-right md:block" />
           <div className="relative grid gap-8 p-6 md:gap-10 md:p-12 lg:grid-cols-[1fr_1.5fr] lg:pr-[16%]">
             <div>
               <h2 id="corporate-price-title" className="font-display pr-16 text-[2.1rem] font-extrabold leading-[0.95] md:pr-0 md:text-6xl">Сколько стоит разработка</h2>

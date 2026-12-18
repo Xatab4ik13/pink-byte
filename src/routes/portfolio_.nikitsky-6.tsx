@@ -13,6 +13,7 @@ import place from "@/assets/nikitsky-place.webp.asset.json";
 import contacts from "@/assets/nikitsky-contacts.webp.asset.json";
 import m1 from "@/assets/nikitsky-mobile-1.webp.asset.json";
 import m2 from "@/assets/nikitsky-mobile-2.webp.asset.json";
+import { pic, SIZES } from "@/lib/responsive";
 
 const TITLE = "Никитский 6: сайт клубного дома в центре Москвы · кейс Pink Byte";
 const DESC =
@@ -47,7 +48,7 @@ const FACTS = [
 ];
 
 const Shot = ({ src, alt, w, h }: { src: string; alt: string; w: number; h: number }) => (
-  <img src={src} alt={alt} width={w} height={h} loading="lazy" decoding="async" className="h-auto w-full rounded-2xl border border-border shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--ink)_45%,transparent)]" />
+  <img {...pic(src, w < 800 ? SIZES.pair : SIZES.full)} alt={alt} width={w} height={h} loading="lazy" decoding="async" className="h-auto w-full rounded-2xl border border-border shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--ink)_45%,transparent)]" />
 );
 
 const Block = ({ src, alt, title, children }: { src: string; alt: string; title: string; children: React.ReactNode }) => (

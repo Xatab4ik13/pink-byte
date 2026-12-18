@@ -11,6 +11,7 @@ import duo1 from "@/assets/gortrans/gortrans-duo-01.webp.asset.json";
 import duo2 from "@/assets/gortrans/gortrans-duo-02.webp.asset.json";
 import logo from "@/assets/gortrans/gortrans-logo.webp.asset.json";
 import { GORTANS_BOT as BOT, GORTANS_TERM, GORTANS_FACTS as FACTS, GORTANS_METRICS as METRICS, GORTANS_BEFORE_AFTER as BEFORE_AFTER, GORTANS_FAQ as FAQ } from "@/components/pinkbyte/gortrans-data";
+import { pic } from "@/lib/responsive";
 
 const TITLE = "Кейс «Бюро находок»: Telegram Mini App для поиска забытых вещей в транспорте · Pink Byte";
 const DESC =
@@ -46,7 +47,7 @@ export const Route = createFileRoute("/portfolio_/gortrans")({
 });
 
 const Shot = ({ src, alt, w, h }: { src: string; alt: string; w: number; h: number }) => (
-  <img src={src} alt={alt} width={w} height={h} loading="lazy" decoding="async" className="mx-auto block h-auto w-full max-w-[480px] object-contain" />
+  <img {...pic(src, "(min-width: 768px) 480px, 92vw")} alt={alt} width={w} height={h} loading="lazy" decoding="async" className="mx-auto block h-auto w-full max-w-[480px] object-contain" />
 );
 
 const Block = ({ src, alt, title, w, h, children }: { src: string; alt: string; title: string; w: number; h: number; children: React.ReactNode }) => (
@@ -71,7 +72,7 @@ function GorTransCase() {
           <h1 className="mt-4 font-display font-extrabold"><span className="pb-service-title block">ГорТранс</span><span className="mt-3 block text-2xl leading-tight md:text-4xl">Telegram Mini App «Бюро находок» для поиска забытых вещей</span></h1>
           <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">Автобусы, троллейбусы и трамваи Калининграда. Пассажиры каждый день оставляют вещи в салоне, и раньше за ними звонили в бюро находок. Мы собрали приложение внутри Telegram за 2 недели: человек выбирает маршрут и дату поездки и видит находки с фотографиями. Точную дату помнят не все, поэтому приложение показывает вещи ещё и за 3-4 дня до и после.</p>
           <dl className="mt-8 grid gap-4 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4">
-            {FACTS.map((f) => <div key={f.k} className="min-w-0"><dt className="text-sm text-muted-foreground">{f.k}</dt><dd className="mt-1 flex items-center gap-3 font-semibold">{f.k === "Клиент" && <img src={logo.url} width={512} height={512} alt="Логотип АО «Калининград-ГорТранс»" className="size-12 shrink-0" />}<span>{f.v}</span></dd></div>)}
+            {FACTS.map((f) => <div key={f.k} className="min-w-0"><dt className="text-sm text-muted-foreground">{f.k}</dt><dd className="mt-1 flex items-center gap-3 font-semibold">{f.k === "Клиент" && <img {...pic(logo.url, "48px")} width={512} height={512} alt="Логотип АО «Калининград-ГорТранс»" className="size-12 shrink-0" />}<span>{f.v}</span></dd></div>)}
           </dl>
           <dl className="mt-8 grid gap-px overflow-hidden rounded-[1.75rem] bg-ink text-ink-foreground sm:grid-cols-3">
             {METRICS.map((m) => <div key={m.v} className="flex flex-col-reverse justify-end bg-ink p-7 md:p-9">

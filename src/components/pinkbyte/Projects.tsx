@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,10 @@ import nikitsky from "@/assets/slide-nikitsky.webp.asset.json";
 import chinar from "@/assets/slide-chinar.webp.asset.json";
 import gold from "@/assets/slide-gold.webp.asset.json";
 import { Reveal, btn } from "./primitives";
+import { pic } from "@/lib/responsive";
+
+const SLIDE_SIZES = "(min-width: 1280px) 1088px, (min-width: 640px) 85vw, 97vw";
+const withIndex = (set: ReadonlySet<number>, ...indexes: number[]) => (indexes.every((index) => set.has(index)) ? set : new Set([...set, ...indexes]));
 
 export const SLIDES = [
   { src: citymebel.url, title: "CityMebel", desc: "Интернет-витрина мебельной фабрики", to: "/portfolio/citymebel" },
@@ -18,6 +22,15 @@ export const SLIDES = [
 
 export function Projects({ title, text }: { title?: ReactNode; text?: string } = {}) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const section = useRef<HTMLElement>(null);
+  // Pictures load in order: the first slide as the section comes near, its neighbours once the slider is about
+  // to be seen and the active picture has arrived, the others when the visitor moves on. Boundary clones reuse a picture only after its original has loaded.
+  const [wanted, setWanted] = useState<ReadonlySet<number>>(() => new Set());
+  const [loaded, setLoaded] = useState<ReadonlySet<number>>(() => new Set());
+  // The slide picture already on screen backs the enlarged original while that one loads.
+  const [preview, setPreview] = useState("");
+  // The original is requested only once the visitor enlarges a picture.
+  const [zoomed, setZoomed] = useState(false);
   const [position, setPosition] = useState(1);
   const [animate, setAnimate] = useState(true);
   const moving = useRef(false);
@@ -29,7 +42,9 @@ export function Projects({ title, text }: { title?: ReactNode; text?: string } =
   const swiped = useRef(false);
   const n = SLIDES.length;
   const i = (((position + queued - 1) % n) + n) % n;
+  const around = (index: number) => [index - 1, index, index + 1].map((value) => ((value % n) + n) % n);
   const go = (d: number) => {
+    setWanted((set) => withIndex(set, ...around(i + d)));
     if (moving.current) { pending.current = d; setQueued(d); return; }
     moving.current = true;
     setPosition((v) => v + d);
@@ -48,12 +63,29 @@ export function Projects({ title, text }: { title?: ReactNode; text?: string } =
       if (next !== null) go(next);
     }));
   };
+  useEffect(() => {
+    const node = section.current;
+    if (!node) return;
+    const first = node.querySelector<HTMLImageElement>("img[data-slide='0']");
+    if (first?.complete && first.naturalWidth > 0) setLoaded((set) => withIndex(set, 0));
+    if (typeof IntersectionObserver === "undefined") { setWanted(new Set(SLIDES.map((_, index) => index))); return; }
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      setWanted((set) => withIndex(set, 0));
+      observer.disconnect();
+    }, { rootMargin: "200px 0px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (wanted.has(i) && loaded.has(i)) setWanted((set) => withIndex(set, ...around(i)));
+  }, [i, wanted, loaded]);
   const cur = SLIDES[i] ?? SLIDES[0];
   if (!cur) return null;
   const frames = [SLIDES[n - 1], ...SLIDES, SLIDES[0]].filter((s) => s !== undefined);
 
   return (
-    <section id="projects" aria-labelledby="projects-title" className="container-pb pb-projects scroll-mt-6 pt-24 md:pt-28">
+    <section ref={section} id="projects" aria-labelledby="projects-title" className="container-pb pb-projects scroll-mt-6 pt-24 md:pt-28">
       {title ? (
         <Reveal className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <h2 id="projects-title" className="font-display text-[36px] font-extrabold leading-[1.05] md:text-[56px]">{title}</h2>
@@ -93,21 +125,44 @@ export function Projects({ title, text }: { title?: ReactNode; text?: string } =
           <div className="pb-project-track flex" style={{ transform: `translate3d(${-position * 100}%,0,0)`, transition: animate ? undefined : "none" }} onTransitionEnd={(e) => {
             if (e.target === e.currentTarget && e.propertyName === "transform") finish();
           }}>
-          {frames.map((s, k) => (
+          {frames.map((s, k) => {
+            const index = (((k - 1) % n) + n) % n;
+            const clone = k === 0 || k === n + 1;
+            // The first slide is in the page from the start and loads as the section comes near.
+            const first = k === 1;
+            const show = first || (wanted.has(index) && (!clone || loaded.has(index)));
+            return (
               <div
                 key={`${s.src}-${k}`}
                 aria-hidden={k !== position}
                 className="min-w-0 w-full shrink-0"
               >
-                <img src={s.src} alt={`${s.title}, слайд проекта`} width={1600} height={900} loading="eager" decoding="async" draggable={false} className="block aspect-video w-full object-contain" />
+                <img
+                  {...(show ? pic(s.src, SLIDE_SIZES) : {})}
+                  alt={show ? `${s.title}, слайд проекта` : ""}
+                  width={1600}
+                  height={900}
+                  loading={first ? "lazy" : undefined}
+                  decoding="async"
+                  draggable={false}
+                  data-slide={clone ? undefined : index}
+                  onLoad={clone ? undefined : () => setLoaded((set) => withIndex(set, index))}
+                  className="block aspect-video w-full object-contain"
+                />
               </div>
-          ))}
+            );
+          })}
           </div>
           {/* One stable control over the rail: the picture enlarges, swipes still reach the container. */}
           <button
             type="button"
             aria-label={`Увеличить изображение: ${cur.title}`}
-            onClick={() => { if (swiped.current) { swiped.current = false; return; } dialog.current?.showModal(); }}
+            onClick={() => {
+              if (swiped.current) { swiped.current = false; return; }
+              setPreview(section.current?.querySelector<HTMLImageElement>(`img[data-slide='${i}']`)?.currentSrc ?? "");
+              setZoomed(true);
+              dialog.current?.showModal();
+            }}
             className="absolute inset-0 cursor-zoom-in rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-primary"
           />
         </div>
@@ -134,7 +189,7 @@ export function Projects({ title, text }: { title?: ReactNode; text?: string } =
         className="m-auto w-[min(1100px,94vw)] overflow-hidden rounded-[1.75rem] bg-ink p-0 text-ink-foreground backdrop:bg-ink/80"
       >
         <div className="relative">
-          <img src={cur.src} alt={`${cur.title}, увеличенный вид`} width={1600} height={900} className="block w-full" />
+                    <img src={zoomed ? cur.src : undefined} alt={`${cur.title}, увеличенный вид`} width={1600} height={900} decoding="async" className="block w-full bg-cover" style={preview ? { backgroundImage: `url("${preview}")` } : undefined} />
           <Button variant="secondary" size="icon" type="button" autoFocus aria-label="Закрыть" onClick={() => dialog.current?.close()} className="absolute right-4 top-4 rounded-full">
             <X className="size-5" />
           </Button>

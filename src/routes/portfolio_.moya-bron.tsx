@@ -15,6 +15,7 @@ import filters from "@/assets/bron-filters.webp.asset.json";
 import panels from "@/assets/app-booking-panels.webp.asset.json";
 import m1 from "@/assets/bron-mobile-1.webp.asset.json";
 import m2 from "@/assets/bron-mobile-2.webp.asset.json";
+import { pic, SIZES } from "@/lib/responsive";
 
 const TITLE = "Моя Бронь: приложение и сайт бронирования отелей · кейс Pink Byte";
 const DESC =
@@ -49,7 +50,7 @@ const FACTS = [
 ];
 
 const Shot = ({ src, alt, w, h }: { src: string; alt: string; w: number; h: number }) => (
-  <img src={src} alt={alt} width={w} height={h} loading="lazy" decoding="async" className="h-auto w-full rounded-2xl border border-border shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--ink)_45%,transparent)]" />
+  <img {...pic(src, w < 800 ? SIZES.pair : SIZES.full)} alt={alt} width={w} height={h} loading="lazy" decoding="async" className="h-auto w-full rounded-2xl border border-border shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--ink)_45%,transparent)]" />
 );
 
 const Block = ({ src, alt, title, w = 1440, h = 900, children }: { src: string; alt: string; title: string; w?: number; h?: number; children: React.ReactNode }) => (

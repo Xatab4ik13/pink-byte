@@ -4,6 +4,7 @@ import { Contact, Footer } from "@/components/pinkbyte/Closing";
 import { BlogCard } from "@/components/pinkbyte/BlogCard";
 import { breadcrumbsLd, pageUrl, shareImage } from "@/lib/seo";
 import { formatPostDate, postBySlug, readingMinutes, relatedPosts } from "@/components/pinkbyte/blog-data";
+import { pic, SIZES } from "@/lib/responsive";
 
 export const Route = createFileRoute("/blog_/$slug")({
   loader: ({ params }) => {
@@ -47,7 +48,7 @@ function BlogArticle() {
           <h1 className="mt-5 max-w-5xl break-words font-display text-3xl font-extrabold leading-tight md:text-5xl lg:text-6xl">{post.title}</h1>
           <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">{post.description}</p>
           <p className="mt-4 text-sm text-muted-foreground">Автор: студия Pink Byte</p>
-          <figure className="mt-8"><img src={post.cover} alt={post.coverAlt} width={1200} height={800} decoding="async" fetchPriority="high" className="aspect-[3/2] max-h-[560px] w-full rounded-lg object-cover" /><figcaption className="mt-2 text-xs text-muted-foreground">Редакционная иллюстрация</figcaption></figure>
+          <figure className="mt-8"><img {...pic(post.cover, SIZES.full)} alt={post.coverAlt} width={1200} height={800} decoding="async" fetchPriority="high" className="aspect-[3/2] max-h-[560px] w-full rounded-lg object-cover" /><figcaption className="mt-2 text-xs text-muted-foreground">Редакционная иллюстрация</figcaption></figure>
         </header>
         <div className="container-pb mt-10 grid gap-10 lg:grid-cols-[240px_minmax(0,760px)] lg:gap-16">
           <nav aria-label="Содержание статьи" className="self-start border-y border-border py-5 lg:sticky lg:top-8">

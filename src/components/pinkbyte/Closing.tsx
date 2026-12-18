@@ -6,6 +6,7 @@ import { Logo, NAV, Reveal, SERVICE_LINKS, btn } from "./primitives";
 import { CHANNELS, COMPANY_SHORT, EMAIL, INN, OGRNIP, PHONE_HREF, PHONE_LABEL } from "./company-data";
 import { useOpenBrief } from "./brief-context";
 import { navigationTarget } from "./navigation-model";
+import { pic } from "@/lib/responsive";
 
 export function Contact({ title, text, buttonLabel }: { title?: React.ReactNode; text?: string; buttonLabel?: string } = {}) {
   const openBrief = useOpenBrief();
@@ -15,7 +16,7 @@ export function Contact({ title, text, buttonLabel }: { title?: React.ReactNode;
         <div className="relative order-2 px-6 pt-2 md:order-1 md:px-10 md:pt-10">
           <div aria-hidden className="pb-contact-seat" />
           <img
-            src={robotBrief}
+            {...pic(robotBrief, "(min-width: 768px) 440px, 62vw")}
             alt="Робот Pink Byte сидит на нижней кромке блока, ноги свисают вниз"
             width={768}
             height={832}
@@ -45,7 +46,7 @@ export function Footer() {
       <div className="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-border py-12 lg:grid-cols-[1.3fr_1fr_1fr_1.3fr] lg:gap-8">
         <div className="col-span-2 lg:col-span-1">
           <Link to="/" aria-label="Pink Byte, на главную">
-            <Logo tone="dark" className="w-32" />
+            <Logo tone="dark" className="w-32" lazy />
           </Link>
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted-foreground">
             Студия разработки сайтов, CRM-систем и мобильных приложений. Работаем с заказчиками по всей России.
@@ -75,7 +76,7 @@ export function Footer() {
           <a href={`mailto:${EMAIL}`} className="mt-1 block text-sm text-foreground/75 hover:text-foreground">{EMAIL}</a>
           <ul className="mt-5 flex gap-3" aria-label="Мессенджеры и почта">
             {CHANNELS.map((c) => {
-              const img = <img src={c.icon.url} alt="" width={44} height={44} loading="lazy" decoding="async" className="size-11 object-contain" />;
+              const img = <img {...pic(c.icon.url, "44px")} alt="" width={44} height={44} loading="lazy" decoding="async" className="size-11 object-contain" />;
               return (
                 <li key={c.name}>
                   {c.href

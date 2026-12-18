@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { Header } from "./Hero";
 import { Footer } from "./Closing";
 import { btn } from "./primitives";
+import { pic } from "@/lib/responsive";
 
 export function NotFoundPage() {
   return (
@@ -29,7 +30,7 @@ export function NotFoundPage() {
               </div>
             </div>
             <img
-              src={robotBrief}
+              {...pic(robotBrief, "(min-width: 1024px) 500px, (min-width: 768px) 380px, 320px")}
               alt="Робот Pink Byte"
               width={768}
               height={832}

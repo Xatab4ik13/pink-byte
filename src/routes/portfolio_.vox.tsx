@@ -14,6 +14,7 @@ import mHome from "@/assets/vox/vox-mobile-home.webp.asset.json";
 import mCatalog from "@/assets/vox/vox-mobile-catalog.webp.asset.json";
 import logo from "@/assets/vox/vox-logo.webp.asset.json";
 import { VOX_SITE as SITE, VOX_INSTAGRAM as INSTAGRAM, VOX_TERM as TERM, VOX_FACTS as FACTS, VOX_METRICS as METRICS, VOX_BEFORE_AFTER as BEFORE_AFTER, VOX_FAQ as FAQ } from "@/components/pinkbyte/vox-data";
+import { pic, SIZES } from "@/lib/responsive";
 
 const TITLE = "Кейс VOX: интернет-магазин бренда женской одежды · Pink Byte";
 const DESC =
@@ -49,7 +50,7 @@ export const Route = createFileRoute("/portfolio_/vox")({
 });
 
 const Shot = ({ src, alt, w, h, className }: { src: string; alt: string; w: number; h: number; className?: string }) => (
-  <img src={src} alt={alt} width={w} height={h} loading="lazy" decoding="async" className={cn("h-auto w-full drop-shadow-[0_28px_56px_color-mix(in_oklab,var(--ink)_26%,transparent)]", className)} />
+  <img {...pic(src, w < 800 ? SIZES.pair : SIZES.full)} alt={alt} width={w} height={h} loading="lazy" decoding="async" className={cn("h-auto w-full drop-shadow-[0_28px_56px_color-mix(in_oklab,var(--ink)_26%,transparent)]", className)} />
 );
 
 const Block = ({ src, alt, title, w, h, children }: { src: string; alt: string; title: string; w: number; h: number; children: React.ReactNode }) => (
@@ -74,7 +75,7 @@ function VoxCase() {
           <h1 className="mt-4 font-display font-extrabold"><span className="pb-service-title block">VOX</span><span className="mt-3 block text-2xl leading-tight md:text-4xl">Интернет-магазин бренда женской одежды</span></h1>
           <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">Российский бренд дизайнерской одежды с собственным производством. До магазина весь путь проходил в переписке: человек писал в директ, спрашивал цену и наличие, ждал ответа. За 2-3 недели мы собрали магазин, где вещь видно целиком, а заказ оформляется без переписки.</p>
           <dl className="mt-8 grid gap-4 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4">
-            {FACTS.map((f) => <div key={f.k} className="min-w-0"><dt className="text-sm text-muted-foreground">{f.k}</dt><dd className="mt-1 flex items-center gap-3 font-semibold">{f.k === "Клиент" && <img src={logo.url} width={480} height={141} alt="Логотип бренда VOX" className="h-9 w-auto shrink-0" />}<span>{f.v}</span></dd></div>)}
+            {FACTS.map((f) => <div key={f.k} className="min-w-0"><dt className="text-sm text-muted-foreground">{f.k}</dt><dd className="mt-1 flex items-center gap-3 font-semibold">{f.k === "Клиент" && <img {...pic(logo.url, "123px")} width={480} height={141} alt="Логотип бренда VOX" className="h-9 w-auto shrink-0" />}<span>{f.v}</span></dd></div>)}
           </dl>
           <dl className="mt-8 grid gap-px overflow-hidden rounded-[1.75rem] bg-ink text-ink-foreground sm:grid-cols-3">
             {METRICS.map((m) => <div key={m.v} className="flex flex-col-reverse justify-end bg-ink p-7 md:p-9">

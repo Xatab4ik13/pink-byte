@@ -11,6 +11,7 @@ import { CHANNELS, PHONE_HREF, PHONE_LABEL } from "./company-data";
 import { useOpenBrief } from "./brief-context";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { navigationActive, navigationTarget } from "./navigation-model";
+import { pic } from "@/lib/responsive";
 
 /* The clean base has no baked-in eyes. Only emissive RGBA eye pixels move. */
 const EYES = [
@@ -22,6 +23,9 @@ export function Header({ tone = "dark" }: { tone?: "dark" | "light" }) {
   const light = tone === "light";
   const openBrief = useOpenBrief();
   const [open, setOpen] = useState(false);
+  // Pictures inside the closed mobile menu wait for the first touch of its button.
+  const [menuUsed, setMenuUsed] = useState(false);
+  const menuPic = (url: string, sizes: string) => (menuUsed ? pic(url, sizes) : {});
   const [servicesOpen, setServicesOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const [stuck, setStuck] = useState(false);
@@ -74,7 +78,7 @@ export function Header({ tone = "dark" }: { tone?: "dark" | "light" }) {
                       {n.children.map((c) => (
                         <DropdownMenuItem key={c.href} asChild className={`cursor-pointer rounded-md p-3 ${light ? "focus:bg-muted focus:text-foreground" : "focus:bg-ink-border focus:text-ink-foreground"}`}>
                           <Link to={c.href} className="flex min-h-16 items-center gap-4 text-sm font-semibold">
-                            <img src={c.image} width={48} height={48} alt="" className="h-12 w-12 shrink-0 object-contain" />
+                            <img {...pic(c.image, "48px")} width={48} height={48} alt="" decoding="async" className="h-12 w-12 shrink-0 object-contain" />
                             <span>{c.label}</span>
                           </Link>
                         </DropdownMenuItem>
@@ -100,7 +104,8 @@ export function Header({ tone = "dark" }: { tone?: "dark" | "light" }) {
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label="Открыть меню"
-          onClick={() => setOpen(true)}
+          onPointerDown={() => setMenuUsed(true)}
+          onClick={() => { setMenuUsed(true); setOpen(true); }}
         >
           <Menu className="size-9" strokeWidth={2.4} />
         </button>
@@ -111,7 +116,8 @@ export function Header({ tone = "dark" }: { tone?: "dark" | "light" }) {
           aria-expanded={false}
           aria-controls="mobile-menu"
           aria-label="Открыть меню"
-          onClick={() => setOpen(true)}
+          onPointerDown={() => setMenuUsed(true)}
+          onClick={() => { setMenuUsed(true); setOpen(true); }}
         >
           <Menu className="size-9" strokeWidth={2.4} />
         </button>
@@ -139,7 +145,7 @@ export function Header({ tone = "dark" }: { tone?: "dark" | "light" }) {
                       <ul id="mobile-services" className="overflow-hidden">
                         {n.children.map((c) => <li key={c.href} className="border-t border-ink-border first:border-t-0">
                           <Link to={c.href} onClick={() => { setOpen(false); setServicesOpen(false); }} className="flex min-h-16 items-center gap-4 py-2 pl-5 text-[15px] font-semibold">
-                            <img src={c.image} alt="" width={48} height={48} className="h-12 w-12 shrink-0 object-contain" />
+                            <img {...menuPic(c.image, "48px")} alt="" width={48} height={48} decoding="async" className="h-12 w-12 shrink-0 object-contain" />
                             <span>{c.label}</span>
                           </Link>
                         </li>)}
@@ -159,7 +165,7 @@ export function Header({ tone = "dark" }: { tone?: "dark" | "light" }) {
               </a>
               <ul className="pb-drawer-channels" aria-label="Мессенджеры и почта">
                 {CHANNELS.map((c) => {
-                  const img = <img src={c.icon.url} alt="" width={40} height={40} loading="lazy" decoding="async" className="size-10 object-contain" />;
+                  const img = <img {...menuPic(c.icon.url, "40px")} alt="" width={40} height={40} decoding="async" className="size-10 object-contain" />;
                   return (
                     <li key={c.name}>
                       {c.href
@@ -172,7 +178,7 @@ export function Header({ tone = "dark" }: { tone?: "dark" | "light" }) {
             </div>
           </div>
           <div className="pb-drawer-foot">
-            <img src={robotSeated} alt="" width={768} height={832} loading="lazy" decoding="async" className="pb-drawer-robot" />
+            <img {...menuPic(robotSeated, "140px")} alt="" width={768} height={832} decoding="async" className="pb-drawer-robot" />
             <Button onClick={() => { setOpen(false); openBrief(); }} className={`${btn.lime} relative z-10 ml-auto h-12 px-6`}>
               Обсудить проект
             </Button>
@@ -212,7 +218,7 @@ export function Hero() {
         </div>
         <div className="pointer-events-none absolute bottom-0 right-4 w-[clamp(200px,24vw,240px)] translate-y-[14%] lg:w-[clamp(270px,25vw,360px)]">
           <img
-            src={robotLeanSrc}
+            {...pic(robotLeanSrc, "(min-width: 1024px) 360px, 240px")}
             alt="Хромированный робот Pink Byte облокотился на край экрана"
             width={900}
             height={862}

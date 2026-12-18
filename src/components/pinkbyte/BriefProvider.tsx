@@ -1,9 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import robot from "@/assets/robot-brief-seated.webp";
-import { BriefContext } from "./brief-context";
+import { BriefContext, BRIEF_ROBOT_SIZES } from "./brief-context";
 import { briefPreset, type BriefPreset } from "./brief-quiz-model";
 import { reachGoal } from "@/lib/metrika";
 import { recoverFromStaleChunk } from "@/lib/chunk-recovery";
+import { pic } from "@/lib/responsive";
 
 const loadDialog = () => import("./BriefDialog");
 const BriefDialog = lazy(loadDialog);
@@ -43,10 +44,14 @@ export function BriefProvider({ children }: { children: ReactNode }) {
     // Warm the dialog after the first paint, not in the site's critical imports.
     const moduleTimer = window.setTimeout(() => { void loadDialog().catch(() => {}); }, 1500);
     const imageTimer = window.setTimeout(() => {
+      // The same candidate the dialog will show, so the warm-up never fetches a second copy.
       const image = new Image();
-      image.src = robot;
+      const { sizes, srcSet, src } = pic(robot, BRIEF_ROBOT_SIZES);
+      image.fetchPriority = "low";
+      if (sizes && srcSet) { image.sizes = sizes; image.srcset = srcSet; }
+      image.src = src;
       void image.decode?.().catch(() => {});
-    }, 300);
+    }, 1500);
     return () => {
       window.clearTimeout(moduleTimer);
       window.clearTimeout(imageTimer);

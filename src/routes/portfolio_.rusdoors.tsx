@@ -13,6 +13,7 @@ import product from "@/assets/rusdoors/rusdoors-product.webp.asset.json";
 import mHome from "@/assets/rusdoors/rusdoors-mobile-home.webp.asset.json";
 import mCatalog from "@/assets/rusdoors/rusdoors-mobile-catalog.webp.asset.json";
 import logo from "@/assets/rusdoors/rusdoors-logo.webp.asset.json";
+import { pic, SIZES } from "@/lib/responsive";
 import {
   RUSDOORS_SITE as SITE,
   RUSDOORS_TERM as TERM,
@@ -56,7 +57,7 @@ export const Route = createFileRoute("/portfolio_/rusdoors")({
 });
 
 const Shot = ({ src, alt, w, h, className }: { src: string; alt: string; w: number; h: number; className?: string }) => (
-  <img src={src} alt={alt} width={w} height={h} loading="lazy" decoding="async" className={cn("h-auto w-full drop-shadow-[0_28px_56px_color-mix(in_oklab,var(--ink)_26%,transparent)]", className)} />
+  <img {...pic(src, w < 800 ? SIZES.pair : SIZES.full)} alt={alt} width={w} height={h} loading="lazy" decoding="async" className={cn("h-auto w-full drop-shadow-[0_28px_56px_color-mix(in_oklab,var(--ink)_26%,transparent)]", className)} />
 );
 
 const Block = ({ src, alt, title, w, h, children }: { src: string; alt: string; title: string; w: number; h: number; children: React.ReactNode }) => (
@@ -88,7 +89,7 @@ function RusdoorsCase() {
           <h1 className="mt-4 font-display font-extrabold"><span className="pb-service-title block">RusDoors</span><span className="mt-3 block text-2xl leading-tight md:text-4xl">Интернет-магазин дверей с парсером поставщиков</span></h1>
           <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">Магазин дверей в Москве. До нас продажи шли только офлайн: человек приезжал в салон, выбирал и покупал. Мы сделали магазин, где дверь видно целиком, цена и наличие не зависят от того, успел ли кто-то посмотреть прайс поставщика, а заказ оформляется без звонка.</p>
           <dl className="mt-8 grid gap-4 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4">
-            {FACTS.map((f) => <div key={f.k} className="min-w-0"><dt className="text-sm text-muted-foreground">{f.k}</dt><dd className="mt-1 flex items-center gap-3 font-semibold">{f.k === "Клиент" && <img src={logo.url} width={480} height={189} alt="Логотип магазина дверей RusDoors" className="h-9 w-auto shrink-0" />}<span>{f.v}</span></dd></div>)}
+            {FACTS.map((f) => <div key={f.k} className="min-w-0"><dt className="text-sm text-muted-foreground">{f.k}</dt><dd className="mt-1 flex items-center gap-3 font-semibold">{f.k === "Клиент" && <img {...pic(logo.url, "91px")} width={480} height={189} alt="Логотип магазина дверей RusDoors" className="h-9 w-auto shrink-0" />}<span>{f.v}</span></dd></div>)}
           </dl>
           <dl className="mt-8 grid gap-px overflow-hidden rounded-[1.75rem] bg-ink text-ink-foreground sm:grid-cols-3">
             {METRICS.map((m) => <div key={m.v} className="flex flex-col-reverse justify-end bg-ink p-7 md:p-9">

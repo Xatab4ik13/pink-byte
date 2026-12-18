@@ -15,6 +15,8 @@ import {
 } from "./brief-quiz-model";
 import { reachGoal } from "@/lib/metrika";
 import { setUnsavedWork } from "@/lib/chunk-recovery";
+import { pic } from "@/lib/responsive";
+import { BRIEF_ROBOT_SIZES } from "./brief-context";
 
 type Props = {
   open: boolean;
@@ -92,7 +94,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
         onCloseAutoFocus={(event) => { if (onCloseFocus) { event.preventDefault(); onCloseFocus(); } }}
       >
         <div className="pb-brief-robot pointer-events-none absolute z-20" aria-label="Робот Pink Byte сидит на нижней кромке, ноги свисают наружу">
-          <img src={robot} alt="" width={768} height={832} className="block h-auto w-full" />
+          <img {...pic(robot, BRIEF_ROBOT_SIZES)} alt="" width={768} height={832} decoding="async" className="block h-auto w-full" />
           <span key={`mouth-${step}`} className="pb-brief-mouth" />
         </div>
         <div className="pb-brief-layout">
@@ -112,7 +114,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
           </aside>
           <div className="pb-brief-main flex min-h-0 flex-1 flex-col">
             <div className="flex shrink-0 items-center gap-2.5 border-b border-border pb-4 pr-10">
-              <span className="pb-agent-mark" aria-hidden="true"><img src={mark.url} alt="" width={28} height={28} /></span>
+              <span className="pb-agent-mark" aria-hidden="true"><img {...pic(mark.url, "28px")} alt="" width={28} height={28} /></span>
               <span className="text-sm font-semibold text-foreground">{done ? "Контакты для связи" : "Расскажите о проекте"}</span>
               {!sent && <span className="ml-auto shrink-0 text-xs text-muted-foreground">{position.current} / {position.total}</span>}
             </div>

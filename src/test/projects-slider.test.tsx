@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { Projects, SLIDES } from "@/components/pinkbyte/Projects";
@@ -97,5 +97,39 @@ describe("project slider", () => {
     fireEvent.click(zoom);
     expect(targets()).toEqual(["/portfolio/nikitsky-6"]);
     expect(showModal).not.toHaveBeenCalled();
+  });
+  // Frames in the rail: clone of the last slide, the four slides, clone of the first one.
+  const frames = () => [...document.querySelectorAll<HTMLImageElement>(".pb-project-track img")];
+  const fetched = () => frames().map((image) => (image.getAttribute("src") ? 1 : 0)).join("");
+  const arrive = (index: number) => { const image = frames()[index]; if (image) fireEvent.load(image); };
+
+  it("loads the first slide alone, then its neighbours, and reuses a picture for a clone only after it has loaded", () => {
+    let near: (() => void) | undefined;
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback: (entries: Array<{ isIntersecting: boolean }>) => void) { near = () => callback([{ isIntersecting: true }]); }
+      observe() {} unobserve() {} disconnect() {}
+    });
+    render(<Projects />);
+    expect(fetched()).toBe("010000");
+    expect(frames()[1]).toHaveAttribute("loading", "lazy");
+    expect(frames()[1]?.getAttribute("srcset")).toContain("480w");
+    act(() => near?.());
+    arrive(1);
+    // Neighbours of the first slide: the second and the last one. The clone of the first slide reuses
+    // the loaded picture; the clone of the last one waits for its original.
+    expect(fetched()).toBe("011011");
+    arrive(4);
+    expect(fetched()).toBe("111011");
+    next();
+    expect(fetched()).toBe("111111");
+  });
+
+  it("keeps the full-size original for the enlarged view and does not fetch it before that", () => {
+    render(<Projects />);
+    const enlarged = screen.getByAltText("CityMebel, увеличенный вид");
+    expect(enlarged).not.toHaveAttribute("src");
+    fireEvent.click(screen.getByRole("button", { name: /Увеличить изображение/ }));
+    expect(enlarged).toHaveAttribute("src", SLIDES[0].src);
+    expect(enlarged).not.toHaveAttribute("srcset");
   });
 });

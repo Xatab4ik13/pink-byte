@@ -12,6 +12,7 @@ import schedule from "@/assets/chinar-schedule.webp.asset.json";
 import reviews from "@/assets/chinar-reviews.webp.asset.json";
 import mHome from "@/assets/chinar-mobile-home.webp.asset.json";
 import mSchedule from "@/assets/chinar-mobile-schedule.webp.asset.json";
+import { pic, SIZES } from "@/lib/responsive";
 
 const TITLE = "CHINAR: сайт центра китайского языка · кейс Pink Byte";
 const DESC =
@@ -46,7 +47,7 @@ const FACTS = [
 ];
 
 const Shot = ({ src, alt, w, h }: { src: string; alt: string; w: number; h: number }) => (
-  <img src={src} alt={alt} width={w} height={h} loading="lazy" decoding="async" className="h-auto w-full rounded-2xl border border-border shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--ink)_45%,transparent)]" />
+  <img {...pic(src, w < 800 ? SIZES.pair : SIZES.full)} alt={alt} width={w} height={h} loading="lazy" decoding="async" className="h-auto w-full rounded-2xl border border-border shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--ink)_45%,transparent)]" />
 );
 
 function ChinarCase() {

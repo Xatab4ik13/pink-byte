@@ -14,6 +14,7 @@ import admin from "@/assets/app-admin-panel.webp.asset.json";
 import stores from "@/assets/app-stores.webp.asset.json";
 import cost from "@/assets/shop-cost-panel.webp.asset.json";
 import mobileCost from "@/assets/shop-m-price.webp.asset.json";
+import { pic, SIZES } from "@/lib/responsive";
 
 const PRICE = `От ${new Intl.NumberFormat("ru-RU").format(APP_OFFER.priceFrom)} ₽`;
 const TITLE = "Разработка мобильных приложений на заказ от 150 000 ₽ · Pink Byte";
@@ -75,7 +76,7 @@ function AppPage() {
           </div>
         </div>
         <figure className="mt-6 md:mt-8">
-          <img src={phones.url} width={1151} height={963} alt="Два смартфона с интерфейсом онлайн-записи: каталог услуг и выбор даты" fetchPriority="high" decoding="async" className="mx-auto h-auto w-full max-w-[820px] [mask-image:radial-gradient(ellipse_70%_72%_at_50%_48%,#000_60%,transparent_100%)]" />
+          <img {...pic(phones.url, "(min-width: 900px) 820px, 92vw")} width={1151} height={963} alt="Два смартфона с интерфейсом онлайн-записи: каталог услуг и выбор даты" fetchPriority="high" decoding="async" className="mx-auto h-auto w-full max-w-[820px] [mask-image:radial-gradient(ellipse_70%_72%_at_50%_48%,#000_60%,transparent_100%)]" />
         </figure>
       </section>
 
@@ -89,7 +90,7 @@ function AppPage() {
             <p className="max-w-sm text-base text-muted-foreground">Поиск отеля, выбор номера и оплата в приложении.</p>
           </div>
         </Reveal>
-        <img src={booking.url} width={1443} height={879} loading="lazy" decoding="async" alt="Экраны приложения Моя Бронь: поиск и фильтры, карточка отеля, бронирование и оплата" className="mt-8 h-auto w-full" />
+        <img {...pic(booking.url, SIZES.full)} width={1443} height={879} loading="lazy" decoding="async" alt="Экраны приложения Моя Бронь: поиск и фильтры, карточка отеля, бронирование и оплата" className="mt-8 h-auto w-full" />
         <div className="mt-3 hidden grid-cols-3 text-center text-sm text-muted-foreground md:grid">
           <span>Поиск и фильтры</span>
           <span>Карточка отеля</span>
@@ -113,7 +114,7 @@ function AppPage() {
             {APP_INCLUDED.map((i) => <li key={i.title} className="border-b border-border py-4 first:pt-0 last:border-0 md:py-6"><h3 className="text-lg font-bold md:text-2xl">{i.title}</h3><p className="mt-1 text-sm text-muted-foreground md:text-base">{i.text}</p></li>)}
           </ul>
           <figure className="relative order-1 flex flex-col lg:order-none lg:min-h-[42rem]">
-            <img src={admin.url} width={1083} height={985} loading="lazy" decoding="async" alt="Объёмная панель управления пользователями, уведомлений и прав доступа" className="pb-shop-products-img h-auto w-full" />
+            <img {...pic(admin.url, SIZES.panel)} width={1083} height={985} loading="lazy" decoding="async" alt="Объёмная панель управления пользователями, уведомлений и прав доступа" className="pb-shop-products-img h-auto w-full" />
           </figure>
         </div>
       </section>
@@ -121,7 +122,7 @@ function AppPage() {
       <section className="container-pb pt-16 md:pt-20" aria-labelledby="app-stores-title">
         <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-10">
           <h2 id="app-stores-title" className="font-display text-3xl font-extrabold leading-[0.95] tracking-[-0.04em] md:text-6xl">Публикация в магазинах приложений</h2>
-          <img src={stores.url} width={1600} height={468} loading="lazy" decoding="async" alt="App Store, Google Play и RuStore" className="h-auto w-full" />
+          <img {...pic(stores.url, "(min-width: 1280px) 696px, (min-width: 1024px) 53vw, 92vw")} width={1600} height={468} loading="lazy" decoding="async" alt="App Store, Google Play и RuStore" className="h-auto w-full" />
           <div className="lg:col-start-2">
             <p className="text-sm text-muted-foreground md:text-base">Подготовим приложение и отправим на проверку через ваши аккаунты разработчика. Публикация в согласованных магазинах входит в стоимость.</p>
             <p className="mt-4 rounded-2xl border border-border px-5 py-3 text-sm text-muted-foreground">Нет аккаунтов? Поможем с регистрацией и оформлением по отдельной договорённости.</p>
@@ -131,8 +132,8 @@ function AppPage() {
 
       <section className="container-pb pt-12 md:pt-16" aria-labelledby="app-price-title">
         <div className="relative overflow-hidden rounded-[2rem] bg-ink text-ink-foreground">
-          <img src={mobileCost.url} width={760} height={1710} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full md:hidden" />
-          <img src={cost.url} width={1800} height={631} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-right md:block" />
+          <img {...pic(mobileCost.url, SIZES.phone)} width={760} height={1710} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full md:hidden" />
+          <img {...pic(cost.url, SIZES.full)} width={1800} height={631} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-right md:block" />
           <div className="relative grid gap-8 p-6 md:gap-10 md:p-12 lg:grid-cols-[1fr_1.5fr] lg:pr-[16%]">
             <div>
               <h2 id="app-price-title" className="font-display pr-16 text-[2.1rem] font-extrabold leading-[0.95] tracking-[-0.04em] md:pr-0 md:text-6xl">Сколько стоит разработка</h2>

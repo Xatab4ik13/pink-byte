@@ -13,6 +13,7 @@ import stats from "@/assets/ctx-stats.webp.asset.json";
 import automoto from "@/assets/ctx-automoto.webp.asset.json";
 import cost from "@/assets/shop-cost-panel.webp.asset.json";
 import mobileCost from "@/assets/shop-m-price.webp.asset.json";
+import { pic, SIZES } from "@/lib/responsive";
 
 const PRICE = "от 20 000 ₽";
 const TITLE = "Контекстная реклама в Яндекс Директе от 20 000 ₽ · Pink Byte";
@@ -85,7 +86,7 @@ function ContextPage() {
           </div>
         </div>
         <figure className="mt-6 md:mt-4">
-          <img src={hero.url} width={1800} height={773} alt="Серебряный мегафон и поисковое объявление «Доставка цветов» по запросу «Букет с доставкой»" fetchPriority="high" decoding="async" className="mx-auto h-auto w-full" />
+          <img {...pic(hero.url, SIZES.full)} width={1800} height={773} alt="Серебряный мегафон и поисковое объявление «Доставка цветов» по запросу «Букет с доставкой»" fetchPriority="high" decoding="async" className="mx-auto h-auto w-full" />
         </figure>
       </section>
 
@@ -99,7 +100,7 @@ function ContextPage() {
             <p className="mt-4 text-base text-muted-foreground md:text-lg">Собрали запросы по услугам, изучили конкурентов и запустили рекламу в Яндекс Директе. На сайте обновили кнопки записи, добавили чат и квиз.</p>
             <a href="https://automotospb.ru/" target="_blank" rel="noreferrer" className="mt-5 inline-block text-lg underline underline-offset-4">automotospb.ru</a>
           </div>
-          <img src={automoto.url} width={1200} height={779} loading="lazy" decoding="async" alt="Сайт сети автосервисов «Автомото» в Санкт-Петербурге" className="h-auto w-full" />
+          <img {...pic(automoto.url, SIZES.split)} width={1200} height={779} loading="lazy" decoding="async" alt="Сайт сети автосервисов «Автомото» в Санкт-Петербурге" className="h-auto w-full" />
         </div>
         <div className="mt-8 rounded-3xl border border-border p-6 md:p-8">
           <h3 className="text-xl font-bold md:text-2xl">Итоги за два года по всем каналам</h3>
@@ -114,7 +115,7 @@ function ContextPage() {
         <div className="mt-12">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">СТО «Автомото»</p>
           <h3 className="font-display mt-1 text-3xl font-extrabold md:text-5xl">Статистика Яндекс Директа</h3>
-          <div className="mt-5"><img src={stats.url} width={1284} height={305} loading="lazy" decoding="async" alt="Статистика Яндекс Директа: расход 229 991,46 ₽, CPC 39,92, показы 581 427, клики 5 762, CTR 0,99%, отказы 19,03%" className="h-auto w-full" /></div>
+          <div className="mt-5"><img {...pic(stats.url, SIZES.full)} width={1284} height={305} loading="lazy" decoding="async" alt="Статистика Яндекс Директа: расход 229 991,46 ₽, CPC 39,92, показы 581 427, клики 5 762, CTR 0,99%, отказы 19,03%" className="h-auto w-full" /></div>
         </div>
       </section>
 
@@ -126,14 +127,14 @@ function ContextPage() {
               {INCLUDED.map((i) => <li key={i.title} className="border-b border-border py-4 last:border-0"><h3 className="text-lg font-bold md:text-xl">{i.title}</h3><p className="mt-1 text-sm text-muted-foreground md:text-base">{i.text}</p></li>)}
             </ul>
           </div>
-          <img src={cards.url} width={1100} height={840} loading="lazy" decoding="async" alt="Стеклянные карточки с переключателями «Запросы» и «География»" className="h-auto w-full" />
+          <img {...pic(cards.url, SIZES.split)} width={1100} height={840} loading="lazy" decoding="async" alt="Стеклянные карточки с переключателями «Запросы» и «География»" className="h-auto w-full" />
         </div>
       </section>
 
       <section className="container-pb pt-12 md:pt-16" aria-labelledby="ctx-price-title">
         <div className="relative overflow-hidden rounded-[2rem] bg-ink text-ink-foreground">
-          <img src={mobileCost.url} width={760} height={1710} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full md:hidden" />
-          <img src={cost.url} width={1800} height={631} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-right md:block" />
+          <img {...pic(mobileCost.url, SIZES.phone)} width={760} height={1710} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full md:hidden" />
+          <img {...pic(cost.url, SIZES.full)} width={1800} height={631} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-right md:block" />
           <div className="relative p-6 md:p-12 md:pr-[40%]">
             <h2 id="ctx-price-title" className="font-display text-3xl font-extrabold md:text-4xl">Стоимость настройки рекламы</h2>
             <p className="font-display mt-3 text-5xl font-extrabold text-primary md:text-7xl">{PRICE}</p>

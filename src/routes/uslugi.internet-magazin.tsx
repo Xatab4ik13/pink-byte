@@ -15,6 +15,7 @@ import mCatalog from "@/assets/shop-m-catalog.webp.asset.json";
 import mCart from "@/assets/shop-m-cart.webp.asset.json";
 import mForm from "@/assets/shop-m-form.webp.asset.json";
 import mPrice from "@/assets/shop-m-price.webp.asset.json";
+import { pic, SIZES } from "@/lib/responsive";
 
 const TITLE = "Разработка интернет-магазина от 60 000 ₽ · Pink Byte";
 const DESC =
@@ -94,7 +95,7 @@ function ShopPage() {
             </div>
           </div>
           <figure className="mt-8 md:mt-10">
-            <img src={heroDevices.url} width={1600} height={850} alt="Планшет и смартфон с демонстрационным каталогом мебели и оформлением заказа" fetchPriority="high" decoding="async" className="pb-shop-hero-devices mx-auto h-auto w-full max-w-[1200px]" />
+            <img {...pic(heroDevices.url, SIZES.bleed)} width={1600} height={850} alt="Планшет и смартфон с демонстрационным каталогом мебели и оформлением заказа" fetchPriority="high" decoding="async" className="pb-shop-hero-devices mx-auto h-auto w-full max-w-[1200px]" />
           </figure>
         </section>
 
@@ -108,15 +109,15 @@ function ShopPage() {
           <div className="mt-6 grid gap-6 md:hidden">
             <figure>
               <figcaption className="mb-2 text-base font-bold">Каталог и карточка товара</figcaption>
-              <img src={mCatalog.url} width={691} height={1517} loading="lazy" decoding="async" alt="Brionilux: каталог рамок и карточка товара" className="mx-auto h-auto w-full max-w-md" />
+              <img {...pic(mCatalog.url, SIZES.phone)} width={691} height={1517} loading="lazy" decoding="async" alt="Brionilux: каталог рамок и карточка товара" className="mx-auto h-auto w-full max-w-md" />
             </figure>
             <figure>
               <figcaption><span className="block text-base font-bold">Корзина</span><span className="text-sm text-muted-foreground">Товары и количество.</span></figcaption>
-              <img src={mCart.url} width={800} height={374} loading="lazy" decoding="async" alt="Корзина Brionilux с рамкой G Plast" className="mt-2 h-auto w-full" />
+              <img {...pic(mCart.url, SIZES.phone)} width={800} height={374} loading="lazy" decoding="async" alt="Корзина Brionilux с рамкой G Plast" className="mt-2 h-auto w-full" />
             </figure>
             <figure>
               <figcaption><span className="block text-base font-bold">Оформление без регистрации</span><span className="text-sm text-muted-foreground">Доставку и оплату уточнит менеджер.</span></figcaption>
-              <img src={mForm.url} width={800} height={220} loading="lazy" decoding="async" alt="Форма контактных данных для оформления заказа" className="mt-2 h-auto w-full" />
+              <img {...pic(mForm.url, SIZES.phone)} width={800} height={220} loading="lazy" decoding="async" alt="Форма контактных данных для оформления заказа" className="mt-2 h-auto w-full" />
             </figure>
             <Button asChild className="h-auto w-full rounded-full bg-foreground py-4 text-base font-semibold text-background hover:bg-foreground/90">
               <Link to="/portfolio/brionilux" preload="intent">Подробнее о проекте</Link>
@@ -124,7 +125,7 @@ function ShopPage() {
             <a href="https://brionilux.ru/" target="_blank" rel="noreferrer" className="-mt-2 flex min-h-11 items-center justify-center text-base font-semibold underline underline-offset-4">Перейти на сайт</a>
           </div>
           <div className="relative mt-8 hidden md:block">
-            <img src={brionilux.url} width={1448} height={1024} loading="lazy" decoding="async" alt="Brionilux: каталог рамок, карточка товара, корзина и оформление заказа без регистрации" className="h-auto w-full" />
+            <img {...pic(brionilux.url, SIZES.full)} width={1448} height={1024} loading="lazy" decoding="async" alt="Brionilux: каталог рамок, карточка товара, корзина и оформление заказа без регистрации" className="h-auto w-full" />
             <Button asChild className={`${btn.paper} bg-background text-foreground border border-foreground/70 shadow-[0_14px_30px_-16px_color-mix(in_oklab,var(--ink)_55%,transparent)] hover:bg-background mt-6 h-auto px-12 py-4 text-lg`}>
               <Link to="/portfolio/brionilux" preload="intent">Подробнее о проекте</Link>
             </Button>
@@ -148,15 +149,15 @@ function ShopPage() {
               ))}
             </ul>
             <figure className="relative order-1 flex flex-col lg:order-none lg:min-h-[42rem]">
-              <img src={products.url} width={943} height={796} loading="lazy" decoding="async" alt="Объёмные стеклянные панели управления товарами" className="h-auto w-full pb-shop-products-img" />
+              <img {...pic(products.url, SIZES.panel)} width={943} height={796} loading="lazy" decoding="async" alt="Объёмные стеклянные панели управления товарами" className="h-auto w-full pb-shop-products-img" />
             </figure>
           </div>
         </section>
 
         <section className="container-pb pt-12 md:pt-16" aria-labelledby="price-title">
           <div className="relative overflow-hidden rounded-[2rem] bg-ink text-ink-foreground">
-            <img src={mPrice.url} width={760} height={1710} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full md:hidden" />
-            <img src={costPanel.url} width={1800} height={631} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-right md:block" />
+            <img {...pic(mPrice.url, SIZES.phone)} width={760} height={1710} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full md:hidden" />
+            <img {...pic(costPanel.url, SIZES.full)} width={1800} height={631} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-right md:block" />
             <div className="relative grid gap-8 p-6 md:gap-10 md:p-12 lg:grid-cols-[1fr_1.5fr] lg:pr-[16%]">
               <div>
                 <h2 id="price-title" className="font-display pr-16 text-[2.1rem] md:pr-0 font-extrabold leading-[0.95] tracking-[-0.04em] md:text-6xl">Сколько стоит разработка</h2>

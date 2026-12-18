@@ -19,6 +19,7 @@ import aquarius from "@/assets/aquarius/aquarius-site-desktop.webp.asset.json";
 import gortrans from "@/assets/gortrans/gortrans-cover.webp.asset.json";
 import vox from "@/assets/vox/vox-site-desktop.webp.asset.json";
 import rusdoors from "@/assets/rusdoors/rusdoors-site-desktop.webp.asset.json";
+import { pic, SIZES } from "@/lib/responsive";
 
 const TITLE = "Портфолио Pink Byte · сайты и приложения, которые мы разработали";
 const DESC =
@@ -81,7 +82,7 @@ function PortfolioPage() {
             <p className="mt-5 text-2xl font-semibold leading-tight md:text-4xl">Сайты и приложения, которые мы разработали.</p>
             <p className="mt-4 max-w-md text-lg text-muted-foreground">В каждом кейсе: задача, интерфейсы и выполненная работа.</p>
           </div>
-          <img src={folio.url} alt="Папка с макетами сайтов и приложений" width={1200} height={845} fetchPriority="high" decoding="async" className="w-full lg:-mr-8 lg:max-w-none lg:w-[calc(100%_+_2rem)]" />
+          <img {...pic(folio.url, "(min-width: 1280px) 749px, (min-width: 1024px) 53vw, 92vw")} alt="Папка с макетами сайтов и приложений" width={1200} height={845} fetchPriority="high" decoding="async" className="w-full lg:-mr-8 lg:max-w-none lg:w-[calc(100%_+_2rem)]" />
         </div>
 
         <div role="tablist" aria-label="Категории проектов" className="mt-10 flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none]">
@@ -98,7 +99,7 @@ function PortfolioPage() {
             <Reveal key={w.title} className="min-w-0">
               <article>
                 <button type="button" onClick={() => open(w)} className="block w-full overflow-hidden rounded-2xl bg-ink" aria-label={`${w.title}, увеличить`}>
-                  <img src={w.src} alt={`${w.title}: ${w.desc}`} loading="lazy" decoding="async" className={cn("aspect-video w-full", w.src === conc.url || w.src === bron.url ? "object-contain" : "object-cover", " transition-transform duration-500 hover:scale-[1.02]")} />
+                  <img {...pic(w.src, SIZES.half)} alt={`${w.title}: ${w.desc}`} width={1600} height={900} loading="lazy" decoding="async" className={cn("aspect-video w-full", w.src === conc.url || w.src === bron.url ? "object-contain" : "object-cover", " transition-transform duration-500 hover:scale-[1.02]")} />
                 </button>
                 <div className="mt-4 flex items-start justify-between gap-4">
                   <div>
@@ -123,7 +124,7 @@ function PortfolioPage() {
     <dialog ref={dialog} aria-label={view?.title} onClick={(e) => e.target === dialog.current && dialog.current?.close()}
       className="m-auto w-[min(1100px,94vw)] overflow-hidden rounded-[1.75rem] bg-ink p-0 backdrop:bg-ink/80">
       {view && <div className="relative">
-        <img src={view.src} alt={`${view.title}, увеличенный вид`} className="block w-full" />
+        <img src={view.src} alt={`${view.title}, увеличенный вид`} decoding="async" className="block w-full" />
         <Button variant="secondary" size="icon" type="button" aria-label="Закрыть" onClick={() => dialog.current?.close()} className="absolute right-4 top-4 rounded-full"><X className="size-5" /></Button>
       </div>}
     </dialog>

@@ -12,6 +12,7 @@ import handoff from "@/assets/about-handoff.webp.asset.json";
 import ivan from "@/assets/team/ivan-salkutsan.webp.asset.json";
 import alexander from "@/assets/team/alexander-derevnin.webp.asset.json";
 import andrey from "@/assets/team/andrey-khodotovich.webp.asset.json";
+import { pic, srcSet, SIZES } from "@/lib/responsive";
 
 const TITLE = "О компании Pink Byte · студия разработки сайтов и приложений";
 const DESC =
@@ -118,8 +119,8 @@ function AboutPage() {
           </div>
         </div>
         <picture className="block">
-          <source media="(max-width: 767px)" srcSet={teamMobile.url} width={960} height={960} />
-          <img src={team.url} width={1920} height={720} alt="Надпись Pink Byte из рабочих инструментов с лаймовыми акцентами" fetchPriority="high" decoding="async" className="relative -mb-[clamp(3.5rem,9vw,8rem)] mt-10 block h-auto w-full rounded-3xl object-cover shadow-2xl" />
+          <source media="(max-width: 767px)" srcSet={srcSet(teamMobile.url) ?? teamMobile.url} sizes={SIZES.phone} width={960} height={960} />
+          <img {...pic(team.url, SIZES.full)} width={1920} height={720} alt="Надпись Pink Byte из рабочих инструментов с лаймовыми акцентами" fetchPriority="high" decoding="async" className="relative -mb-[clamp(3.5rem,9vw,8rem)] mt-10 block h-auto w-full rounded-3xl object-cover shadow-2xl" />
         </picture>
       </section>
     </div>
@@ -162,7 +163,7 @@ function AboutPage() {
         <ul className="mt-10 grid gap-x-8 gap-y-12 border-b border-border pb-12 md:grid-cols-3">
           {LEADERS.map((person) => (
             <li key={person.name} className="min-w-0">
-              <img src={person.image.url} width={768} height={960} alt={person.name} loading="lazy" decoding="async" className="block h-auto w-full rounded-2xl" />
+              <img {...pic(person.image.url, SIZES.third)} width={768} height={960} alt={person.name} loading="lazy" decoding="async" className="block h-auto w-full rounded-2xl" />
               <h3 className="mt-6 text-2xl font-bold leading-tight"><span className="block">{person.surname}</span><span className="block">{person.givenName}</span></h3>
               <p className="mt-3 min-h-12 text-base font-semibold leading-6">{person.role}</p>
               <p className="mt-3 text-base leading-relaxed text-muted-foreground">{person.text}</p>
@@ -190,7 +191,7 @@ function AboutPage() {
       <section className="container-pb pt-14 md:pt-20" aria-labelledby="ratings-title">
         <Reveal><h2 id="ratings-title" className="font-display text-4xl font-extrabold leading-[1.02] md:text-6xl">Репутация с подтверждением.</h2></Reveal>
         <div className="mt-8 grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:items-center">
-          <img src={award.url} width={900} height={896} alt="Серебряная награда на каменном постаменте" loading="lazy" decoding="async" className="mx-auto h-auto w-full max-w-sm" />
+          <img {...pic(award.url, "(min-width: 768px) 384px, 92vw")} width={900} height={896} alt="Серебряная награда на каменном постаменте" loading="lazy" decoding="async" className="mx-auto h-auto w-full max-w-sm" />
           <ul className="divide-y divide-border border-y border-border">
             {RATINGS.map((r) => <li key={r} className="py-3 text-base">{r}</li>)}
           </ul>
@@ -205,7 +206,7 @@ function AboutPage() {
             <h2 id="handoff-title" className="font-display text-3xl font-extrabold leading-[1.02] md:text-5xl">Передаём проект.<br />Помогаем начать работу.</h2>
             <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground md:text-lg">Вы получаете исходный код и обучение работе с готовым продуктом. В течение месяца исправляем ошибки и вносим небольшие правки, которые могли остаться незамеченными при приёмке.</p>
           </div>
-          <img src={handoff.url} width={1200} height={800} alt="Три панели: исходный код, обучение и поддержка" loading="lazy" decoding="async" className="-mx-4 h-auto w-[calc(100%+2rem)] max-w-none md:-my-6 md:-mr-10 md:ml-0 md:w-[calc(100%+2.5rem)] md:scale-110" />
+          <img {...pic(handoff.url, "(min-width: 1280px) 723px, (min-width: 768px) 55vw, 92vw")} width={1200} height={800} alt="Три панели: исходный код, обучение и поддержка" loading="lazy" decoding="async" className="-mx-4 h-auto w-[calc(100%+2rem)] max-w-none md:-my-6 md:-mr-10 md:ml-0 md:w-[calc(100%+2.5rem)] md:scale-110" />
         </div>
       </section>
 

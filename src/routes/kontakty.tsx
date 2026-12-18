@@ -18,6 +18,7 @@ import { useOpenBrief } from "@/components/pinkbyte/brief-context";
 import { CHANNELS, EMAIL, PHONE_HREF, PHONE_LABEL, REQUISITES } from "@/components/pinkbyte/company-data";
 import { cn } from "@/lib/utils";
 import bubbles from "@/assets/contacts-bubbles-v2.webp.asset.json";
+import { pic } from "@/lib/responsive";
 
 const TITLE = "Контакты Pink Byte · сайты, CRM и приложения под заказ";
 const DESC =
@@ -79,7 +80,7 @@ function ContactsPage() {
           </div>
           <div className="relative mx-auto w-full md:w-[92%]">
             <img
-              src={bubbles.url}
+              {...pic(bubbles.url, "(min-width: 1280px) 507px, (min-width: 1024px) 39vw, 92vw")}
               alt="Два объёмных речевых пузыря: тёмный с тремя лаймовыми точками и светлый с двумя строками"
               width={1280}
               height={875}
@@ -108,7 +109,7 @@ function ContactsPage() {
         <ul className="mt-10 grid grid-cols-2 gap-y-10 lg:mt-14 lg:grid-cols-4 lg:gap-y-0">
           {CHANNELS.map((channel, index) => {
             const icon = (
-              <img src={channel.icon.url} width={128} height={128} alt="" loading="lazy" decoding="async" className="h-24 w-24 object-contain md:h-28 md:w-28" />
+              <img {...pic(channel.icon.url, "112px")} width={128} height={128} alt="" loading="lazy" decoding="async" className="h-24 w-24 object-contain md:h-28 md:w-28" />
             );
             return (
               <li key={channel.name} className={cn("flex flex-col items-center px-3 text-center", index > 0 && "lg:border-l lg:border-border")}>

@@ -14,6 +14,7 @@ import crm from "@/assets/aquarius/aquarius-crm-schedule.webp.asset.json";
 import r1 from "@/assets/aquarius/aquarius-rustore-1.webp.asset.json";
 import r2 from "@/assets/aquarius/aquarius-rustore-2.webp.asset.json";
 import r3 from "@/assets/aquarius/aquarius-rustore-3.webp.asset.json";
+import { pic, SIZES } from "@/lib/responsive";
 
 const TITLE = "Кейс автомойки Aquarius: сайт, приложение и CRM для автомойки · Pink Byte";
 const DESC =
@@ -79,7 +80,7 @@ export const Route = createFileRoute("/portfolio_/aquarius")({
 });
 
 const Shot = ({ src, alt, w, h, className }: { src: string; alt: string; w: number; h: number; className?: string }) => (
-  <img src={src} alt={alt} width={w} height={h} loading="lazy" decoding="async" className={cn("h-auto w-full rounded-2xl border border-border shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--ink)_45%,transparent)]", className)} />
+  <img {...pic(src, w < 800 ? SIZES.pair : SIZES.full)} alt={alt} width={w} height={h} loading="lazy" decoding="async" className={cn("h-auto w-full rounded-2xl border border-border shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--ink)_45%,transparent)]", className)} />
 );
 
 const Block = ({ src, alt, title, w, h, children }: { src: string; alt: string; title: string; w: number; h: number; children: React.ReactNode }) => (
@@ -131,7 +132,7 @@ function AquariusCase() {
         <section className="container-pb mt-16">
           <Reveal>
             <div className="grid grid-cols-3 gap-3 rounded-[1.75rem] bg-ink p-4 sm:gap-6 sm:p-8 md:px-16 md:py-12">
-              {[r1, r2, r3].map((r, i) => <img key={r.url} src={r.url} width={1080} height={1920} loading="lazy" decoding="async" alt={["Главный экран приложения Aquarius с бонусной картой", "Запись на мойку в приложении Aquarius", "Экран приложения Aquarius"][i]} className="h-auto w-full rounded-xl md:rounded-2xl" />)}
+              {[r1, r2, r3].map((r, i) => <img key={r.url} {...pic(r.url, "(min-width: 1280px) 341px, 25vw")} width={1080} height={1920} loading="lazy" decoding="async" alt={["Главный экран приложения Aquarius с бонусной картой", "Запись на мойку в приложении Aquarius", "Экран приложения Aquarius"][i]} className="h-auto w-full rounded-xl md:rounded-2xl" />)}
             </div>
           </Reveal>
           <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
@@ -151,7 +152,7 @@ function AquariusCase() {
             <h2 className="mt-12 font-display text-3xl font-extrabold md:text-5xl">Карточка в Яндекс Картах</h2>
             <p className="mt-6 text-lg leading-relaxed text-muted-foreground">Многие ищут мойку прямо в Навигаторе, по дороге. Мы заполнили карточку целиком: услуги с ценами, фото, онлайн-запись, схема заезда и акция на первую мойку. Раньше с неё не приходили заявки, теперь она приводит клиентов. Рейтинг 4,8.</p>
           </div>
-          <Reveal><img src={iphones.url} width={900} height={822} loading="lazy" decoding="async" alt="Приложение Aquarius на двух iPhone: главный экран и бонусная карта" className="mx-auto h-auto w-full max-w-[560px]" /></Reveal>
+          <Reveal><img {...pic(iphones.url, "(min-width: 768px) 560px, 92vw")} width={900} height={822} loading="lazy" decoding="async" alt="Приложение Aquarius на двух iPhone: главный экран и бонусная карта" className="mx-auto h-auto w-full max-w-[560px]" /></Reveal>
         </section>
 
         <section className="container-pb mt-20">
