@@ -198,8 +198,8 @@ export function Hero() {
   return (
     <div id="top" className="relative z-10 bg-ink text-ink-foreground">
       <Header />
-      <section className="container-pb relative pb-44 pt-12 md:pb-[10.75rem] md:pt-16">
-        <div className="grid gap-10 lg:grid-cols-[1fr_340px] lg:gap-8">
+      <section className="pb-hero-first container-pb relative pb-44 pt-12 md:pb-[10.75rem] md:pt-16">
+        <div className="pb-hero-grid grid gap-10 lg:grid-cols-[1fr_340px] lg:gap-8">
           <div>
             <h1 className="display text-[clamp(2.6rem,7.5vw,7rem)] lg:text-[96px] xl:text-[112px] 2xl:text-[128px]">
               <span className="block">Сложное</span>
@@ -208,9 +208,9 @@ export function Hero() {
             </h1>
           </div>
           <div className="relative z-10 max-w-[340px] text-ink-foreground lg:pt-1">
-            <p className="text-lg leading-[1.35] md:text-xl">Проектируем и разрабатываем сайты, веб-сервисы и CRM для бизнеса. От интерфейса до запуска и поддержки.</p>
+            <p className="pb-hero-lead text-lg leading-[1.35] md:text-xl">Проектируем и разрабатываем сайты, веб-сервисы и CRM для бизнеса. От интерфейса до запуска и поддержки.</p>
             {/* The header button is hidden on phones and tablets, so the first screen gets its own. */}
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 lg:hidden">
+            <div className="pb-hero-actions mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 lg:hidden">
               <HeroCta />
               <Link to="/portfolio" preload="intent" className="flex min-h-11 items-center text-base font-semibold underline underline-offset-4">Смотреть работы</Link>
             </div>

@@ -10,6 +10,8 @@ const STATUS: Record<ConsentState, string> = {
   denied: "Сейчас аналитические cookies отклонены.",
 };
 const BUTTON = "h-11 flex-1 rounded-full px-5 text-sm font-bold focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-ink";
+const LIME = `${BUTTON} bg-primary text-primary-foreground hover:bg-primary`;
+const PAPER = `${BUTTON} bg-ink-foreground text-ink hover:bg-ink-foreground`;
 
 /**
  * Choice of analytics cookies: a small card that never blocks the page. It is rendered only in the browser,
@@ -18,6 +20,8 @@ const BUTTON = "h-11 flex-1 rounded-full px-5 text-sm font-bold focus-visible:ri
 export function CookieConsent() {
   const [state, setState] = useState<ConsentState | null>(null);
   const [settings, setSettings] = useState(false);
+  // The browser refused to keep the choice: it is applied, and the visitor is told it lasts for this tab only.
+  const [unsaved, setUnsaved] = useState(false);
   const card = useRef<HTMLElement>(null);
   const opener = useRef<HTMLElement | null>(null);
 
@@ -33,11 +37,11 @@ export function CookieConsent() {
     return () => { stopConsent(); stopSettings(); };
   }, []);
 
-  // Opened from the footer: the card takes focus so keyboard and screen reader users land on it.
-  useEffect(() => { if (settings) card.current?.focus(); }, [settings]);
+  // Opened from the footer or left open with a notice: the card takes focus so keyboard and screen reader users land on it.
+  useEffect(() => { if (settings || unsaved) card.current?.focus(); }, [settings, unsaved]);
 
   const hiddenPage = useRouterState({ select: (router) => isPrivatePath(router.location.pathname) });
-  const shown = !hiddenPage && state !== null && (state === "unset" || settings);
+  const shown = !hiddenPage && state !== null && (state === "unset" || settings || unsaved);
   // The page gets room below the footer equal to the card, so the card never hides the last links.
   useEffect(() => {
     const element = card.current;
@@ -54,14 +58,17 @@ export function CookieConsent() {
 
   const close = () => {
     setSettings(false);
+    setUnsaved(false);
     opener.current?.focus();
     opener.current = null;
   };
   const choose = (choice: "granted" | "denied") => {
-    saveConsent(choice);
+    const kept = saveConsent(choice);
     setState(choice);
-    close();
+    if (kept) close();
+    else { setSettings(false); setUnsaved(true); }
   };
+  const changing = state !== "unset" && !unsaved;
 
   return (
     <section
@@ -72,18 +79,30 @@ export function CookieConsent() {
       onKeyDown={(event) => { if (event.key === "Escape" && state !== "unset") close(); }}
       className="pb-cookie pb-no-print"
     >
-      <h2 id="pb-cookie-title" className="text-base font-bold leading-snug">Используем cookies</h2>
-      <p id="pb-cookie-text" className="mt-2 text-sm leading-relaxed text-ink-muted">
-        Мы используем cookies, чтобы сделать сайт удобнее, анализировать посещаемость и улучшать наши услуги. Вы можете выбрать, разрешить ли использование аналитических cookies.
-      </p>
-      {state !== "unset" && <p role="status" className="mt-2 text-sm font-semibold">{STATUS[state]}</p>}
-      <Link to="/cookies" className="pb-tap mt-2 inline-block text-sm font-semibold text-ink-foreground underline underline-offset-4 hover:no-underline">Подробнее о cookies</Link>
-      <div className="mt-4 flex gap-3">
-        <Button type="button" onClick={() => choose("granted")} className={`${BUTTON} bg-primary text-primary-foreground hover:bg-primary`}>Принять</Button>
-        <Button type="button" onClick={() => choose("denied")} className={`${BUTTON} bg-ink-foreground text-ink hover:bg-ink-foreground`}>Отклонить</Button>
+      <div className="pb-cookie-copy">
+        <h2 id="pb-cookie-title" className="pb-cookie-title">Используем cookies</h2>
+        {unsaved ? (
+          <p id="pb-cookie-text" role="status" className="pb-cookie-text">
+            {state === "granted" ? "Аналитика включена" : "Аналитика отключена"}, но браузер не дал сохранить выбор. Он действует, пока открыта эта вкладка.
+          </p>
+        ) : (
+          <p id="pb-cookie-text" className="pb-cookie-text">
+            С вашего согласия мы анализируем посещаемость, чтобы сделать сайт удобнее.{" "}
+            <Link to="/cookies" className="pb-cookie-link">Подробнее о cookies</Link>
+          </p>
+        )}
+        {changing && <p role="status" className="pb-cookie-status">{STATUS[state]}</p>}
       </div>
-      {state !== "unset" && (
-        <Button type="button" variant="ghost" onClick={close} className="mt-2 h-9 w-full rounded-full text-sm font-semibold text-ink-muted hover:bg-transparent hover:text-ink-foreground">Закрыть без изменений</Button>
+      {unsaved ? (
+        <div className="pb-cookie-actions"><Button type="button" onClick={close} className={PAPER}>Понятно</Button></div>
+      ) : (
+        <div className="pb-cookie-actions">
+          <Button type="button" onClick={() => choose("granted")} className={LIME}>Принять</Button>
+          <Button type="button" onClick={() => choose("denied")} className={PAPER}>Отклонить</Button>
+        </div>
+      )}
+      {changing && (
+        <Button type="button" variant="ghost" onClick={close} className="pb-cookie-close h-11 w-full rounded-full text-sm font-semibold text-ink-muted hover:bg-transparent hover:text-ink-foreground">Закрыть без изменений</Button>
       )}
     </section>
   );

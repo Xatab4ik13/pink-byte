@@ -101,7 +101,8 @@ function RootComponent() {
     };
     apply();
     const stopConsent = onConsentChange(apply);
-    const stopViews = router.subscribe("onResolved", () => trackPage());
+    // Every finished navigation re-reads the choice, so an expired or withdrawn permission is applied before the view.
+    const stopViews = router.subscribe("onResolved", apply);
     const stopClicks = watchMessengerClicks();
     const stopChunks = watchStaleChunks(() => router.state.status === "pending");
     return () => { stopConsent(); stopViews(); stopClicks(); stopChunks(); };

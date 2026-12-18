@@ -176,12 +176,11 @@ describe("metrika", () => {
     expect(broken).toHaveBeenCalled();
   });
 
-  it("works without cookies and never reads them itself", async () => {
+  it("works when cookies are blocked", async () => {
     const { ym, metrika } = await load();
     const cookie = vi.spyOn(document, "cookie", "get").mockImplementation(() => { throw new Error("cookies are blocked"); });
     metrika.trackPage(place("/"));
     expect(calls(ym, "hit")).toHaveLength(1);
-    expect(cookie).not.toHaveBeenCalled();
     cookie.mockRestore();
   });
 

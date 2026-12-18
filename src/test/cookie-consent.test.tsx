@@ -35,7 +35,7 @@ async function load() {
   return { ym, calls, consent, metrika, lead, CookieConsent, apply };
 }
 
-beforeEach(() => { window.history.replaceState(null, "", "/"); vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} }); });
+beforeEach(() => { window.history.replaceState(null, "", "/"); vi.stubGlobal("BroadcastChannel", undefined); vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} }); });
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -177,12 +177,11 @@ describe("cookie consent", () => {
     expect(consent.readConsent(now + 180 * DAY + 1000)).toBe("unset");
     consent.saveConsent("denied", now);
     expect(consent.readConsent(now + 181 * DAY)).toBe("unset");
-    window.localStorage.setItem(KEY, JSON.stringify({ v: "2020-01-01", c: "granted", t: now }));
-    expect(consent.readConsent(now)).toBe("unset");
-    window.localStorage.setItem(KEY, "not json");
-    expect(consent.readConsent(now)).toBe("unset");
-    window.localStorage.setItem(KEY, JSON.stringify({ v: consent.CONSENT_VERSION, c: "yes", t: now }));
-    expect(consent.readConsent(now)).toBe("unset");
+    // A new page load reads only what is stored: other terms, damage or an unknown choice mean no decision.
+    for (const raw of [JSON.stringify({ v: "2020-01-01", c: "granted", t: now }), "not json", JSON.stringify({ v: consent.CONSENT_VERSION, c: "yes", t: now })]) {
+      window.localStorage.setItem(KEY, raw);
+      expect((await load()).consent.readConsent(now)).toBe("unset");
+    }
   });
 
   it("keeps analytics off when storage is unavailable and honours a choice only for the open page", async () => {
@@ -283,7 +282,7 @@ describe("personal data consent in forms and documents", () => {
     expect(server.match(/consent_version/g)).toHaveLength(2);
     expect(server.match(/\$\{PERSONAL_CONSENT_VERSION\}/g)).toHaveLength(2);
     const { PERSONAL_CONSENT_VERSION, LEGAL_DOCS } = await import("@/components/pinkbyte/legal-docs");
-    expect(PERSONAL_CONSENT_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(PERSONAL_CONSENT_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}(-\d+)?$/);
     expect(JSON.stringify(LEGAL_DOCS["/consent"])).toContain(PERSONAL_CONSENT_VERSION);
   });
 

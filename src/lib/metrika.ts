@@ -2,7 +2,7 @@
 // nothing on CRM, sign-in, previews or localhost, and nothing at all until the visitor allows analytics.
 // Every call is safe when the tag is blocked.
 import { CHANNELS } from "@/components/pinkbyte/company-data";
-import { analyticsAllowed } from "@/lib/cookie-consent";
+import { checkConsent } from "@/lib/cookie-consent";
 
 export const METRIKA_ID = 113930699;
 
@@ -17,9 +17,13 @@ const CHANNEL_GOALS: Record<string, string> = {
 };
 
 type Ym = (...args: unknown[]) => void;
+type Queue = Ym & { a?: unknown[]; l?: number };
 type Place = { hostname: string; pathname: string; search: string; origin: string };
 
 let started = false;
+// Our own queue function, in place until tag.js arrives; calls waiting in it are dropped when permission ends.
+let queue: Queue | null = null;
+let tagLoaded = false;
 let lastPath: string | null = null;
 let lastUrl = "";
 // Campaign markers of the entry page, kept in memory only: they name the source of the visit
@@ -85,19 +89,30 @@ function ym(): Ym | undefined {
   return (window as unknown as { ym?: Ym }).ym;
 }
 
+/**
+ * The one gate for every view and goal: permission is read again each time, so a choice that expired
+ * or was withdrawn in another tab stops the counter before anything else is sent.
+ */
+function permitted() {
+  if (checkConsent() === "granted") return true;
+  if (started) stopAnalytics();
+  return false;
+}
+
 function start(url: string, referrer: string) {
   if (started) return;
   started = true;
   flags()[OFF_FLAG] = false;
-  const w = window as unknown as { ym?: Ym & { a?: unknown[]; l?: number } };
+  const w = window as unknown as { ym?: Queue };
   if (!w.ym) {
-    const queue: Ym & { a?: unknown[]; l?: number } = (...args) => { (queue.a = queue.a ?? []).push(args); };
-    queue.l = Date.now();
-    w.ym = queue;
+    const waiting: Queue = (...args) => { (waiting.a = waiting.a ?? []).push(args); };
+    waiting.l = Date.now();
+    queue = w.ym = waiting;
     const script = document.createElement("script");
     script.async = true;
     // With ssr: true the tag accepts init only when it is loaded with the counter id in its address.
     script.src = `https://mc.yandex.ru/metrika/tag.js?id=${METRIKA_ID}`;
+    script.addEventListener("load", () => { tagLoaded = true; });
     document.head.appendChild(script);
   }
   // defer: views are sent by trackPage with a cleaned address, so there is no automatic one to double.
@@ -114,7 +129,7 @@ export function trackPage(place: Place = window.location) {
   if (typeof window === "undefined") return;
   noteEntry(place.search);
   // No permission: nothing is loaded, sent or queued for later.
-  if (!analyticsAllowed()) return;
+  if (!permitted()) return;
   if (place.pathname === lastPath) return;
   lastPath = place.pathname;
   if (!isTrackedPage(place.hostname, place.pathname)) {
@@ -139,8 +154,11 @@ export function trackPage(place: Place = window.location) {
 export function stopAnalytics() {
   if (typeof window === "undefined") return;
   flags()[OFF_FLAG] = true;
+  // The script may still be loading: its waiting init and view must not run when it arrives.
+  if (queue?.a) queue.a.length = 0;
   if (started) {
-    try { ym()?.(METRIKA_ID, "destruct"); } catch { /* the tag is blocked or broken */ }
+    // A counter that never came to life has nothing to stop: its queue was just emptied.
+    if (!queue || tagLoaded) { try { ym()?.(METRIKA_ID, "destruct"); } catch { /* the tag is blocked or broken */ } }
     started = false;
     lastPath = null;
     lastUrl = "";
@@ -168,7 +186,7 @@ function clearAnalyticsData() {
 }
 
 export function reachGoal(goal: string) {
-  if (typeof window === "undefined" || !started) return;
+  if (typeof window === "undefined" || !started || !permitted()) return;
   if (!isTrackedPage(window.location.hostname, window.location.pathname)) return;
   try { ym()?.(METRIKA_ID, "reachGoal", goal); } catch { /* ignore */ }
 }
