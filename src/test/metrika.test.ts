@@ -13,9 +13,14 @@ const calls = (ym: ReturnType<typeof vi.fn>, kind: string) => ym.mock.calls.filt
 const tagScripts = () => [...document.head.querySelectorAll<HTMLScriptElement>('script[src*="mc.yandex.ru"]')];
 const setReferrer = (value: string) => Object.defineProperty(document, "referrer", { value, configurable: true });
 
-beforeEach(() => { window.history.replaceState(null, "", "/"); });
+// These cases describe the counter itself, so the visitor has already allowed analytics; consent has its own tests.
+beforeEach(() => {
+  window.history.replaceState(null, "", "/");
+  window.localStorage.setItem("pb-cookie-consent", JSON.stringify({ v: "2026-12-18", c: "granted", t: Date.now() }));
+});
 afterEach(() => {
   vi.unstubAllGlobals();
+  window.localStorage.clear();
   tagScripts().forEach((script) => script.remove());
   delete (window as unknown as { ym?: unknown }).ym;
   delete (document as unknown as { referrer?: string }).referrer;

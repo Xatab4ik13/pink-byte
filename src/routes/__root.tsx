@@ -12,8 +12,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { BriefProvider } from "@/components/pinkbyte/BriefProvider";
-import { rememberLeadChannel } from "@/components/pinkbyte/lead-channel";
-import { trackPage, watchMessengerClicks } from "@/lib/metrika";
+import { forgetLeadChannel, rememberLeadChannel } from "@/components/pinkbyte/lead-channel";
+import { noteEntry, stopAnalytics, trackPage, watchMessengerClicks } from "@/lib/metrika";
+import { analyticsAllowed, onConsentChange } from "@/lib/cookie-consent";
+import { CookieConsent } from "@/components/pinkbyte/CookieConsent";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { isChunkLoadError, recoverFromStaleChunk, watchStaleChunks } from "@/lib/chunk-recovery";
 import { LoadErrorScreen } from "@/components/pinkbyte/LoadErrorScreen";
@@ -88,23 +90,28 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
-  useEffect(() => {
-    rememberLeadChannel(window.location.search);
-  }, []);
-
   const router = useRouter();
   useEffect(() => {
-    trackPage();
+    // The address the visit started with: its campaign marker is stored only once analytics is allowed.
+    const entry = window.location.search;
+    noteEntry(entry);
+    const apply = () => {
+      if (analyticsAllowed()) { rememberLeadChannel(entry); trackPage(); }
+      else { stopAnalytics(); forgetLeadChannel(); }
+    };
+    apply();
+    const stopConsent = onConsentChange(apply);
     const stopViews = router.subscribe("onResolved", () => trackPage());
     const stopClicks = watchMessengerClicks();
     const stopChunks = watchStaleChunks(() => router.state.status === "pending");
-    return () => { stopViews(); stopClicks(); stopChunks(); };
+    return () => { stopConsent(); stopViews(); stopClicks(); stopChunks(); };
   }, [router]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <TooltipProvider><BriefProvider><Outlet /></BriefProvider></TooltipProvider>
+      <CookieConsent />
     </QueryClientProvider>
   );
 }

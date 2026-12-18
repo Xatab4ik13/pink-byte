@@ -1,6 +1,8 @@
 // Yandex Metrica for the public site only: one counter, one view per real page change,
-// nothing on CRM, sign-in, previews or localhost. Every call is safe when the tag is blocked.
+// nothing on CRM, sign-in, previews or localhost, and nothing at all until the visitor allows analytics.
+// Every call is safe when the tag is blocked.
 import { CHANNELS } from "@/components/pinkbyte/company-data";
+import { analyticsAllowed } from "@/lib/cookie-consent";
 
 export const METRIKA_ID = 113930699;
 
@@ -20,6 +22,15 @@ type Place = { hostname: string; pathname: string; search: string; origin: strin
 let started = false;
 let lastPath: string | null = null;
 let lastUrl = "";
+// Campaign markers of the entry page, kept in memory only: they name the source of the visit
+// if the visitor allows analytics after moving to another page. No history of actions is collected.
+let entryQuery: string | null = null;
+// Yandex's documented switch: while true the counter sets no cookies and sends nothing.
+const OFF_FLAG = `disableYaCounter${METRIKA_ID}`;
+const flags = () => window as unknown as Record<string, unknown>;
+
+/** CRM, sign-in and API addresses: no analytics and no cookie card there. */
+export const isPrivatePath = (pathname: string) => PRIVATE_PATH.test(pathname);
 
 export function isTrackedPage(hostname: string, pathname: string) {
   return PUBLIC_HOST.test(hostname) && !PRIVATE_PATH.test(pathname);
@@ -33,6 +44,8 @@ export function cleanPageUrl(origin: string, pathname: string, search: string) {
   const query = kept.toString();
   return `${origin}${pathname}${query ? `?${query}` : ""}`;
 }
+
+const campaignQuery = (search: string) => cleanPageUrl("", "", search).replace(/^\?/, "");
 
 // Address of the page the visitor came from, without credentials, hash or any query value except campaign markers.
 export function cleanReferrer(referrer: string) {
@@ -75,6 +88,7 @@ function ym(): Ym | undefined {
 function start(url: string, referrer: string) {
   if (started) return;
   started = true;
+  flags()[OFF_FLAG] = false;
   const w = window as unknown as { ym?: Ym & { a?: unknown[]; l?: number } };
   if (!w.ym) {
     const queue: Ym & { a?: unknown[]; l?: number } = (...args) => { (queue.a = queue.a ?? []).push(args); };
@@ -90,22 +104,67 @@ function start(url: string, referrer: string) {
   w.ym(METRIKA_ID, "init", { ssr: true, defer: true, webvisor: true, clickmap: true, trackLinks: true, accurateTrackBounce: true, url, referrer });
 }
 
+/** Call once with the address the visit started at, before any navigation. */
+export function noteEntry(search: string) {
+  if (entryQuery === null) entryQuery = campaignQuery(search);
+}
+
 // Call on first render and after every finished navigation; repeats, hashes and query changes are ignored.
 export function trackPage(place: Place = window.location) {
-  if (typeof window === "undefined" || place.pathname === lastPath) return;
+  if (typeof window === "undefined") return;
+  noteEntry(place.search);
+  // No permission: nothing is loaded, sent or queued for later.
+  if (!analyticsAllowed()) return;
+  if (place.pathname === lastPath) return;
   lastPath = place.pathname;
   if (!isTrackedPage(place.hostname, place.pathname)) {
     // The session recorder cannot be stopped, so leaving the public site reloads the page without the tag.
     if (started) window.location.reload();
     return;
   }
-  const url = cleanPageUrl(place.origin, place.pathname, place.search);
+  let url = cleanPageUrl(place.origin, place.pathname, place.search);
+  if (!lastUrl && entryQuery && !url.includes("?")) url += `?${entryQuery}`;
   const referer = lastUrl || cleanReferrer(document.referrer);
   lastUrl = url;
   try {
     start(url, referer);
     ym()?.(METRIKA_ID, "hit", url, { referer });
   } catch { /* analytics never breaks the page */ }
+}
+
+/**
+ * Withdrawn or missing permission: stops the counter with Yandex's own `destruct`, switches it off for this page
+ * and removes the analytics data this site can reach. Cookies of other domains are left alone.
+ */
+export function stopAnalytics() {
+  if (typeof window === "undefined") return;
+  flags()[OFF_FLAG] = true;
+  if (started) {
+    try { ym()?.(METRIKA_ID, "destruct"); } catch { /* the tag is blocked or broken */ }
+    started = false;
+    lastPath = null;
+    lastUrl = "";
+  }
+  clearAnalyticsData();
+}
+
+function clearAnalyticsData() {
+  try {
+    const parts = window.location.hostname.split(".");
+    const domains = ["", ...parts.map((_, at) => `.${parts.slice(at).join(".")}`).filter((domain) => domain.includes(".", 1))];
+    for (const pair of document.cookie.split(";")) {
+      const name = pair.split("=")[0]?.trim() ?? "";
+      if (!name.startsWith("_ym")) continue;
+      for (const domain of domains) document.cookie = `${name}=; Max-Age=0; path=/${domain ? `; domain=${domain}` : ""}`;
+    }
+  } catch { /* cookies are unavailable */ }
+  for (const pick of [() => window.localStorage, () => window.sessionStorage]) {
+    try {
+      const store = pick();
+      const keys = Array.from({ length: store.length }, (_, at) => store.key(at) ?? "");
+      for (const key of keys) if (key.startsWith("_ym")) store.removeItem(key);
+    } catch { /* storage is unavailable */ }
+  }
 }
 
 export function reachGoal(goal: string) {

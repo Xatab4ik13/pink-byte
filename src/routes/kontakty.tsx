@@ -24,9 +24,6 @@ const TITLE = "Контакты Pink Byte · сайты, CRM и приложен
 const DESC =
   "Свяжитесь со студией Pink Byte в мессенджерах, по почте или через форму заявки. Разрабатываем корпоративные сайты, интернет-магазины, CRM-системы и мобильные приложения.";
 
-const CONSENT_TEXT =
-  "Разрешаю студии Pink Byte получить и хранить мои имя, контакты, описание задачи и приложенные материалы для оценки проекта и обратной связи. Согласие не распространяется на рекламные рассылки. Отозвать согласие можно в Telegram: @pinkbyt.";
-
 export const Route = createFileRoute("/kontakty")({
   head: () => ({
     meta: [
@@ -259,12 +256,14 @@ function ContactsPage() {
                   className="mt-0.5 rounded"
                 />
                 <div className="min-w-0 text-xs leading-relaxed text-muted-foreground">
-                  <label htmlFor="contacts-consent" className="cursor-pointer">Согласен на обработку персональных данных</label>
-                  <details className="mt-1">
-                    <summary className="cursor-pointer text-foreground underline underline-offset-4">Политика конфиденциальности</summary>
-                    <p className="mt-2">{CONSENT_TEXT}</p>
-                  </details>
-                </div>
+                <label htmlFor="contacts-consent" className="cursor-pointer">
+                  Даю{" "}
+                  <a href="/consent" target="_blank" rel="noopener" className="text-foreground underline underline-offset-4 hover:no-underline">согласие на обработку персональных данных</a>
+                </label>
+                <p className="mt-1">
+                  <a href="/privacy-policy" target="_blank" rel="noopener" className="text-foreground underline underline-offset-4 hover:no-underline">Политика обработки персональных данных</a>
+                </p>
+              </div>
               </div>
 
               <div className="mt-7 flex flex-wrap items-center gap-4">

@@ -11,7 +11,7 @@
 
 - Home page sections live in src/components/pinkbyte/ and are composed in src/routes/index.tsx; shared logo, buttons and reveal helpers are in primitives.tsx — keeps sections reusable for future pages.
 - StudioSections owns the process, cost and FAQ sections before Contact; supplied images are compressed WebP CDN pointers, the cost illustration uses picture sources for mobile/desktop, and FAQ state is local, keeping presentation lightweight without backend dependencies.
-- Service content lives in a browser-safe data module; all four devices use the owner's compressed renders. Predecode images, animate only incoming/outgoing motion wrappers with transform and opacity, keep idle devices painted on their own layers at opacity 0 (no display toggling), and finish the current transition before taking only the latest requested tab to avoid raster work and click backlogs. Keep static placement and image shadows outside the animated transforms.
+- Service content lives in a browser-safe data module with the owner's compressed renders. Animate only motion wrappers with transform and opacity, keep idle devices on their own layers at opacity 0 (no display toggling), and finish a transition before taking the latest requested tab; static placement and shadows stay outside the animated transforms.
 - Blog is a separate content route at /blog that reuses Header and Footer; shared navigation uses root-qualified home anchors so sections remain reachable from other pages.
 - Service navigation uses a shared browser-safe link list with optimized CDN image pointers; unfinished services reuse ServicePlaceholder on separate routes so navigation never leads to missing pages.
 - Corporate service content and offer rules live in a browser-safe data module with focused offer tests; its standalone route reuses the existing header, contact block, FAQ motion and brief opener to keep navigation and interactions consistent.
@@ -41,7 +41,7 @@
 - Mobile quiz reserves a dedicated bottom strip for the fully visible seated robot and navigation; scope its geometry to pb-quiz-dialog under mobile media queries so desktop remains unchanged.
 - use-brief-viewport marks the dialog with data-keyboard when the visible height drops; mobile styles then hide the robot strip and dark header and the hook scrolls the focused field inside its own scroll area, so typing stays visible without React updates.
 
-- Site requests are emailed to the managers from the server functions after the row is saved, through the studio mailbox over SMTP (SMTP_USER and SMTP_PASS in the production server environment, nodemailer loaded lazily in request-mail.server.ts); a mail failure is logged and never fails the submission, and the letter markup lives in the pure request-email.ts so it stays testable.
+- Site requests are emailed to the managers after the row is saved, through the studio mailbox over SMTP (SMTP_USER, SMTP_PASS on the server, nodemailer loaded lazily in request-mail.server.ts); a mail failure is logged and never fails the submission; letter markup is in request-email.ts.
 - Contact form files travel as multipart FormData to the server function and go out only as mail attachments (limits in contact-request-model.ts, resend without files if the mail server rejects them); they are not stored, so nginx client_max_body_size on the server must exceed the total limit.
 - Quiz single-choice steps advance on tap; needsQuizNext decides when «Далее» is shown (several options or typed text), keeping the rule in the model.
 

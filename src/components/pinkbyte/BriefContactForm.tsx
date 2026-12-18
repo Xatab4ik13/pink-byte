@@ -146,19 +146,12 @@ export function BriefContactForm({ brief, onBack, onSaved, hidden, notice }: Pro
               />
               <div className="min-w-0 text-xs leading-relaxed text-muted-foreground">
                 <label htmlFor="brief-consent" className="cursor-pointer">
-                  Я согласен на обработку персональных данных для обсуждения проекта и связи со
-                  мной.
+                  Даю{" "}
+                  <a href="/consent" target="_blank" rel="noopener" className="text-foreground underline underline-offset-4 hover:no-underline">согласие на обработку персональных данных</a>
                 </label>
-                <details className="mt-1">
-                  <summary className="cursor-pointer text-foreground underline underline-offset-4">
-                    Условия согласия
-                  </summary>
-                  <p className="mt-2">
-                    Разрешаю студии Pink Byte получить и хранить мои имя, почту, телефон и ответы на
-                    вопросы для оценки задачи и обратной связи. Согласие не распространяется на
-                    рекламные рассылки. Для отзыва согласия можно обратиться в Telegram: @pinkbyt.
-                  </p>
-                </details>
+                <p className="mt-1">
+                  <a href="/privacy-policy" target="_blank" rel="noopener" className="text-foreground underline underline-offset-4 hover:no-underline">Политика обработки персональных данных</a>
+                </p>
               </div>
             </div>
           </div>

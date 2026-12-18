@@ -13,9 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BlogRouteImport } from './routes/blog'
+import { Route as ConsentRouteImport } from './routes/consent'
+import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as KontaktyRouteImport } from './routes/kontakty'
 import { Route as OKompaniiRouteImport } from './routes/o-kompanii'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
 import { Route as PortfolioAquariusRouteImport } from './routes/portfolio_.aquarius'
@@ -54,6 +57,16 @@ const BlogRoute = BlogRouteImport.update({
   path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConsentRoute = ConsentRouteImport.update({
+  id: '/consent',
+  path: '/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KontaktyRoute = KontaktyRouteImport.update({
   id: '/kontakty',
   path: '/kontakty',
@@ -67,6 +80,11 @@ const OKompaniiRoute = OKompaniiRouteImport.update({
 const PortfolioRoute = PortfolioRouteImport.update({
   id: '/portfolio',
   path: '/portfolio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -167,9 +185,12 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
+  '/consent': typeof ConsentRoute
+  '/cookies': typeof CookiesRoute
   '/kontakty': typeof KontaktyRoute
   '/o-kompanii': typeof OKompaniiRoute
   '/portfolio': typeof PortfolioRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/portfolio/aquarius': typeof PortfolioAquariusRoute
@@ -193,9 +214,12 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
+  '/consent': typeof ConsentRoute
+  '/cookies': typeof CookiesRoute
   '/kontakty': typeof KontaktyRoute
   '/o-kompanii': typeof OKompaniiRoute
   '/portfolio': typeof PortfolioRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/portfolio/aquarius': typeof PortfolioAquariusRoute
@@ -221,9 +245,12 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
+  '/consent': typeof ConsentRoute
+  '/cookies': typeof CookiesRoute
   '/kontakty': typeof KontaktyRoute
   '/o-kompanii': typeof OKompaniiRoute
   '/portfolio': typeof PortfolioRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/blog_/$slug': typeof BlogSlugRoute
   '/portfolio_/aquarius': typeof PortfolioAquariusRoute
@@ -249,9 +276,12 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/blog'
+    | '/consent'
+    | '/cookies'
     | '/kontakty'
     | '/o-kompanii'
     | '/portfolio'
+    | '/privacy-policy'
     | '/admin'
     | '/blog/$slug'
     | '/portfolio/aquarius'
@@ -275,9 +305,12 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/blog'
+    | '/consent'
+    | '/cookies'
     | '/kontakty'
     | '/o-kompanii'
     | '/portfolio'
+    | '/privacy-policy'
     | '/admin'
     | '/blog/$slug'
     | '/portfolio/aquarius'
@@ -302,9 +335,12 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/blog'
+    | '/consent'
+    | '/cookies'
     | '/kontakty'
     | '/o-kompanii'
     | '/portfolio'
+    | '/privacy-policy'
     | '/_authenticated/admin'
     | '/blog_/$slug'
     | '/portfolio_/aquarius'
@@ -330,9 +366,12 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   BlogRoute: typeof BlogRoute
+  ConsentRoute: typeof ConsentRoute
+  CookiesRoute: typeof CookiesRoute
   KontaktyRoute: typeof KontaktyRoute
   OKompaniiRoute: typeof OKompaniiRoute
   PortfolioRoute: typeof PortfolioRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   BlogSlugRoute: typeof BlogSlugRoute
   PortfolioAquariusRoute: typeof PortfolioAquariusRoute
   PortfolioBrioniluxRoute: typeof PortfolioBrioniluxRoute
@@ -382,6 +421,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/consent': {
+      id: '/consent'
+      path: '/consent'
+      fullPath: '/consent'
+      preLoaderRoute: typeof ConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/kontakty': {
       id: '/kontakty'
       path: '/kontakty'
@@ -401,6 +454,13 @@ declare module '@tanstack/react-router' {
       path: '/portfolio'
       fullPath: '/portfolio'
       preLoaderRoute: typeof PortfolioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -548,9 +608,12 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   BlogRoute: BlogRoute,
+  ConsentRoute: ConsentRoute,
+  CookiesRoute: CookiesRoute,
   KontaktyRoute: KontaktyRoute,
   OKompaniiRoute: OKompaniiRoute,
   PortfolioRoute: PortfolioRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
   BlogSlugRoute: BlogSlugRoute,
   PortfolioAquariusRoute: PortfolioAquariusRoute,
   PortfolioBrioniluxRoute: PortfolioBrioniluxRoute,

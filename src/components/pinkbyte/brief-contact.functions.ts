@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { briefContactSchema } from "./brief-contact-model";
 import { parseContactRequestForm } from "./contact-request-model";
+import { PERSONAL_CONSENT_VERSION } from "./legal-docs";
 
 export const submitBriefContact = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => briefContactSchema.parse(input))
@@ -10,7 +11,7 @@ export const submitBriefContact = createServerFn({ method: "POST" })
       const { getSql } = await import("@/lib/crm/db.server");
       const sql = await getSql();
       await sql`insert into brief_submissions (id, name, email, phone, brief, channel, consent_version)
-        values (${id}, ${data.name}, ${data.email}, ${data.phone || null}, ${data.brief}, ${data.channel ?? null}, '2026-10-24')`;
+        values (${id}, ${data.name}, ${data.email}, ${data.phone || null}, ${data.brief}, ${data.channel ?? null}, ${PERSONAL_CONSENT_VERSION})`;
     } catch (error) {
       console.error("brief insert failed", error);
       throw new Error("Не удалось отправить заявку. Попробуйте ещё раз.");
@@ -37,8 +38,8 @@ export const submitContactRequest = createServerFn({ method: "POST" })
     try {
       const { getSql } = await import("@/lib/crm/db.server");
       const sql = await getSql();
-      await sql`insert into contact_requests (id, name, contact, service, about, file_names, channel)
-        values (${id}, ${data.name}, ${data.contact}, ${data.service || null}, ${data.about || null}, ${data.fileNames}, ${data.channel ?? null})`;
+      await sql`insert into contact_requests (id, name, contact, service, about, file_names, channel, consent_version)
+        values (${id}, ${data.name}, ${data.contact}, ${data.service || null}, ${data.about || null}, ${data.fileNames}, ${data.channel ?? null}, ${PERSONAL_CONSENT_VERSION})`;
     } catch (error) {
       console.error("contact insert failed", error);
       throw new Error("Не удалось отправить заявку. Попробуйте ещё раз.");

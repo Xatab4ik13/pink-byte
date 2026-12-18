@@ -1,3 +1,5 @@
+import { LEGAL_LINKS } from "./legal-docs";
+import { openCookieSettings } from "@/lib/cookie-consent";
 import type React from "react";
 import robotBrief from "@/assets/robot-brief-seated.webp";
 import { Link } from "@tanstack/react-router";
@@ -92,6 +94,14 @@ export function Footer() {
         <p>© {new Date().getFullYear()} Pink Byte · {COMPANY_SHORT} · ИНН {INN} · ОГРНИП {OGRNIP}</p>
         <Link to="/kontakty" hash="rekvizity" className="underline-offset-4 hover:text-foreground hover:underline">Реквизиты</Link>
       </div>
+      <nav aria-label="Документы и cookies" className="pb-no-print border-t border-border py-5 text-xs text-muted-foreground">
+        <ul className="flex flex-wrap gap-x-5 gap-y-2">
+          {LEGAL_LINKS.map((item) => (
+            <li key={item.to}><Link to={item.to} className="inline-block py-1 underline-offset-4 hover:text-foreground hover:underline">{item.label}</Link></li>
+          ))}
+          <li><button type="button" onClick={openCookieSettings} className="inline-block cursor-pointer py-1 underline-offset-4 hover:text-foreground hover:underline">Настройки cookies</button></li>
+        </ul>
+      </nav>
     </footer>
   );
 }
