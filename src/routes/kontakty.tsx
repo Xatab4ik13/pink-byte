@@ -248,7 +248,8 @@ function ContactsPage() {
                   }}
                 />
               </label>
-              {files.length > 0 && <p className="mt-2 truncate text-xs text-muted-foreground">{files.map((file) => file.name).join(", ")}</p>}
+              {/* File names can carry personal data; the session recorder must not copy them. */}
+              {files.length > 0 && <p className="ym-hide-content mt-2 truncate text-xs text-muted-foreground">{files.map((file) => file.name).join(", ")}</p>}
 
               <div className="mt-5 flex items-start gap-3">
                 <Checkbox

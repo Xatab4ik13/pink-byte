@@ -158,6 +158,42 @@ describe("metrika", () => {
     expect(calls(ym, "reachGoal")).toEqual([[113930699, "reachGoal", "lead_submit"]]);
   });
 
+  it("keeps the site working when the tag is blocked or fails", async () => {
+    vi.resetModules();
+    const metrika = await import("@/lib/metrika");
+    vi.stubGlobal("location", { ...place("/kontakty"), reload: vi.fn() });
+    // The script never loads: calls only queue up, nothing throws and no second script appears.
+    expect(() => { metrika.trackPage(place("/kontakty")); metrika.reachGoal("lead_submit"); metrika.trackPage(place("/blog")); }).not.toThrow();
+    expect(tagScripts()).toHaveLength(1);
+    const broken = vi.fn(() => { throw new Error("blocked"); });
+    (window as unknown as { ym: unknown }).ym = broken;
+    expect(() => { metrika.trackPage(place("/")); metrika.reachGoal("brief_open"); }).not.toThrow();
+    expect(broken).toHaveBeenCalled();
+  });
+
+  it("works without cookies and never reads them itself", async () => {
+    const { ym, metrika } = await load();
+    const cookie = vi.spyOn(document, "cookie", "get").mockImplementation(() => { throw new Error("cookies are blocked"); });
+    metrika.trackPage(place("/"));
+    expect(calls(ym, "hit")).toHaveLength(1);
+    expect(cookie).not.toHaveBeenCalled();
+    cookie.mockRestore();
+  });
+
+  it("hides typed and attached data from the session recorder", async () => {
+    const { readFileSync } = await import("node:fs");
+    const read = (file: string) => readFileSync(file, "utf8");
+    expect(read("src/components/ui/input.tsx")).toContain("ym-disable-keys");
+    expect(read("src/components/ui/textarea.tsx")).toContain("ym-disable-keys");
+    const contacts = read("src/routes/kontakty.tsx");
+    expect(contacts).toMatch(/className="ym-hide-content[^"]*">\{files\.map/);
+    // Every text field of the public forms goes through the shared protected components.
+    for (const file of ["src/routes/kontakty.tsx", "src/components/pinkbyte/BriefContactForm.tsx", "src/components/pinkbyte/BriefDialog.tsx"]) {
+      const raw = read(file).match(/<(input|textarea)\b[^>]*>/g) ?? [];
+      expect(raw.filter((tag) => !/type="(file|checkbox)"/.test(tag))).toEqual([]);
+    }
+  });
+
   it("names goals only for the studio's own messengers", async () => {
     const { metrika } = await load();
     expect(metrika.messengerGoal("https://t.me/pinkbyt")).toBe("telegram_click");
