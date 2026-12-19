@@ -47,7 +47,7 @@ export const Route = createFileRoute("/uslugi/kontekstnaya-reklama")({
       ...shareImage("/uslugi/kontekstnaya-reklama"),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: pageUrl("/uslugi/kontekstnaya-reklama") }, { rel: "preload", as: "image", href: hero.url, fetchPriority: "high" }],
+    links: [{ rel: "canonical", href: pageUrl("/uslugi/kontekstnaya-reklama") }],
     scripts: [
       serviceLd({ name: "Настройка контекстной рекламы в Яндекс Директе", description: DESC, path: "/uslugi/kontekstnaya-reklama" }),
       breadcrumbsLd([["Контекстная реклама", "/uslugi/kontekstnaya-reklama"]]),

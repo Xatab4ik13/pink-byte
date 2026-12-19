@@ -14,7 +14,7 @@ import mobileProject from "@/assets/landing-aquarius-mobile.webp.asset.json";
 import structure from "@/assets/landing-structure.webp.asset.json";
 import cost from "@/assets/shop-cost-panel.webp.asset.json";
 import mobileCost from "@/assets/shop-m-price.webp.asset.json";
-import { pic, srcSet, SIZES } from "@/lib/responsive";
+import { pic, SIZES } from "@/lib/responsive";
 
 const PRICE = `От ${new Intl.NumberFormat("ru-RU").format(LANDING_OFFER.priceFrom)} ₽`;
 const DAYS = `${LANDING_OFFER.workingDays} рабочих дней`;
@@ -48,7 +48,6 @@ export const Route = createFileRoute("/uslugi/lending")({
     ],
     links: [
       { rel: "canonical", href: pageUrl(LANDING_PATH) },
-      { rel: "preload", as: "image", href: devices.url, imageSrcSet: srcSet(devices.url) ?? devices.url, imageSizes: SIZES.bleed, fetchPriority: "high" },
     ],
     scripts: [
       serviceLd({ name: "Разработка лендингов под ключ", serviceType: "Разработка лендингов", description: DESC, path: LANDING_PATH, priceFrom: LANDING_OFFER.priceFrom }),
@@ -69,7 +68,7 @@ function LandingPage() {
         <div className="grid gap-6 md:gap-8 lg:grid-cols-[1.55fr_1fr] lg:items-start">
           <div>
             <h1 id="landing-title" className="pb-service-title font-display font-extrabold">
-              Разработка <span aria-hidden className="ml-2 inline-block h-[0.12em] w-[0.9em] translate-y-[0.05em] rounded-full bg-primary align-middle" /><br />лендингов<span className="block pl-4">под ключ</span>
+              Разработка <span aria-hidden className="ml-2 inline-block h-[0.12em] w-[0.9em] translate-y-[0.05em] rounded-full bg-primary align-middle" /><br />лендингов{" "}<span className="block pl-4">под ключ</span>
             </h1>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xl font-bold md:text-3xl">
               <span className="whitespace-nowrap">{PRICE}</span>
@@ -145,14 +144,14 @@ function LandingPage() {
           <img {...pic(mobileCost.url, SIZES.phone)} width={760} height={1710} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full md:hidden" />
           <img {...pic(cost.url, SIZES.full)} width={1800} height={631} loading="lazy" decoding="async" alt="" aria-hidden className="pb-landing-cost-art pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-right md:block" />
           <div className="relative grid gap-8 p-6 md:gap-10 md:p-12 xl:grid-cols-[1fr_1.5fr] xl:pr-[16%]">
-            <div className="md:max-xl:pr-[42%]">
-              <h2 id="landing-price-title" className="font-display pr-16 text-[2.1rem] font-extrabold leading-[0.95] md:pr-0 md:text-6xl">Сколько стоит разработка</h2>
-              <p className="font-display mt-4 whitespace-nowrap text-5xl font-extrabold text-primary md:text-7xl">{PRICE}</p>
+            <div className="min-w-0 md:max-xl:pr-[42%]">
+              <h2 id="landing-price-title" className="font-display pb-cost-title pr-16 text-[2.1rem] font-extrabold leading-[0.95] md:pr-0 md:text-6xl">Сколько стоит разработка</h2>
+              <p className="font-display mt-4 pb-cost-price whitespace-nowrap text-5xl font-extrabold text-primary md:text-7xl">{PRICE}</p>
               <p className="mt-2 text-2xl font-bold md:text-3xl">{DAYS}</p>
               <p className="mt-2 text-sm text-ink-muted">При готовых текстах и фотографиях.</p>
               <Button onClick={openBrief} className={`${btn.lime} mt-7 h-auto px-10 py-4 max-md:hidden`}>Получить расчёт</Button>
             </div>
-            <div className="self-center">
+            <div className="min-w-0 self-center">
               <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                 {LANDING_COST_ITEMS.map((item) => <li key={item} className="flex items-start gap-3 text-sm md:text-base">{dot}{item}</li>)}
               </ul>

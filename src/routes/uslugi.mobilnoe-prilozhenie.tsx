@@ -33,7 +33,7 @@ export const Route = createFileRoute("/uslugi/mobilnoe-prilozhenie")({
       ...shareImage("/uslugi/mobilnoe-prilozhenie"),
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: pageUrl("/uslugi/mobilnoe-prilozhenie") }, { rel: "preload", as: "image", href: phones.url, fetchPriority: "high" }],
+    links: [{ rel: "canonical", href: pageUrl("/uslugi/mobilnoe-prilozhenie") }],
     scripts: [
       serviceLd({ name: "Разработка мобильных приложений на заказ", description: DESC, path: "/uslugi/mobilnoe-prilozhenie" }),
       breadcrumbsLd([["Мобильное приложение", "/uslugi/mobilnoe-prilozhenie"]]),
@@ -135,14 +135,14 @@ function AppPage() {
           <img {...pic(mobileCost.url, SIZES.phone)} width={760} height={1710} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full md:hidden" />
           <img {...pic(cost.url, SIZES.full)} width={1800} height={631} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-right md:block" />
           <div className="relative grid gap-8 p-6 md:gap-10 md:p-12 lg:grid-cols-[1fr_1.5fr] lg:pr-[16%]">
-            <div>
-              <h2 id="app-price-title" className="font-display pr-16 text-[2.1rem] font-extrabold leading-[0.95] tracking-[-0.04em] md:pr-0 md:text-6xl">Сколько стоит разработка</h2>
-              <p className="font-display mt-4 whitespace-nowrap text-5xl font-extrabold tracking-[-0.04em] text-primary md:text-7xl">{PRICE}</p>
+            <div className="min-w-0">
+              <h2 id="app-price-title" className="font-display pb-cost-title pr-16 text-[2.1rem] font-extrabold leading-[0.95] tracking-[-0.04em] md:pr-0 md:text-6xl">Сколько стоит разработка</h2>
+              <p className="font-display mt-4 pb-cost-price whitespace-nowrap text-5xl font-extrabold tracking-[-0.04em] text-primary md:text-7xl">{PRICE}</p>
               <p className="mt-2 text-2xl font-bold md:text-3xl">От {APP_OFFER.workingDaysFrom} рабочих дней</p>
               <p className="mt-2 text-sm text-ink-muted">Точную стоимость, сроки и платформы фиксируем в ТЗ.</p>
               <Button onClick={openBrief} className={`${btn.lime} mt-7 h-auto px-10 py-4 max-md:hidden`}>Получить расчёт</Button>
             </div>
-            <div className="self-center">
+            <div className="min-w-0 self-center">
               <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2">{APP_INCLUDED.map((i) => <Dot key={i.title}>{i.title}</Dot>)}</ul>
               <ul className="mt-8 grid gap-4 border-t border-ink-border pt-6 sm:grid-cols-3">{APP_EXTRAS.map((t) => <Dot key={t}>{t}</Dot>)}</ul>
             </div>
