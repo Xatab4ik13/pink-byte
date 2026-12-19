@@ -49,5 +49,3 @@
 - The site still stores utm_source as a channel on both form tables (lead-channel.ts), but the CRM does not show or filter by it: the owner treats every request as coming from the site, and the dashboard groups deals by entry point (requests, tenders, cold base, manual).
 - Stale-chunk reloads live only in src/lib/chunk-recovery.ts, keeping reload rules in one place.
 - Images use pic() from src/lib/responsive.ts; copies are built by scripts/responsive-images.py (rules in src/lib/AGENTS.md). Initially hidden pictures render without src, so they are neither preloaded nor fetched.
-- Hero images get their preload from React through fetchPriority="high" on the img; never add a second preload link in head(), it duplicates the request.
-- Service cost cards share pb-cost-price and pb-cost-title (src/styles.css) and min-w-0 grid cells, so the price stays on one line inside the card padding on narrow phones; service-cost-card.test.tsx guards the sizing.
