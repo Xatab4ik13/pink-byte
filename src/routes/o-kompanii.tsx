@@ -7,7 +7,6 @@ import { Contact, Footer } from "@/components/pinkbyte/Closing";
 import { Reveal, btn } from "@/components/pinkbyte/primitives";
 import team from "@/assets/pinkbyte-about-hero.webp.asset.json";
 import teamMobile from "@/assets/pinkbyte-about-hero-mobile.webp.asset.json";
-import award from "@/assets/about-award.webp.asset.json";
 import handoff from "@/assets/about-handoff.webp.asset.json";
 import ivan from "@/assets/team/ivan-salkutsan.webp.asset.json";
 import alexander from "@/assets/team/alexander-derevnin.webp.asset.json";
@@ -66,15 +65,14 @@ const LEADERS = [
   },
 ];
 
-const RATINGS = [
-  "ТОП-10 разработчиков интернет-магазинов России по «Рейтингу Рунета».",
-  "ТОП-10 разработчиков e-commerce по «Рейтингу Рунета 2026».",
-  "9-е место в категории магазинов средней сложности, 2026 год.",
-  "7-е место среди разработчиков интернет-магазинов, «Рейтинг Рунета 2026».",
-  "10-е место в категории интернет-магазинов средней сложности, 2026 год.",
-  "7-е место среди разработчиков магазинов средней сложности, 2026 год.",
-  "10-е место в общем рейтинге разработчиков интернет-магазинов, 2026 год.",
-];
+// Только выполненные проекты со своими страницами кейсов; формулировки повторяют факты из кейсов.
+const EXPERIENCE = [
+  { name: "RusDoors", to: "/portfolio/rusdoors", text: "Объединили данные 10 поставщиков в интернет-магазине с каталогом более 10 000 товаров." },
+  { name: "Aquarius", to: "/portfolio/aquarius", text: "Разработали сайт, мобильное приложение и CRM с единым расписанием онлайн-записи." },
+  { name: "ГорТранс", to: "/portfolio/gortrans", text: "Создали Telegram-приложение для поиска забытых вещей в общественном транспорте Калининграда." },
+  { name: "Моя Бронь", to: "/portfolio/moya-bron", text: "Разработали веб-приложение и мобильное приложение для поиска и бронирования отелей." },
+  { name: "Brionilux", to: "/portfolio/brionilux", text: "Создали интернет-магазин с подбором совместимых комплектующих и вариантов исполнения." },
+] as const;
 
 export const Route = createFileRoute("/o-kompanii")({
   head: () => ({
@@ -188,12 +186,22 @@ function AboutPage() {
         </ul>
       </section>
 
-      <section className="container-pb pt-14 md:pt-20" aria-labelledby="ratings-title">
-        <Reveal><h2 id="ratings-title" className="font-display text-4xl font-extrabold leading-[1.02] md:text-6xl">Репутация с подтверждением.</h2></Reveal>
-        <div className="mt-8 grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:items-center">
-          <img {...pic(award.url, "(min-width: 768px) 384px, 92vw")} width={900} height={896} alt="Серебряная награда на каменном постаменте" loading="lazy" decoding="async" className="mx-auto h-auto w-full max-w-sm" />
+      <section className="container-pb pt-14 md:pt-20" aria-labelledby="experience-title">
+        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
+          <Reveal>
+            <Accent />
+            <h2 id="experience-title" className="font-display mt-5 text-4xl font-extrabold leading-[1.02] md:text-6xl">Опыт в реальных проектах.</h2>
+            <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground md:text-lg">Разрабатываем сайты, приложения и внутренние системы для бизнеса. Объединяем их в единую систему, когда этого требует задача заказчика.</p>
+          </Reveal>
           <ul className="divide-y divide-border border-y border-border">
-            {RATINGS.map((r) => <li key={r} className="py-3 text-base">{r}</li>)}
+            {EXPERIENCE.map((item) => (
+              <li key={item.name} className="grid gap-2 py-5 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8 md:py-6">
+                <h3 className="text-xl font-bold leading-tight md:text-2xl">
+                  <Link to={item.to} preload="intent" className="underline decoration-primary decoration-[3px] underline-offset-[6px] transition-colors hover:decoration-foreground">{item.name}</Link>
+                </h3>
+                <p className="min-w-0 text-base leading-relaxed text-muted-foreground">{item.text}</p>
+              </li>
+            ))}
           </ul>
         </div>
       </section>

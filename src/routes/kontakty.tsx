@@ -91,9 +91,8 @@ function ContactsPage() {
       <section className="container-pb">
         <Reveal className="relative z-10 -mb-20 flex flex-col items-start justify-between gap-4 rounded-[2rem] border border-ink-border bg-ink p-4 md:-mb-24 md:flex-row md:items-center md:p-6">
           <div>
-            <h2 className="font-display text-2xl font-extrabold leading-tight md:text-4xl">Составим ТЗ бесплатно.</h2>
-            <p className="mt-3 text-sm text-ink-muted md:text-base">Ответьте на вопросы о проекте и получите ТЗ за 10 минут.</p>
-            <p className="mt-1 text-sm text-ink-muted md:text-base">Оформим вашу идею в требования к разработке.</p>
+            <h2 className="font-display text-2xl font-extrabold leading-tight md:text-4xl">Можно начать без ТЗ.</h2>
+            <p className="mt-3 max-w-2xl text-sm text-ink-muted md:text-base">Расскажите о своей идее. Поможем определить необходимые функции, оценить объём работ и подготовить предложение по разработке.</p>
           </div>
           <Button onClick={openBrief} className={`${btn.lime} min-w-[13.5rem] shrink-0 h-auto px-10 py-4`}>К заявке</Button>
         </Reveal>

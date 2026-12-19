@@ -92,7 +92,7 @@ function BrioniluxCase() {
         <section className="container-pb mt-16">
           <Reveal><Shot src={product.url} w={1440} h={900} alt="Карточка товара Brionilux: выключатель с LED подсветкой, артикулы комплекта, другие цвета и совместимые накладки" /></Reveal>
           <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
-            <h2 className="font-display text-3xl font-extrabold md:text-5xl">Совместимость без ошибок</h2>
+            <h2 className="font-display text-3xl font-extrabold md:text-5xl">Совместимость видна в карточке</h2>
             <p className="text-lg leading-relaxed text-muted-foreground">Самая частая проблема в электрофурнитуре: купили механизм, а накладка к нему не подходит. На странице товара мы вывели блок совместимости с подходящими накладками и все цвета модели. В коллекциях есть подбор: сначала цвет рамки, затем цвет механизма, и сайт показывает, как будет выглядеть комплект.</p>
           </div>
         </section>

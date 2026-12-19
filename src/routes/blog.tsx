@@ -60,7 +60,7 @@ function Blog() {
           {posts.length === 0 && <p role="status" className="py-12 text-lg text-muted-foreground">Статей по этому запросу нет.</p>}
         </section>
         <div className="mt-10">
-          <Contact title={<>Есть задача?<br />Начнём с ТЗ.</>} text="Ответьте на вопросы о проекте и получите ТЗ бесплатно за 10 минут." buttonLabel="Составить ТЗ" />
+          <Contact title={<>Есть идея?<br />Давайте обсудим.</>} text="Ответьте на несколько вопросов о проекте. Мы изучим задачу и предложим подходящий вариант разработки." buttonLabel="Обсудить проект" />
         </div>
       </main>
       <Footer />
