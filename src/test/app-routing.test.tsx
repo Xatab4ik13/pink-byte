@@ -42,14 +42,14 @@ describe("App routing", () => {
   it("omits the separate home navigation item", () => {
     expect(NAV.some((item) => item.href === "/")).toBe(false);
   });
-  it("provides all four service destinations", () => {
+  it("provides every service destination, the landing page first", () => {
     expect(SERVICE_LINKS.map((item) => item.href)).toEqual([
-      "/uslugi/internet-magazin", "/uslugi/korporativny-sait",
+      "/uslugi/lending", "/uslugi/internet-magazin", "/uslugi/korporativny-sait",
       "/uslugi/crm-sistema", "/uslugi/mobilnoe-prilozhenie", "/uslugi/kontekstnaya-reklama",
     ]);
   });
   it.each([
-    "/uslugi/internet-magazin", "/uslugi/korporativny-sait",
+    "/uslugi/lending", "/uslugi/internet-magazin", "/uslugi/korporativny-sait",
     "/uslugi/crm-sistema", "/uslugi/mobilnoe-prilozhenie", "/uslugi/kontekstnaya-reklama",
   ])("matches the service page at %s", (path) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });

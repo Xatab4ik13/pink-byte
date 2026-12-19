@@ -7,9 +7,11 @@ import corporateIcon from "@/assets/nav-corporate.webp.asset.json";
 import crmIcon from "@/assets/nav-crm.webp.asset.json";
 import appIcon from "@/assets/nav-app.webp.asset.json";
 import contextIcon from "@/assets/nav-context.webp.asset.json";
+import landingIcon from "@/assets/nav-landing.webp.asset.json";
 import { pic } from "@/lib/responsive";
 
 export const SERVICE_LINKS = [
+  { href: "/uslugi/lending", label: "Лендинг", image: landingIcon.url },
   { href: "/uslugi/internet-magazin", label: "Интернет-магазин", image: shopIcon.url },
   { href: "/uslugi/korporativny-sait", label: "Корпоративный сайт", image: corporateIcon.url },
   { href: "/uslugi/crm-sistema", label: "CRM-система", image: crmIcon.url },

@@ -617,6 +617,28 @@ html.pb-menu-open .pb-contact-robot { opacity: 0; }
   }
 }
 
+/* Услуга «Лендинг»: панели структуры целиком в своей колонке, вровень с правым краем */
+@media (max-width: 767.98px) {
+  .pb-landing-structure {
+    width: calc(100% + 1.5 * clamp(1.25rem, 4vw, 2.5rem));
+    margin-inline-start: calc(-0.35 * clamp(1.25rem, 4vw, 2.5rem));
+    margin-inline-end: calc(-1.15 * clamp(1.25rem, 4vw, 2.5rem));
+    max-width: none;
+  }
+}
+@media (min-width: 1024px) {
+  .pb-landing-structure { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: right center; }
+}
+
+/* Услуга «Лендинг», планшет: иллюстрация стоимости в правом верхнем углу, рядом с ценой, а не под списком */
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  .pb-landing-cost-art {
+    inset: 0 0 auto auto; width: 46%; height: 25rem;
+    mask-image: linear-gradient(to right, transparent, #000 45%), linear-gradient(to top, transparent, #000 40%);
+    mask-composite: intersect;
+  }
+}
+
 /* Мобильное боковое меню */
 .pb-burger { width: 3.5rem; height: 3.5rem; margin-right: -0.5rem; border-radius: 9999px; transition: transform .2s ease; }
 .pb-burger:active { transform: scale(.92); }

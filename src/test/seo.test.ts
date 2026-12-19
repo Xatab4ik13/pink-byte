@@ -26,8 +26,8 @@ function headOf(url: string): Head {
 }
 
 describe("search metadata of public pages", () => {
-  it("lists thirty public pages and no private ones in the sitemap", () => {
-    expect(pages).toHaveLength(30);
+  it("lists thirty-one public pages and no private ones in the sitemap", () => {
+    expect(pages).toHaveLength(31);
     expect(new Set(pages).size).toBe(pages.length);
     for (const url of pages) {
       expect(url.startsWith(`${SITE_URL}/`)).toBe(true);
@@ -50,7 +50,7 @@ describe("search metadata of public pages", () => {
     }
   });
 
-  it("serves thirty share images that differ by content, each a 1200x630 JPEG", () => {
+  it("serves thirty-one share images that differ by content, each a 1200x630 JPEG", () => {
     const hashes = new Set<string>();
     for (const url of pages) {
       const meta = headOf(url).meta ?? [];
@@ -63,7 +63,7 @@ describe("search metadata of public pages", () => {
       expect([bytes.readUInt16BE(frame + 7), bytes.readUInt16BE(frame + 5)]).toEqual([1200, 630]);
       hashes.add(createHash("sha256").update(bytes).digest("hex"));
     }
-    expect(hashes.size).toBe(30);
+    expect(hashes.size).toBe(31);
   });
 
   it("gives every page a unique title and description", () => {

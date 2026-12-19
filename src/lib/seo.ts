@@ -47,11 +47,20 @@ export function breadcrumbsLd(trail: [string, string][]) {
   });
 }
 
-export function serviceLd(service: { name: string; description: string; path: string }) {
+/** priceFrom is a starting price in rubles: it is marked up as a minimum, never as the price of any project. */
+export function serviceLd(service: { name: string; description: string; path: string; serviceType?: string; priceFrom?: number }) {
+  const url = pageUrl(service.path);
   return ld({
-    "@type": "Service", name: service.name, description: service.description, url: pageUrl(service.path),
+    "@type": "Service", name: service.name, description: service.description, url,
+    ...(service.serviceType ? { serviceType: service.serviceType } : {}),
     provider: STUDIO, areaServed: { "@type": "Country", name: "Россия" },
+    ...(service.priceFrom ? { offers: { "@type": "Offer", url, priceCurrency: "RUB", priceSpecification: { "@type": "PriceSpecification", minPrice: service.priceFrom, priceCurrency: "RUB" } } } : {}),
   });
+}
+
+/** Questions and answers exactly as the page shows them. */
+export function faqLd(items: readonly { q: string; a: string }[]) {
+  return ld({ "@type": "FAQPage", mainEntity: items.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })) });
 }
 
 export function creativeWorkLd(work: { name: string; description: string; path: string }) {

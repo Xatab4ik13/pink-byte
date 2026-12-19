@@ -29,6 +29,7 @@ import og26 from "@/assets/og/og-blog-mvp-mobilnogo-prilozheniya.jpg.asset.json"
 import og27 from "@/assets/og/og-blog-nativnoe-ili-krossplatformennoe-prilozhenie.jpg.asset.json";
 import og28 from "@/assets/og/og-blog-mobilnoe-prilozhenie-ili-sait.jpg.asset.json";
 import og29 from "@/assets/og/og-blog.jpg.asset.json";
+import og30 from "@/assets/og/og-uslugi-lending.jpg.asset.json";
 
 export const SHARE_IMAGES: Record<string, string> = {
   "/": og0.url,
@@ -61,4 +62,5 @@ export const SHARE_IMAGES: Record<string, string> = {
   "/blog/nativnoe-ili-krossplatformennoe-prilozhenie": og27.url,
   "/blog/mobilnoe-prilozhenie-ili-sait": og28.url,
   "/blog": og29.url,
+  "/uslugi/lending": og30.url,
 };

@@ -35,6 +35,7 @@ import { Route as UslugiCrmSistemaRouteImport } from './routes/uslugi.crm-sistem
 import { Route as UslugiInternetMagazinRouteImport } from './routes/uslugi.internet-magazin'
 import { Route as UslugiKontekstnayaReklamaRouteImport } from './routes/uslugi.kontekstnaya-reklama'
 import { Route as UslugiKorporativnySaitRouteImport } from './routes/uslugi.korporativny-sait'
+import { Route as UslugiLendingRouteImport } from './routes/uslugi.lending'
 import { Route as UslugiMobilnoePrilozhenieRouteImport } from './routes/uslugi.mobilnoe-prilozhenie'
 import { Route as ApiCrmFilesIdRouteImport } from './routes/api/crm-files.$id'
 
@@ -169,6 +170,11 @@ const UslugiKorporativnySaitRoute = UslugiKorporativnySaitRouteImport.update({
   path: '/uslugi/korporativny-sait',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UslugiLendingRoute = UslugiLendingRouteImport.update({
+  id: '/uslugi/lending',
+  path: '/uslugi/lending',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UslugiMobilnoePrilozhenieRoute =
   UslugiMobilnoePrilozhenieRouteImport.update({
     id: '/uslugi/mobilnoe-prilozhenie',
@@ -207,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/uslugi/internet-magazin': typeof UslugiInternetMagazinRoute
   '/uslugi/kontekstnaya-reklama': typeof UslugiKontekstnayaReklamaRoute
   '/uslugi/korporativny-sait': typeof UslugiKorporativnySaitRoute
+  '/uslugi/lending': typeof UslugiLendingRoute
   '/uslugi/mobilnoe-prilozhenie': typeof UslugiMobilnoePrilozhenieRoute
   '/api/crm-files/$id': typeof ApiCrmFilesIdRoute
 }
@@ -236,6 +243,7 @@ export interface FileRoutesByTo {
   '/uslugi/internet-magazin': typeof UslugiInternetMagazinRoute
   '/uslugi/kontekstnaya-reklama': typeof UslugiKontekstnayaReklamaRoute
   '/uslugi/korporativny-sait': typeof UslugiKorporativnySaitRoute
+  '/uslugi/lending': typeof UslugiLendingRoute
   '/uslugi/mobilnoe-prilozhenie': typeof UslugiMobilnoePrilozhenieRoute
   '/api/crm-files/$id': typeof ApiCrmFilesIdRoute
 }
@@ -267,6 +275,7 @@ export interface FileRoutesById {
   '/uslugi/internet-magazin': typeof UslugiInternetMagazinRoute
   '/uslugi/kontekstnaya-reklama': typeof UslugiKontekstnayaReklamaRoute
   '/uslugi/korporativny-sait': typeof UslugiKorporativnySaitRoute
+  '/uslugi/lending': typeof UslugiLendingRoute
   '/uslugi/mobilnoe-prilozhenie': typeof UslugiMobilnoePrilozhenieRoute
   '/api/crm-files/$id': typeof ApiCrmFilesIdRoute
 }
@@ -298,6 +307,7 @@ export interface FileRouteTypes {
     | '/uslugi/internet-magazin'
     | '/uslugi/kontekstnaya-reklama'
     | '/uslugi/korporativny-sait'
+    | '/uslugi/lending'
     | '/uslugi/mobilnoe-prilozhenie'
     | '/api/crm-files/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -327,6 +337,7 @@ export interface FileRouteTypes {
     | '/uslugi/internet-magazin'
     | '/uslugi/kontekstnaya-reklama'
     | '/uslugi/korporativny-sait'
+    | '/uslugi/lending'
     | '/uslugi/mobilnoe-prilozhenie'
     | '/api/crm-files/$id'
   id:
@@ -357,6 +368,7 @@ export interface FileRouteTypes {
     | '/uslugi/internet-magazin'
     | '/uslugi/kontekstnaya-reklama'
     | '/uslugi/korporativny-sait'
+    | '/uslugi/lending'
     | '/uslugi/mobilnoe-prilozhenie'
     | '/api/crm-files/$id'
   fileRoutesById: FileRoutesById
@@ -387,6 +399,7 @@ export interface RootRouteChildren {
   UslugiInternetMagazinRoute: typeof UslugiInternetMagazinRoute
   UslugiKontekstnayaReklamaRoute: typeof UslugiKontekstnayaReklamaRoute
   UslugiKorporativnySaitRoute: typeof UslugiKorporativnySaitRoute
+  UslugiLendingRoute: typeof UslugiLendingRoute
   UslugiMobilnoePrilozhenieRoute: typeof UslugiMobilnoePrilozhenieRoute
   ApiCrmFilesIdRoute: typeof ApiCrmFilesIdRoute
 }
@@ -575,6 +588,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UslugiKorporativnySaitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/uslugi/lending': {
+      id: '/uslugi/lending'
+      path: '/uslugi/lending'
+      fullPath: '/uslugi/lending'
+      preLoaderRoute: typeof UslugiLendingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/uslugi/mobilnoe-prilozhenie': {
       id: '/uslugi/mobilnoe-prilozhenie'
       path: '/uslugi/mobilnoe-prilozhenie'
@@ -629,6 +649,7 @@ const rootRouteChildren: RootRouteChildren = {
   UslugiInternetMagazinRoute: UslugiInternetMagazinRoute,
   UslugiKontekstnayaReklamaRoute: UslugiKontekstnayaReklamaRoute,
   UslugiKorporativnySaitRoute: UslugiKorporativnySaitRoute,
+  UslugiLendingRoute: UslugiLendingRoute,
   UslugiMobilnoePrilozhenieRoute: UslugiMobilnoePrilozhenieRoute,
   ApiCrmFilesIdRoute: ApiCrmFilesIdRoute,
 }

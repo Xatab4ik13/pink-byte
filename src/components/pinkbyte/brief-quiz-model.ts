@@ -11,13 +11,17 @@ export type QuizQuestion = {
 export const QUIZ_STEP_COUNT = 6;
 /** Has its own tasks and materials; offered in the general brief and preset on the advertising page. */
 export const ADS_PRODUCT = "Контекстная реклама";
-const PRODUCTS = ["Сайт", "Интернет-магазин", "Приложение", "CRM", ADS_PRODUCT, "Пока не знаю"];
+/** One-page site with its own tasks and materials; preset on the landing page. */
+export const LANDING_PRODUCT = "Лендинг";
+const PRODUCTS = [LANDING_PRODUCT, "Сайт", "Интернет-магазин", "Приложение", "CRM", ADS_PRODUCT, "Пока не знаю"];
 const MATERIALS = ["Действующий сайт", "Логотип и стиль", "Тексты и фото", "ТЗ", "Начинаем с нуля"];
+const LANDING_MATERIALS = ["Логотип и фирменный стиль", "Тексты", "Фотографии и видео", "Готовый дизайн", "Примеры понравившихся сайтов", "Начинаем с нуля"];
 const ADS_MATERIALS = ["Действующий сайт", "Рекламный кабинет", "Яндекс Метрика", "Начинаем с нуля"];
 
 export type BriefPreset = { product: string; label: string };
 /** Service pages open the brief with their product already chosen; label completes «Вы выбрали …». */
 const PRESETS: Record<string, BriefPreset> = {
+  "/uslugi/lending": { product: LANDING_PRODUCT, label: "лендинг" },
   "/uslugi/korporativny-sait": { product: "Сайт", label: "корпоративный сайт" },
   "/uslugi/internet-magazin": { product: "Интернет-магазин", label: "интернет-магазин" },
   "/uslugi/crm-sistema": { product: "CRM", label: "CRM-систему" },
@@ -30,6 +34,7 @@ export function briefPreset(pathname: string): BriefPreset | null {
 }
 
 const TASKS: Record<string, string[]> = {
+  [LANDING_PRODUCT]: ["Получать заявки на услугу", "Продавать конкретный продукт", "Запустить контекстную рекламу", "Представить новое направление", "Собрать регистрации на мероприятие", "Проверить спрос на предложение", "Другое"],
   [ADS_PRODUCT]: ["Запустить рекламу с нуля", "Улучшить действующую рекламу", "Снизить стоимость обращения", "Другое"],
   Сайт: ["Получать заявки", "Презентовать компанию", "Продавать онлайн", "Другое"],
   "Интернет-магазин": ["Запустить продажи онлайн", "Обновить действующий магазин", "Автоматизировать продажи", "Другое"],
@@ -43,7 +48,7 @@ export function getQuizQuestions(answers: QuizAnswer[]): QuizQuestion[] {
     { title: "Продукт", question: "Что хотите сделать?", hint: "Если пока не определились, поможем выбрать формат.", options: PRODUCTS },
     { title: "Задача", question: "Какая основная задача?", hint: "Выберите то, что важнее всего для вашего проекта.", options: TASKS[product] ?? ["Получать заявки", "Продавать онлайн", "Презентовать компанию", "Автоматизировать работу", "Другое"] },
     { title: "Бизнес", question: "Чем занимается ваш бизнес?", hint: "Достаточно пары слов. Например: продаём мебель или открываем кофейню.", options: [], textOnly: true },
-    { title: "Материалы", question: "Что уже есть?", hint: "Можно выбрать несколько вариантов.", options: product === ADS_PRODUCT ? ADS_MATERIALS : MATERIALS, multiple: true },
+    { title: "Материалы", question: "Что уже есть?", hint: "Можно выбрать несколько вариантов.", options: product === ADS_PRODUCT ? ADS_MATERIALS : product === LANDING_PRODUCT ? LANDING_MATERIALS : MATERIALS, multiple: true },
     { title: "Сроки", question: "Когда хотите запуститься?", hint: "Это ориентир, точные сроки обсудим после оценки задачи.", options: ["Как можно скорее", "В ближайшие месяцы", "Пока изучаю варианты"] },
     { title: "Бюджет", question: "Бюджет уже определён?", hint: "Если нет, оценим задачу и предложим варианты.", options: ["Да, укажу сумму", "Нужна ваша оценка"] },
   ];
