@@ -13,17 +13,24 @@ export const QUIZ_STEP_COUNT = 6;
 export const ADS_PRODUCT = "Контекстная реклама";
 /** One-page site with its own tasks and materials; preset on the landing page. */
 export const LANDING_PRODUCT = "Лендинг";
-const PRODUCTS = [LANDING_PRODUCT, "Сайт", "Интернет-магазин", "Приложение", "CRM", ADS_PRODUCT, "Пока не знаю"];
+/** Service that runs in the browser; kept apart from the mobile app and CRM, preset on its own page. */
+export const WEBAPP_PRODUCT = "Веб-приложение";
+const PRODUCTS = [LANDING_PRODUCT, "Сайт", "Интернет-магазин", WEBAPP_PRODUCT, "Приложение", "CRM", ADS_PRODUCT, "Пока не знаю"];
 const MATERIALS = ["Действующий сайт", "Логотип и стиль", "Тексты и фото", "ТЗ", "Начинаем с нуля"];
 const LANDING_MATERIALS = ["Логотип и фирменный стиль", "Тексты", "Фотографии и видео", "Готовый дизайн", "Примеры понравившихся сайтов", "Начинаем с нуля"];
+const WEBAPP_MATERIALS = ["Техническое задание", "Готовый дизайн", "Прототип", "Описание процессов", "Примеры похожих сервисов", "Пока есть только идея"];
+/** Options that cannot be combined with the others in the materials question. */
+const NOTHING_YET = ["Начинаем с нуля", "Пока есть только идея"];
 const ADS_MATERIALS = ["Действующий сайт", "Рекламный кабинет", "Яндекс Метрика", "Начинаем с нуля"];
 
-export type BriefPreset = { product: string; label: string };
+/** submit: text of the final button when the page asks for its own. */
+export type BriefPreset = { product: string; label: string; submit?: string };
 /** Service pages open the brief with their product already chosen; label completes «Вы выбрали …». */
 const PRESETS: Record<string, BriefPreset> = {
   "/uslugi/lending": { product: LANDING_PRODUCT, label: "лендинг" },
   "/uslugi/korporativny-sait": { product: "Сайт", label: "корпоративный сайт" },
   "/uslugi/internet-magazin": { product: "Интернет-магазин", label: "интернет-магазин" },
+  "/uslugi/veb-prilozheniya": { product: WEBAPP_PRODUCT, label: "веб-приложение", submit: "Получить расчёт веб-приложения" },
   "/uslugi/crm-sistema": { product: "CRM", label: "CRM-систему" },
   "/uslugi/mobilnoe-prilozhenie": { product: "Приложение", label: "мобильное приложение" },
   "/uslugi/kontekstnaya-reklama": { product: ADS_PRODUCT, label: "контекстную рекламу" },
@@ -35,6 +42,7 @@ export function briefPreset(pathname: string): BriefPreset | null {
 
 const TASKS: Record<string, string[]> = {
   [LANDING_PRODUCT]: ["Получать заявки на услугу", "Продавать конкретный продукт", "Запустить контекстную рекламу", "Представить новое направление", "Собрать регистрации на мероприятие", "Проверить спрос на предложение", "Другое"],
+  [WEBAPP_PRODUCT]: ["Создать личный кабинет", "Разработать сервис бронирования", "Автоматизировать процессы компании", "Создать внутреннюю систему", "Запустить онлайн-сервис", "Разработать MVP", "Доработать существующий продукт", "Пока не знаю", "Другое"],
   [ADS_PRODUCT]: ["Запустить рекламу с нуля", "Улучшить действующую рекламу", "Снизить стоимость обращения", "Другое"],
   Сайт: ["Получать заявки", "Презентовать компанию", "Продавать онлайн", "Другое"],
   "Интернет-магазин": ["Запустить продажи онлайн", "Обновить действующий магазин", "Автоматизировать продажи", "Другое"],
@@ -48,7 +56,7 @@ export function getQuizQuestions(answers: QuizAnswer[]): QuizQuestion[] {
     { title: "Продукт", question: "Что хотите сделать?", hint: "Если пока не определились, поможем выбрать формат.", options: PRODUCTS },
     { title: "Задача", question: "Какая основная задача?", hint: "Выберите то, что важнее всего для вашего проекта.", options: TASKS[product] ?? ["Получать заявки", "Продавать онлайн", "Презентовать компанию", "Автоматизировать работу", "Другое"] },
     { title: "Бизнес", question: "Чем занимается ваш бизнес?", hint: "Достаточно пары слов. Например: продаём мебель или открываем кофейню.", options: [], textOnly: true },
-    { title: "Материалы", question: "Что уже есть?", hint: "Можно выбрать несколько вариантов.", options: product === ADS_PRODUCT ? ADS_MATERIALS : product === LANDING_PRODUCT ? LANDING_MATERIALS : MATERIALS, multiple: true },
+    { title: "Материалы", question: "Что уже есть?", hint: "Можно выбрать несколько вариантов.", options: product === ADS_PRODUCT ? ADS_MATERIALS : product === LANDING_PRODUCT ? LANDING_MATERIALS : product === WEBAPP_PRODUCT ? WEBAPP_MATERIALS : MATERIALS, multiple: true },
     { title: "Сроки", question: "Когда хотите запуститься?", hint: "Это ориентир, точные сроки обсудим после оценки задачи.", options: ["Как можно скорее", "В ближайшие месяцы", "Пока изучаю варианты"] },
     { title: "Бюджет", question: "Бюджет уже определён?", hint: "Если нет, оценим задачу и предложим варианты.", options: ["Да, укажу сумму", "Нужна ваша оценка"] },
   ];
@@ -69,7 +77,7 @@ export function canAdvanceQuiz(step: number, answers: QuizAnswer[]) {
   if (!question || !answer) return false;
   if (!question.textOnly && (!answer.selected.length || answer.selected.some((value) => !question.options.includes(value)))) return false;
   if (!question.multiple && answer.selected.length > 1) return false;
-  if (question.multiple && answer.selected.includes("Начинаем с нуля") && answer.selected.length > 1) return false;
+  if (question.multiple && answer.selected.some((value) => NOTHING_YET.includes(value)) && answer.selected.length > 1) return false;
   return !needsQuizText(step, answer) || (answer.text.trim().length > 0 && answer.text.trim().length <= 500);
 }
 
@@ -115,8 +123,8 @@ export function quizProgress(step: number, preset: boolean) {
 
 export function selectQuizOption(answer: QuizAnswer, option: string, multiple: boolean) {
   if (!multiple) return { selected: [option], text: "" };
-  if (option === "Начинаем с нуля") return { selected: answer.selected.includes(option) ? [] : [option], text: "" };
-  const selected = answer.selected.filter((value) => value !== "Начинаем с нуля");
+  if (NOTHING_YET.includes(option)) return { selected: answer.selected.includes(option) ? [] : [option], text: "" };
+  const selected = answer.selected.filter((value) => !NOTHING_YET.includes(value));
   return { selected: selected.includes(option) ? selected.filter((value) => value !== option) : [...selected, option], text: "" };
 }
 

@@ -119,7 +119,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
               {!sent && <span className="ml-auto shrink-0 text-xs text-muted-foreground">{position.current} / {position.total}</span>}
             </div>
             {/* Stays mounted once reached, so going back to a question keeps the typed contacts. */}
-            {(done || contactsOpened) && <BriefContactForm brief={brief} hidden={!done} notice={choice} onBack={() => moveTo(QUIZ_STEP_COUNT - 1)} onSaved={() => setSent(true)} />}
+            {(done || contactsOpened) && <BriefContactForm brief={brief} hidden={!done} notice={choice} {...(preset?.submit ? { submitLabel: preset.submit } : {})} onBack={() => moveTo(QUIZ_STEP_COUNT - 1)} onSaved={() => setSent(true)} />}
             {done ? null : question ? (
               <form className="flex min-h-0 flex-1 flex-col" onSubmit={(event) => { event.preventDefault(); if (canAdvanceQuiz(step, answers)) moveTo(step + 1); }}>
                 <div className="pb-quiz-content min-h-0 flex-1 overflow-y-auto py-7">

@@ -84,6 +84,7 @@ describe("brief opened from a service page", () => {
     ["/uslugi/lending", "Лендинг"],
     ["/uslugi/korporativny-sait", "Сайт"],
     ["/uslugi/internet-magazin", "Интернет-магазин"],
+    ["/uslugi/veb-prilozheniya", "Веб-приложение"],
     ["/uslugi/crm-sistema", "CRM"],
     ["/uslugi/mobilnoe-prilozhenie", "Приложение"],
     ["/uslugi/kontekstnaya-reklama", ADS_PRODUCT],
@@ -99,7 +100,7 @@ describe("brief opened from a service page", () => {
   it("keeps the general brief unchanged on other pages", () => {
     for (const path of ["/", "/portfolio", "/kontakty", "/blog/mvp-mobilnogo-prilozheniya", "/portfolio/aquarius"]) expect(briefPreset(path)).toBeNull();
     expect(openQuizWith(empty, null)).toEqual(empty);
-    expect(getQuizQuestions([])[0]?.options).toEqual(["Лендинг", "Сайт", "Интернет-магазин", "Приложение", "CRM", "Контекстная реклама", "Пока не знаю"]);
+    expect(getQuizQuestions([])[0]?.options).toEqual(["Лендинг", "Сайт", "Интернет-магазин", "Веб-приложение", "Приложение", "CRM", "Контекстная реклама", "Пока не знаю"]);
   });
   it("does not carry a service choice to a general page, but keeps the other answers", () => {
     const onService = openQuizWith(empty, briefPreset("/uslugi/crm-sistema"));

@@ -9,14 +9,14 @@ import { briefContactSchema, formatRuPhone } from "./brief-contact-model";
 import { readLeadChannel } from "./lead-channel";
 import { submitBriefContact } from "./brief-contact.functions";
 
-type Props = { brief: string; onBack: () => void; onSaved?: () => void; hidden?: boolean; notice?: ReactNode };
+type Props = { brief: string; onBack: () => void; onSaved?: () => void; hidden?: boolean; notice?: ReactNode; submitLabel?: string };
 const FIELD_ERRORS = {
   name: "Укажите имя, хотя бы две буквы.",
   email: "Проверьте почту. Пример: name@example.ru",
   phone: "Введите номер полностью: +7 и 10 цифр. Поле можно оставить пустым.",
 };
 
-export function BriefContactForm({ brief, onBack, onSaved, hidden, notice }: Props) {
+export function BriefContactForm({ brief, onBack, onSaved, hidden, notice, submitLabel }: Props) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -171,7 +171,7 @@ export function BriefContactForm({ brief, onBack, onSaved, hidden, notice }: Pro
             ) : (
               <ArrowUpRight className="size-4" />
             )}
-            {pending ? "Отправляем…" : "Обсудить проект"}
+            {pending ? "Отправляем…" : submitLabel ?? "Обсудить проект"}
           </Button>
         )}
 

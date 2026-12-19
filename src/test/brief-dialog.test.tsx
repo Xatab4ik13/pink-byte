@@ -97,6 +97,25 @@ describe("brief dialog", () => {
     expect(screen.getByRole("button", { name: "Интернет-магазин" })).toBeInTheDocument();
   });
 
+  it("opens the web application scenario without counting it as a start and names its final button", async () => {
+    render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset: briefPreset("/uslugi/veb-prilozheniya") }} />);
+    expect(screen.getByText("Вы выбрали веб-приложение")).toBeInTheDocument();
+    expect(screen.getByText("Шаг 1 из 6")).toBeInTheDocument();
+    expect(goals("brief_start")).toBe(0);
+    await pick("Разработать MVP", "Чем занимается ваш бизнес?");
+    expect(goals("brief_start")).toBe(1);
+    fireEvent.change(screen.getByLabelText("О вашем бизнесе"), { target: { value: "Фотостудия" } });
+    fireEvent.click(screen.getByRole("button", { name: "Далее" }));
+    await screen.findByRole("heading", { name: "Что уже есть?" });
+    fireEvent.click(screen.getByRole("button", { name: "Прототип" }));
+    fireEvent.click(screen.getByRole("button", { name: "Далее" }));
+    await pick("Как можно скорее", "Бюджет уже определён?");
+    fireEvent.click(screen.getByRole("button", { name: "Нужна ваша оценка" }));
+    await screen.findByRole("heading", { name: "Обсудим вашу задачу." });
+    expect(screen.getByRole("button", { name: "Получить расчёт веб-приложения" })).toBeInTheDocument();
+    expect(goals("brief_contacts")).toBe(1);
+  });
+
   it("opens the advertising scenario from the advertising page", () => {
     render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset: briefPreset("/uslugi/kontekstnaya-reklama") }} />);
     expect(screen.getByText("Вы выбрали контекстную рекламу")).toBeInTheDocument();
@@ -106,7 +125,7 @@ describe("brief dialog", () => {
   it("offers advertising in the general brief and runs its scenario with seven steps", async () => {
     const view = render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset: null }} />);
     const options = screen.getAllByRole("button", { pressed: false }).map((button) => button.textContent);
-    expect(options).toEqual(["Лендинг", "Сайт", "Интернет-магазин", "Приложение", "CRM", "Контекстная реклама", "Пока не знаю"]);
+    expect(options).toEqual(["Лендинг", "Сайт", "Интернет-магазин", "Веб-приложение", "Приложение", "CRM", "Контекстная реклама", "Пока не знаю"]);
     await pick("Контекстная реклама", "Какая основная задача?");
     expect(screen.getByText("Шаг 2 из 7")).toBeInTheDocument();
     expect(screen.queryByText(/Вы выбрали/)).toBeNull();

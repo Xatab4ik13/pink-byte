@@ -37,6 +37,7 @@ import { Route as UslugiKontekstnayaReklamaRouteImport } from './routes/uslugi.k
 import { Route as UslugiKorporativnySaitRouteImport } from './routes/uslugi.korporativny-sait'
 import { Route as UslugiLendingRouteImport } from './routes/uslugi.lending'
 import { Route as UslugiMobilnoePrilozhenieRouteImport } from './routes/uslugi.mobilnoe-prilozhenie'
+import { Route as UslugiVebPrilozheniyaRouteImport } from './routes/uslugi.veb-prilozheniya'
 import { Route as ApiCrmFilesIdRouteImport } from './routes/api/crm-files.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -181,6 +182,11 @@ const UslugiMobilnoePrilozhenieRoute =
     path: '/uslugi/mobilnoe-prilozhenie',
     getParentRoute: () => rootRouteImport,
   } as any)
+const UslugiVebPrilozheniyaRoute = UslugiVebPrilozheniyaRouteImport.update({
+  id: '/uslugi/veb-prilozheniya',
+  path: '/uslugi/veb-prilozheniya',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCrmFilesIdRoute = ApiCrmFilesIdRouteImport.update({
   id: '/api/crm-files/$id',
   path: '/api/crm-files/$id',
@@ -215,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/uslugi/korporativny-sait': typeof UslugiKorporativnySaitRoute
   '/uslugi/lending': typeof UslugiLendingRoute
   '/uslugi/mobilnoe-prilozhenie': typeof UslugiMobilnoePrilozhenieRoute
+  '/uslugi/veb-prilozheniya': typeof UslugiVebPrilozheniyaRoute
   '/api/crm-files/$id': typeof ApiCrmFilesIdRoute
 }
 export interface FileRoutesByTo {
@@ -245,6 +252,7 @@ export interface FileRoutesByTo {
   '/uslugi/korporativny-sait': typeof UslugiKorporativnySaitRoute
   '/uslugi/lending': typeof UslugiLendingRoute
   '/uslugi/mobilnoe-prilozhenie': typeof UslugiMobilnoePrilozhenieRoute
+  '/uslugi/veb-prilozheniya': typeof UslugiVebPrilozheniyaRoute
   '/api/crm-files/$id': typeof ApiCrmFilesIdRoute
 }
 export interface FileRoutesById {
@@ -277,6 +285,7 @@ export interface FileRoutesById {
   '/uslugi/korporativny-sait': typeof UslugiKorporativnySaitRoute
   '/uslugi/lending': typeof UslugiLendingRoute
   '/uslugi/mobilnoe-prilozhenie': typeof UslugiMobilnoePrilozhenieRoute
+  '/uslugi/veb-prilozheniya': typeof UslugiVebPrilozheniyaRoute
   '/api/crm-files/$id': typeof ApiCrmFilesIdRoute
 }
 export interface FileRouteTypes {
@@ -309,6 +318,7 @@ export interface FileRouteTypes {
     | '/uslugi/korporativny-sait'
     | '/uslugi/lending'
     | '/uslugi/mobilnoe-prilozhenie'
+    | '/uslugi/veb-prilozheniya'
     | '/api/crm-files/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -339,6 +349,7 @@ export interface FileRouteTypes {
     | '/uslugi/korporativny-sait'
     | '/uslugi/lending'
     | '/uslugi/mobilnoe-prilozhenie'
+    | '/uslugi/veb-prilozheniya'
     | '/api/crm-files/$id'
   id:
     | '__root__'
@@ -370,6 +381,7 @@ export interface FileRouteTypes {
     | '/uslugi/korporativny-sait'
     | '/uslugi/lending'
     | '/uslugi/mobilnoe-prilozhenie'
+    | '/uslugi/veb-prilozheniya'
     | '/api/crm-files/$id'
   fileRoutesById: FileRoutesById
 }
@@ -401,6 +413,7 @@ export interface RootRouteChildren {
   UslugiKorporativnySaitRoute: typeof UslugiKorporativnySaitRoute
   UslugiLendingRoute: typeof UslugiLendingRoute
   UslugiMobilnoePrilozhenieRoute: typeof UslugiMobilnoePrilozhenieRoute
+  UslugiVebPrilozheniyaRoute: typeof UslugiVebPrilozheniyaRoute
   ApiCrmFilesIdRoute: typeof ApiCrmFilesIdRoute
 }
 
@@ -602,6 +615,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UslugiMobilnoePrilozhenieRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/uslugi/veb-prilozheniya': {
+      id: '/uslugi/veb-prilozheniya'
+      path: '/uslugi/veb-prilozheniya'
+      fullPath: '/uslugi/veb-prilozheniya'
+      preLoaderRoute: typeof UslugiVebPrilozheniyaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/crm-files/$id': {
       id: '/api/crm-files/$id'
       path: '/api/crm-files/$id'
@@ -651,6 +671,7 @@ const rootRouteChildren: RootRouteChildren = {
   UslugiKorporativnySaitRoute: UslugiKorporativnySaitRoute,
   UslugiLendingRoute: UslugiLendingRoute,
   UslugiMobilnoePrilozhenieRoute: UslugiMobilnoePrilozhenieRoute,
+  UslugiVebPrilozheniyaRoute: UslugiVebPrilozheniyaRoute,
   ApiCrmFilesIdRoute: ApiCrmFilesIdRoute,
 }
 export const routeTree = rootRouteImport

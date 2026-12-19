@@ -45,12 +45,12 @@ describe("App routing", () => {
   it("provides every service destination, the landing page first", () => {
     expect(SERVICE_LINKS.map((item) => item.href)).toEqual([
       "/uslugi/lending", "/uslugi/internet-magazin", "/uslugi/korporativny-sait",
-      "/uslugi/crm-sistema", "/uslugi/mobilnoe-prilozhenie", "/uslugi/kontekstnaya-reklama",
+      "/uslugi/veb-prilozheniya", "/uslugi/crm-sistema", "/uslugi/mobilnoe-prilozhenie", "/uslugi/kontekstnaya-reklama",
     ]);
   });
   it.each([
     "/uslugi/lending", "/uslugi/internet-magazin", "/uslugi/korporativny-sait",
-    "/uslugi/crm-sistema", "/uslugi/mobilnoe-prilozhenie", "/uslugi/kontekstnaya-reklama",
+    "/uslugi/veb-prilozheniya", "/uslugi/crm-sistema", "/uslugi/mobilnoe-prilozhenie", "/uslugi/kontekstnaya-reklama",
   ])("matches the service page at %s", (path) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);

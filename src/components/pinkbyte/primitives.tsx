@@ -8,12 +8,14 @@ import crmIcon from "@/assets/nav-crm.webp.asset.json";
 import appIcon from "@/assets/nav-app.webp.asset.json";
 import contextIcon from "@/assets/nav-context.webp.asset.json";
 import landingIcon from "@/assets/nav-landing.webp.asset.json";
+import webappIcon from "@/assets/nav-webapp.webp.asset.json";
 import { pic } from "@/lib/responsive";
 
 export const SERVICE_LINKS = [
   { href: "/uslugi/lending", label: "Лендинг", image: landingIcon.url },
   { href: "/uslugi/internet-magazin", label: "Интернет-магазин", image: shopIcon.url },
   { href: "/uslugi/korporativny-sait", label: "Корпоративный сайт", image: corporateIcon.url },
+  { href: "/uslugi/veb-prilozheniya", label: "Веб-приложение", image: webappIcon.url },
   { href: "/uslugi/crm-sistema", label: "CRM-система", image: crmIcon.url },
   { href: "/uslugi/mobilnoe-prilozhenie", label: "Мобильное приложение", image: appIcon.url },
   { href: "/uslugi/kontekstnaya-reklama", label: "Контекстная реклама", image: contextIcon.url },

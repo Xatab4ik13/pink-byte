@@ -51,7 +51,7 @@ export function Footer() {
             <Logo tone="dark" className="w-32" lazy />
           </Link>
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted-foreground">
-            Студия разработки сайтов, CRM-систем и мобильных приложений. Работаем с заказчиками по всей России.
+            Студия разработки сайтов, веб-приложений, CRM-систем и мобильных приложений. Работаем с заказчиками по всей России.
           </p>
         </div>
         <nav aria-label="Услуги">

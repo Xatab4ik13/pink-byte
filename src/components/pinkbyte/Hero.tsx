@@ -208,7 +208,7 @@ export function Hero() {
             </h1>
           </div>
           <div className="relative z-10 max-w-[340px] text-ink-foreground lg:pt-1">
-            <p className="pb-hero-lead text-lg leading-[1.35] md:text-xl">Проектируем и разрабатываем сайты, веб-сервисы и CRM для бизнеса. От интерфейса до запуска и поддержки.</p>
+            <p className="pb-hero-lead text-lg leading-[1.35] md:text-xl">Проектируем и разрабатываем сайты, <Link to="/uslugi/veb-prilozheniya" preload="intent" className="underline decoration-1 underline-offset-4">веб-сервисы</Link> и CRM для бизнеса. От интерфейса до запуска и поддержки.</p>
             {/* The header button is hidden on phones and tablets, so the first screen gets its own. */}
             <div className="pb-hero-actions mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 lg:hidden">
               <HeroCta />
