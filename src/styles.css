@@ -213,6 +213,7 @@
 .pb-service-stage-tablet .pb-service-tablet { width: min(122%, calc(50vw + 28px)); --ty: -45%; }
 .pb-service-stage-tablet .pb-service-monitor { width: min(112%, calc(50vw - 30px)); --ty: -42%; }
 .pb-service-stage-tablet .pb-service-phone { width: min(46%, 360px); left: auto; right: 4%; --ty: -42%; }
+.pb-service-stage-tablet .pb-service-duo { width: min(116%, calc(50vw + 4px)); --ty: -44%; }
 .pb-service-canvas { position: absolute; inset: -94px -32px 8px -6px; pointer-events: none; }
 .pb-service-canvas canvas { display: block; width: 100%; height: 100%; }
 @keyframes pb-service-text { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
@@ -223,6 +224,8 @@
   .pb-service-tabs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
   .pb-service-tab { justify-content: center; min-height: 48px; padding: 10px 14px; border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent); border-radius: 999px; font-size: 14px; white-space: normal; text-align: center; line-height: 1.2; transition: background-color .25s, color .25s, border-color .25s; }
   .pb-service-tab[aria-selected="true"] { background: var(--ink) !important; border-color: var(--ink); color: var(--ink-foreground) !important; }
+  /* An odd last tab takes the whole row instead of leaving half of it empty. */
+  .pb-service-tab:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .pb-service-stage, .pb-service-stage-tablet { grid-template-columns: minmax(0, 1fr); min-height: 0; margin-top: 20px; }
   /* One plane on small screens: no dark card, the device and the copy sit directly on the page background. */
   .pb-service-backdrop, .pb-service-stage-tablet .pb-service-backdrop { display: none; }
@@ -237,7 +240,9 @@
   .pb-service-text { min-height: 0; }
   .pb-service-text h3, .pb-service-text p { max-width: 650px; }
   .pb-service-copy > button { width: 100%; justify-content: center; align-self: stretch; height: 52px; margin-top: 12px !important; }
-  .pb-service-tablet, .pb-service-stage-tablet .pb-service-tablet, .pb-service-stage-tablet .pb-service-monitor { width: min(100%, 560px); left: 50%; right: auto; --ty: -50%; transform: translate(-50%, var(--ty, -50%)); }
+  .pb-service-tablet, .pb-service-stage-tablet .pb-service-tablet, .pb-service-stage-tablet .pb-service-monitor, .pb-service-stage-tablet .pb-service-duo { width: min(100%, 560px); left: 50%; right: auto; --ty: -50%; transform: translate(-50%, var(--ty, -50%)); }
+  /* The laptop with the phone is taller than the other renders: narrower, so it stays between the tabs and the copy. */
+  .pb-service-stage-tablet .pb-service-duo { width: min(100%, 450px); }
   .pb-service-stage-tablet .pb-service-phone { width: auto; height: 92%; }
   .pb-service-stage-tablet .pb-service-phone img { width: auto; height: 100%; }
   .pb-service-stage-tablet .pb-service-phone .pb-device-motion { height: 100%; }
@@ -248,7 +253,7 @@
   /* Device sits centered on the shared plane, text and button below it. */
   .pb-service-stage, .pb-service-stage-tablet { display: flex; flex-direction: column; margin-top: 44px; min-height: 0; }
   .pb-service-device { order: -1; height: 250px; margin: 0; }
-  .pb-service-tablet, .pb-service-stage-tablet .pb-service-tablet, .pb-service-stage-tablet .pb-service-monitor { width: 100%; left: 0; --ty: -50%; transform: translate(0, var(--ty)); }
+  .pb-service-tablet, .pb-service-stage-tablet .pb-service-tablet, .pb-service-stage-tablet .pb-service-monitor, .pb-service-stage-tablet .pb-service-duo { width: 100%; left: 0; --ty: -50%; transform: translate(0, var(--ty)); }
   .pb-service-stage-tablet .pb-service-phone { width: auto; height: 290px; left: auto; right: 22%; --ty: -54%; transform: translate(0, var(--ty)); }
   .pb-service-copy, .pb-service-stage-tablet .pb-service-copy { padding: 18px 22px 22px; }
   .pb-service-text { min-height: 0; }
@@ -581,6 +586,11 @@
   .pb-contact-robot { width: min(440px, 82%); }
 }
 /* Пока открыто боковое меню, робот на странице уступает место роботу в меню */
+/* Заголовок с длинным неразрывным словом: на телефонах размер идёт от ширины карточки (поля страницы и по 24 px внутри),
+   с 414 px остаётся прежним (38,4 px). */
+@media (max-width: 767.98px) {
+  .pb-contact-title-fit { font-size: min(2.4rem, calc((100vw - 2 * clamp(1.25rem, 4vw, 2.5rem) - 3rem) / 8.2)); }
+}
 .pb-contact-robot { transition: opacity .3s ease; }
 html.pb-menu-open .pb-contact-robot { opacity: 0; }
 
@@ -633,6 +643,11 @@ html.pb-menu-open .pb-contact-robot { opacity: 0; }
 /* Услуга «Веб-приложение»: слово «веб-приложений» не переносится, поэтому на телефонах заголовок идёт от ширины экрана */
 @media (max-width: 767.98px) {
   .pb-webapp-title { font-size: min(41.6px, calc((100vw - 2.5rem) / 8.9)); }
+}
+/* Самые узкие телефоны: первый экран плотнее, чтобы кнопка была ближе к началу страницы */
+@media (max-width: 374.98px) {
+  .pb-webapp-grid { gap: 1rem; }
+  .pb-webapp-facts, .pb-webapp-cta { margin-top: 1rem; }
 }
 
 /* Услуга «Лендинг», планшет: иллюстрация стоимости в правом верхнем углу, рядом с ценой, а не под списком */

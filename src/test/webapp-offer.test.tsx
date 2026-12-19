@@ -80,8 +80,9 @@ describe("Web application offer", () => {
     for (const item of WEBAPP_FAQ) expect(root.textContent).toContain(webappAnswerText(item.a));
   });
 
-  it("promises no results and uses no long dashes in its copy", () => {
-    expect(JSON.stringify(WEBAPP_FAQ) + JSON.stringify(head) + root.textContent).not.toMatch(/—|гарантир|топ-\d/i);
+  it("promises no results and keeps the one dash the owner asked for in the definition", () => {
+    expect(webappAnswerText(WEBAPP_FAQ[0]?.a ?? [])).toMatch(/^Веб-приложение — это сервис, который работает в браузере на компьютере или смартфоне\./);
+    expect((JSON.stringify(WEBAPP_FAQ) + JSON.stringify(head) + root.textContent).replaceAll("Веб-приложение — это сервис", "")).not.toMatch(/—|гарантир|топ-\d/i);
   });
 });
 

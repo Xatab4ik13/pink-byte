@@ -11,6 +11,7 @@ import tablet from "@/assets/service-tablet-ipad.webp.asset.json";
 import macbook from "@/assets/macbook-lsystems.webp.asset.json";
 import monitor from "@/assets/service-crm-monitor.webp.asset.json";
 import phone from "@/assets/service-app-iphone.webp.asset.json";
+import luma from "@/assets/webapp-hero-luma.webp.asset.json";
 
 const WIDE = "(min-width: 1500px) 800px, (min-width: 901px) 55vw, (min-width: 641px) 560px, 92vw";
 const DEVICES = [
@@ -18,18 +19,24 @@ const DEVICES = [
   { src: macbook.url, width: 1280, height: 879, cls: "", sizes: WIDE },
   { src: monitor.url, width: 1280, height: 853, cls: "pb-service-monitor", sizes: WIDE },
   { src: phone.url, width: 768, height: 1152, cls: "pb-service-phone", sizes: "(min-width: 901px) 300px, 200px" },
+  // The same file and copies as on the web application page, nothing new to download or keep.
+  { src: luma.url, width: 1536, height: 1024, cls: "pb-service-duo", sizes: WIDE },
 ] as const;
+const DEVICE_NAMES = { tablet: "Планшет", laptop: "Ноутбук", desktop: "Монитор", phone: "Смартфон", "laptop-phone": "Ноутбук и смартфон" } as const;
 
-const SERVICE_PAGES: Record<string, "/uslugi/internet-magazin" | "/uslugi/korporativny-sait" | "/uslugi/crm-sistema" | "/uslugi/mobilnoe-prilozhenie"> = {
+const SERVICE_PAGES: Record<string, "/uslugi/internet-magazin" | "/uslugi/korporativny-sait" | "/uslugi/crm-sistema" | "/uslugi/mobilnoe-prilozhenie" | "/uslugi/veb-prilozheniya"> = {
   shop: "/uslugi/internet-magazin",
   corporate: "/uslugi/korporativny-sait",
   crm: "/uslugi/crm-sistema",
   app: "/uslugi/mobilnoe-prilozhenie",
+  webapp: "/uslugi/veb-prilozheniya",
 };
+/** Tabs whose «Обсудить решение» opens the brief with the service already chosen, as on its own page. */
+const BRIEF_PAGES: Record<string, string> = { webapp: "/uslugi/veb-prilozheniya" };
 
 export function Services() {
   const [active, setActive] = useState(0);
-  // The first device loads as the section comes near; the other three follow in the background
+  // The first device loads as the section comes near; the others follow in the background
   // or as soon as the visitor reaches for the tabs.
   const [ready, setReady] = useState(false);
   const layers = useRef<Array<HTMLDivElement | null>>([]);
@@ -106,7 +113,7 @@ export function Services() {
     running.current = true;
     try {
       // Finish one movement, then take only the latest choice. Never restart
-      // four large layers midway through their transition on every click.
+      // large layers midway through their transition on every click.
       while (mounted.current && requested.current !== current.current) {
         const next = requested.current;
         const incoming = layers.current[next];
@@ -190,10 +197,13 @@ export function Services() {
         <div className="pb-service-copy">
           <div key={tab.id} id={`service-panel-${tab.id}`} role="tabpanel" aria-labelledby={`tab-${tab.id}`} className="pb-service-text">
             <p className="text-xs font-medium text-ink-muted md:text-sm">{tab.keyword}</p>
-            <h3 className="mt-4 text-3xl font-medium leading-[1.1] text-ink-foreground md:text-4xl">{tab.title}</h3>
+            <h3 className="mt-4 text-3xl font-medium leading-[1.1] text-ink-foreground md:text-4xl">
+              {/* A hyphenated word stays whole: the line breaks before it, not inside it. */}
+              {tab.title.split(" ").map((word, index) => [index ? " " : "", word.includes("-") ? <span key={index} className="whitespace-nowrap">{word}</span> : word])}
+            </h3>
             <p className="mt-5 text-sm leading-relaxed text-ink-muted md:text-base">{tab.text}</p>
           </div>
-          <Button onClick={openBrief} className={cn(btn.paper, "mt-7 h-auto self-start hover:opacity-90")}>
+          <Button onClick={(event) => openBrief(event, BRIEF_PAGES[tab.id])} className={cn(btn.paper, "mt-7 h-auto self-start hover:opacity-90")}>
             Обсудить решение
           </Button>
           {servicePage && (
@@ -202,7 +212,7 @@ export function Services() {
             </Link>
           )}
         </div>
-        <div className="pb-service-device" role="img" aria-label={`${tab.device === "phone" ? "Смартфон" : tab.device === "laptop" ? "Ноутбук" : tab.device === "desktop" ? "Монитор" : "Планшет"}: ${tab.project}${tab.concept ? ", концепция интерфейса" : ", реальный сайт"}`}>
+        <div className="pb-service-device" role="img" aria-label={`${DEVICE_NAMES[tab.device]}: ${tab.project}${tab.concept ? ", концепция интерфейса" : ", реальный сайт"}`}>
           {DEVICES.map((d, i) => (
             <div
               key={d.src}

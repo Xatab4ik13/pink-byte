@@ -59,7 +59,11 @@ function BlogArticle() {
             <div className="space-y-5">{post.intro.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
             {post.sections.map((section) => <section key={section.id} id={section.id} className="scroll-mt-8 space-y-5">
               <h2 className="break-words font-display text-2xl font-extrabold leading-tight md:text-3xl">{section.title}</h2>
-              {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              {section.paragraphs.map((paragraph) => {
+                const at = section.link ? paragraph.indexOf(section.link.text) : -1;
+                if (!section.link || at < 0) return <p key={paragraph}>{paragraph}</p>;
+                return <p key={paragraph}>{paragraph.slice(0, at)}<Link to={section.link.to} preload="intent" className="font-semibold underline underline-offset-4">{section.link.text}</Link>{paragraph.slice(at + section.link.text.length)}</p>;
+              })}
               {section.bullets && <ul className="list-disc space-y-3 pl-6 marker:text-muted-foreground">{section.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>}
               {section.table && <div className="overflow-x-auto rounded-lg border border-border"><table className="w-full text-left text-sm leading-relaxed"><thead className="bg-muted"><tr>{section.table.headers.map((heading) => <th key={heading} scope="col" className="min-w-[130px] px-4 py-3 font-semibold">{heading}</th>)}</tr></thead><tbody>{section.table.rows.map((row, index) => <tr key={index} className="border-t border-border">{row.map((cell, column) => <td key={column} className="px-4 py-3 align-top">{cell}</td>)}</tr>)}</tbody></table></div>}
             </section>)}

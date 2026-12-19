@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 
 // Keep context identity outside the refreshed dialog component module.
-export const BriefContext = createContext<((event?: unknown) => void) | null>(null);
+export const BriefContext = createContext<((event?: unknown, page?: string) => void) | null>(null);
 
 export function useOpenBrief() {
   const open = useContext(BriefContext);

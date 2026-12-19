@@ -20,10 +20,11 @@ export function BriefProvider({ children }: { children: ReactNode }) {
   const [visit, setVisit] = useState<{ id: number; preset: BriefPreset | null } | null>(null);
   const [failed, setFailed] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
-  const openBrief = useCallback((event?: unknown) => {
+  // page: a service chosen on a general page opens the brief as that service's own page would.
+  const openBrief = useCallback((event?: unknown, page?: string) => {
     const active = document.activeElement;
     opener.current = eventTarget(event) ?? (active instanceof HTMLElement && active !== document.body ? active : null);
-    const preset = briefPreset(window.location.pathname);
+    const preset = briefPreset(page ?? window.location.pathname);
     // The dialog code is fetched first: after a deploy an open tab may point at a file that no longer exists,
     // and a failed load must not take the page and its filled fields down with it.
     loadDialog().then(() => {

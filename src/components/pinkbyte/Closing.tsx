@@ -10,11 +10,12 @@ import { useOpenBrief } from "./brief-context";
 import { navigationTarget } from "./navigation-model";
 import { pic } from "@/lib/responsive";
 
-export function Contact({ title, text, buttonLabel }: { title?: React.ReactNode; text?: string; buttonLabel?: string } = {}) {
+/** fitTitle: the title holds a long unbreakable word, so on phones its size follows the card width. */
+export function Contact({ title, text, buttonLabel, fitTitle }: { title?: React.ReactNode; text?: string; buttonLabel?: string; fitTitle?: boolean } = {}) {
   const openBrief = useOpenBrief();
   return (
     <section id="contact" aria-labelledby="contact-title" className="container-pb scroll-mt-6 pt-10 pb-[130px] md:pb-[200px]">
-      <Reveal className="grid items-end rounded-[2rem] bg-ink text-ink-foreground md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <Reveal className="grid grid-cols-[minmax(0,1fr)] items-end rounded-[2rem] bg-ink text-ink-foreground md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="relative order-2 px-6 pt-2 md:order-1 md:px-10 md:pt-10">
           <div aria-hidden className="pb-contact-seat" />
           <img
@@ -27,8 +28,8 @@ export function Contact({ title, text, buttonLabel }: { title?: React.ReactNode;
             className="pb-contact-robot pointer-events-none"
           />
         </div>
-        <div className="order-1 flex flex-col items-center px-6 pt-12 text-center md:order-2 md:items-start md:self-center md:py-14 md:pr-12 md:text-left">
-          <h2 id="contact-title" className="display text-[clamp(2.4rem,5vw,4.2rem)] leading-[0.95]">
+        <div className="order-1 flex min-w-0 flex-col items-center px-6 pt-12 text-center md:order-2 md:items-start md:self-center md:py-14 md:pr-12 md:text-left">
+          <h2 id="contact-title" className={`display max-w-full text-[clamp(2.4rem,5vw,4.2rem)] leading-[0.95]${fitTitle ? " pb-contact-title-fit" : ""}`}>
             {title ?? (<>Расскажите,<br />что вы задумали.</>)}
           </h2>
           {text && <p className="mt-5 max-w-xl text-ink-muted md:text-lg">{text}</p>}

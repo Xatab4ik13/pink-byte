@@ -82,12 +82,12 @@ function WebAppPage() {
     <div id="top" className="bg-background"><Header tone="light" /></div>
     <main>
       <section className="container-pb pt-8 md:pt-10" aria-labelledby="webapp-title">
-        <div className="grid gap-6 md:gap-8 lg:grid-cols-[1.55fr_1fr] lg:items-start">
+        <div className="pb-webapp-grid grid gap-6 md:gap-8 lg:grid-cols-[1.55fr_1fr] lg:items-start">
           <div className="min-w-0">
             <h1 id="webapp-title" className="pb-service-title pb-webapp-title font-display font-extrabold">
               Разработка <span aria-hidden className="ml-2 inline-block h-[0.12em] w-[0.9em] translate-y-[0.05em] rounded-full bg-primary align-middle" /><br /><span className="whitespace-nowrap">веб-приложений</span>{" "}<span className="block">на заказ</span>
             </h1>
-            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xl font-bold md:text-3xl">
+            <div className="pb-webapp-facts mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xl font-bold md:text-3xl">
               <span className="whitespace-nowrap">{PRICE}</span>
               <span aria-hidden className="h-7 w-px bg-border" />
               <span className="whitespace-nowrap">{DAYS}</span>
@@ -97,7 +97,7 @@ function WebAppPage() {
           <div className="lg:pt-2">
             <p className="text-base leading-relaxed text-muted-foreground md:text-lg">Создаём веб-приложения и онлайн-сервисы для бизнеса. Проектируем интерфейсы, разрабатываем функциональность и запускаем продукт, который работает прямо в браузере.</p>
             <Button onClick={openBrief} className={`${outline} mt-8 hidden h-auto max-w-full whitespace-normal px-10 py-4 text-base md:inline-flex`}>{CTA}</Button>
-            <div className="mt-6 grid gap-3 md:hidden">
+            <div className="pb-webapp-cta mt-6 grid gap-3 md:hidden">
               <Button onClick={openBrief} className="h-auto w-full whitespace-normal rounded-full bg-foreground px-6 py-4 text-base font-semibold text-background hover:bg-foreground/90">{CTA}</Button>
             </div>
             <p className="mt-3 max-w-sm text-sm text-muted-foreground">Ответьте на несколько вопросов и оставьте контакты. Мы подготовим предложение.</p>
@@ -215,7 +215,7 @@ function WebAppPage() {
           </div>
         </div>
       </section>
-      <Contact title={<>Обсудим ваше <span className="whitespace-nowrap">веб-приложение</span></>} text="Расскажите, какую задачу должен решать ваш сервис. Предложим подходящую функциональность и рассчитаем стоимость разработки." />
+      <Contact fitTitle title={<>Обсудим ваше <span className="whitespace-nowrap">веб-приложение</span></>} text="Расскажите, какую задачу должен решать ваш сервис. Предложим подходящую функциональность и рассчитаем стоимость разработки." />
     </main>
     <Footer />
   </>;
