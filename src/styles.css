@@ -3,6 +3,7 @@
 @import "@fontsource-variable/manrope/wght.css";
 @source "../src";
 @import "tw-animate-css";
+@import "./components/pinkbyte/winter.css";
 
 @custom-variant dark (&:is(.dark *));
 

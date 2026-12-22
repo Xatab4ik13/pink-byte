@@ -1,6 +1,7 @@
 import { LEGAL_LINKS } from "./legal-docs";
 import { openCookieSettings } from "@/lib/cookie-consent";
 import type React from "react";
+import gift from "@/assets/winter-gift.webp";
 import robotBrief from "@/assets/robot-brief-seated.webp";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
@@ -11,26 +12,71 @@ import { navigationTarget } from "./navigation-model";
 import { pic } from "@/lib/responsive";
 
 /** fitTitle: the title holds a long unbreakable word, so on phones its size follows the card width. */
-export function Contact({ title, text, buttonLabel, fitTitle }: { title?: React.ReactNode; text?: string; buttonLabel?: string; fitTitle?: boolean } = {}) {
+export function Contact({
+  title,
+  text,
+  buttonLabel,
+  fitTitle,
+  winter = false,
+}: {
+  title?: React.ReactNode;
+  text?: string;
+  buttonLabel?: string;
+  fitTitle?: boolean;
+  winter?: boolean;
+} = {}) {
   const openBrief = useOpenBrief();
   return (
-    <section id="contact" aria-labelledby="contact-title" className="container-pb scroll-mt-6 pt-10 pb-[130px] md:pb-[200px]">
+    <section
+      id="contact"
+      aria-labelledby="contact-title"
+      className={`container-pb scroll-mt-6 pt-10 pb-[130px] md:pb-[200px]${winter ? " pb-winter-contact" : ""}`}
+    >
       <Reveal className="grid grid-cols-[minmax(0,1fr)] items-end rounded-[2rem] bg-ink text-ink-foreground md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="relative order-2 px-6 pt-2 md:order-1 md:px-10 md:pt-10">
           <div aria-hidden className="pb-contact-seat" />
-          <img
-            {...pic(robotBrief, "(min-width: 768px) 440px, 62vw")}
-            alt="Робот Pink Byte сидит на нижней кромке блока, ноги свисают вниз"
-            width={768}
-            height={832}
-            loading="lazy"
-            decoding="async"
-            className="pb-contact-robot pointer-events-none"
-          />
+          {winter ? (
+            <span className="pb-contact-robot pointer-events-none">
+              <img
+                {...pic(gift, "(min-width: 768px) 440px, 62vw")}
+                alt="Робот в красном колпаке протягивает подарок"
+                width={1205}
+                height={1305}
+                loading="lazy"
+                decoding="async"
+              />
+            </span>
+          ) : (
+            <img
+              {...pic(robotBrief, "(min-width: 768px) 440px, 62vw")}
+              alt="Робот Pink Byte сидит на нижней кромке блока, ноги свисают вниз"
+              width={768}
+              height={832}
+              loading="lazy"
+              decoding="async"
+              className="pb-contact-robot pointer-events-none"
+            />
+          )}
         </div>
         <div className="order-1 flex min-w-0 flex-col items-center px-6 pt-12 text-center md:order-2 md:items-start md:self-center md:py-14 md:pr-12 md:text-left">
-          <h2 id="contact-title" className={`display max-w-full text-[clamp(2.4rem,5vw,4.2rem)] leading-[0.95]${fitTitle ? " pb-contact-title-fit" : ""}`}>
-            {title ?? (<>Расскажите,<br />что вы задумали.</>)}
+          <h2
+            id="contact-title"
+            className={`display max-w-full text-[clamp(2.4rem,5vw,4.2rem)] leading-[0.95]${fitTitle ? " pb-contact-title-fit" : ""}`}
+          >
+            {title ??
+              (winter ? (
+                <>
+                  Что запустим
+                  <br />
+                  <span className="text-primary">в новом году?</span>
+                </>
+              ) : (
+                <>
+                  Расскажите,
+                  <br />
+                  что вы задумали.
+                </>
+              ))}
           </h2>
           {text && <p className="mt-5 max-w-xl text-ink-muted md:text-lg">{text}</p>}
           <Button onClick={openBrief} className={`${btn.lime} mt-8 h-auto px-10 py-4`}>

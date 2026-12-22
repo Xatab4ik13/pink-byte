@@ -1,0 +1,83 @@
+@font-face {
+  font-family: "Caveat Winter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../../assets/caveat/wish.woff2") format("woff2");
+}
+
+.pb-winter-hero {
+  isolation: isolate;
+  background-image: radial-gradient(ellipse 46% 74% at 75% 87%, #292f28, transparent);
+}
+
+/* The anchor, arrow and gaze retain the standard hero's 900 × 862 coordinates.
+   Fit the square winter art to the same baseline and register the eyes to its visor. */
+.pb-winter-hero .pb-hero-robot { aspect-ratio: 900 / 862; }
+.pb-winter-robot { position: absolute; bottom: 3%; }
+.pb-winter-eyes { position: absolute; left: 3.9%; top: 7%; width: 90%; height: 90%; }
+.pb-winter-wish {
+  position: absolute;
+  right: 105%;
+  bottom: 48%;
+  width: max-content;
+  color: var(--lime);
+  font: 600 clamp(2rem, 3.25vw, 3rem)/.85 "Caveat Winter", cursive;
+  letter-spacing: -.035em;
+  text-align: center;
+  transform: rotate(-11deg);
+}
+.pb-winter-wish svg { position: absolute; width: 106%; top: 103%; left: 1%; }
+
+/* Use the existing indentation in the second line, without shifting navigation or text. */
+.pb-snow-switch {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: max(44px, 33.33%);
+  aspect-ratio: 1;
+  translate: 52% -50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 50%;
+  color: var(--lime);
+}
+.pb-snow-switch svg { width: 75%; height: 75%; transform: rotate(-12deg); transition: transform .45s ease; }
+.pb-snow-switch[aria-pressed="false"] { color: var(--ink-muted); }
+.pb-snow-switch:focus-visible svg, .pb-snow-switch:hover svg { transform: rotate(48deg); }
+.pb-snow-switch::after, .pb-winter-contact .pb-contact-robot::after {
+  content: "";
+  position: absolute;
+  top: 4%;
+  right: 1%;
+  width: 15%;
+  height: 18%;
+  background: currentColor;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+
+@media (max-width: 1023px) {
+  .pb-winter-wish { font-size: clamp(27px, 5.4vw, 40px); right: 104%; bottom: 48%; }
+}
+@media (max-width: 640px) {
+  .pb-snow-switch { translate: 37% -50%; }
+}
+@media (max-width: 350px) {
+  .pb-winter-wish { right: 94%; font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb-snow-switch:hover svg, .pb-snow-switch:focus-visible svg { transform: rotate(-12deg); }
+}
+
+.pb-winter-contact > .reveal {
+  background-image: radial-gradient(ellipse at 23% 45%, #292d24, transparent 65%);
+}
+.pb-winter-contact .pb-contact-seat { aspect-ratio: 1205 / 873; }
+.pb-winter-contact .pb-contact-robot { translate: -50% 33.4%; }
+.pb-winter-contact .pb-contact-robot::after { top: 9%; right: 8%; width: 6%; height: 7%; color: var(--lime); }
+.pb-winter-contact #contact-title { line-height: 1.02; }
+@media (max-width: 767px) {
+  .pb-winter-contact #contact-title { font-size: min(9.2vw, 40px); }
+  .pb-winter-contact .pb-contact-seat { margin-top: 16px; }
+}

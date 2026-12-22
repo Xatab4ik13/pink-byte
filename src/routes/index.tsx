@@ -37,15 +37,18 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+// One switch restores the regular homepage without changing other routes.
+const WINTER = true;
+
 function Index() {
   return (
     <>
-      <Hero />
+      <Hero winter={WINTER} />
       <main>
         <Projects />
         <Services />
-        <StudioSections />
-        <Contact />
+        <StudioSections winter={WINTER} />
+        <Contact winter={WINTER} />
       </main>
       <Footer />
     </>

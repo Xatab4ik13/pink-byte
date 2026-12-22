@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronDown, Menu, Phone, X } from "lucide-react";
+import { ChevronDown, Menu, Phone, Snowflake, X } from "lucide-react";
 import robotLeanSrc from "@/assets/robot-hero.webp";
+import winterRobot from "@/assets/winter-hero.webp";
+import { WinterSnow } from "./WinterSnow";
 import robotSeated from "@/assets/robot-brief-seated.webp";
 import robotEyeLeft from "@/assets/robot-gaze-eye-0.png.asset.json";
 import robotEyeRight from "@/assets/robot-gaze-eye-1.png.asset.json";
@@ -194,18 +196,35 @@ function HeroCta() {
   return <Button onClick={openBrief} className={`${btn.lime} h-auto`}>Обсудить проект</Button>;
 }
 
-export function Hero() {
+export function Hero({ winter = false }: { winter?: boolean }) {
+  const [snow, setSnow] = useState(true);
   return (
-    <div id="top" className="relative z-10 bg-ink text-ink-foreground">
+    <div
+      id="top"
+      className={`relative z-10 bg-ink text-ink-foreground${winter ? " pb-winter-hero" : ""}`}
+    >
+      {winter && <WinterSnow moving={snow} />}
       <Header />
       <section className="pb-hero-first container-pb relative pb-44 pt-12 md:pb-[10.75rem] md:pt-16">
         <div className="pb-hero-grid grid gap-10 lg:grid-cols-[1fr_340px] lg:gap-8">
-          <div>
+          <div className={winter ? "relative self-start" : undefined}>
             <h1 className="display text-[clamp(2.6rem,7.5vw,7rem)] lg:text-[96px] xl:text-[112px] 2xl:text-[128px]">
               <span className="block">Сложное</span>
               <span className="block pl-[1.8em] sm:pl-[2em]">делаем</span>
               <span className="block text-primary">удобным.</span>
             </h1>
+            {winter && (
+              <button
+                type="button"
+                className="pb-snow-switch"
+                aria-label="Снегопад"
+                aria-pressed={snow}
+                title={snow ? "Отключить снегопад" : "Включить снегопад"}
+                onClick={() => setSnow((value) => !value)}
+              >
+                <Snowflake aria-hidden="true" strokeWidth={1.4} />
+              </button>
+            )}
           </div>
           <div className="relative z-10 max-w-[340px] text-ink-foreground lg:pt-1">
             <p className="pb-hero-lead text-lg leading-[1.35] md:text-xl">Проектируем и разрабатываем сайты, <Link to="/uslugi/veb-prilozheniya" preload="intent" className="underline decoration-1 underline-offset-4">веб-сервисы</Link> и CRM для бизнеса. От интерфейса до запуска и поддержки.</p>
@@ -216,26 +235,48 @@ export function Hero() {
             </div>
           </div>
         </div>
-        <div className="pointer-events-none absolute bottom-0 right-4 w-[clamp(200px,24vw,240px)] translate-y-[14%] lg:w-[clamp(270px,25vw,360px)]">
+        <div className="pb-hero-robot pointer-events-none absolute bottom-0 right-4 w-[clamp(200px,24vw,240px)] translate-y-[14%] lg:w-[clamp(270px,25vw,360px)]">
           <img
-            {...pic(robotLeanSrc, "(min-width: 1024px) 360px, 240px")}
-            alt="Хромированный робот Pink Byte облокотился на край экрана"
-            width={900}
-            height={862}
+            {...pic(winter ? winterRobot : robotLeanSrc, "(min-width: 1024px) 360px, 240px")}
+            alt={
+              winter
+                ? "Робот Pink Byte в красном колпаке опирается на сугроб"
+                : "Хромированный робот Pink Byte облокотился на край экрана"
+            }
+            width={winter ? 1254 : 900}
+            height={winter ? 1254 : 862}
             fetchPriority="high"
-            className="block h-auto w-full"
+            className={winter ? "pb-winter-robot block h-auto w-full" : "block h-auto w-full"}
           />
           <div className="pb-gaze" aria-hidden="true">
-            {EYES.map((eye) => (
-              <img
-                key={eye.src}
-                src={eye.src}
-                alt=""
-                className="pb-eye"
-                style={{ left: eye.left, top: eye.top, width: eye.width, height: eye.height }}
-              />
-            ))}
+            <span className={winter ? "pb-winter-eyes" : undefined}>
+              {EYES.map((eye) => (
+                <img
+                  key={eye.src}
+                  src={eye.src}
+                  alt=""
+                  className="pb-eye"
+                  style={{ left: eye.left, top: eye.top, width: eye.width, height: eye.height }}
+                />
+              ))}
+            </span>
           </div>
+          {winter && (
+            <div className="pb-winter-wish">
+              С Новым
+              <br />
+              годом!
+              <svg viewBox="0 0 170 28" fill="none" aria-hidden="true">
+                <path
+                  d="M9 18C35 9 102 2 158 12C132 10 97 14 79 21"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+          )}
           <svg aria-hidden="true" viewBox="0 0 210 120" fill="none" className="absolute -left-[43%] bottom-[-13%] h-auto w-[60%] overflow-visible text-primary">
             <path d="M205 17C139-5 55 20 20 104M15 77L20 108L43 93" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

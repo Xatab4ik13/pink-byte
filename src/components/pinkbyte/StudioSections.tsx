@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import process from "@/assets/studio-process-seamless.webp.asset.json";
+import winterProcess from "@/assets/winter-process.webp";
 import cost from "@/assets/studio-cost.webp.asset.json";
 import costMobile from "@/assets/studio-cost-mobile.webp.asset.json";
 import questions from "@/assets/studio-questions.webp.asset.json";
@@ -24,7 +25,7 @@ const FAQ = [
   { question: "Как передаются исходники и доступы?", answer: "Порядок передачи исходников и доступов согласуем до начала работы и зафиксируем в условиях проекта." },
 ];
 
-export function StudioSections() {
+export function StudioSections({ winter = false }: { winter?: boolean }) {
   const openBrief = useOpenBrief();
   const [expanded, setExpanded] = useState<number | null>(0);
 
@@ -35,7 +36,19 @@ export function StudioSections() {
           <h2 id="studio-title" className="pb-studio-title">Внимание к деталям.<br />На каждом этапе.</h2>
           <p>От первой задачи<br />до работающего проекта.</p>
         </div>
-        <img {...pic(process.url, "(min-width: 1280px) 1200px, 96vw")} alt="Хромированный робот Pink Byte работает с панелями интерфейса" width={1600} height={720} loading="lazy" decoding="async" className="pb-process-image" />
+        <img
+          {...pic(winter ? winterProcess : process.url, "(min-width: 1280px) 1200px, 96vw")}
+          alt={
+            winter
+              ? "Робот Pink Byte украшает панель задач гирляндой"
+              : "Хромированный робот Pink Byte работает с панелями интерфейса"
+          }
+          width={winter ? 1862 : 1600}
+          height={winter ? 845 : 720}
+          loading="lazy"
+          decoding="async"
+          className="pb-process-image"
+        />
         <ol className="pb-process-steps">
           {STEPS.map((step) => (
             <li key={step.title}>
