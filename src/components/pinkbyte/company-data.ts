@@ -18,20 +18,14 @@ export const CHANNELS = [
   { name: "Почта", icon: mailIcon, href: `mailto:${EMAIL}` },
 ];
 
-export const COMPANY_SHORT = "ИП Смирнов К. Б.";
-export const INN = "772570384204";
-export const OGRNIP = "326774600300980";
+export const COMPANY_SHORT = "ИП Ходотович А. А.";
+export const INN = "183212358703";
+export const OGRNIP = "324784700132872";
 
 export const REQUISITES: { label: string; value: string }[] = [
-  { label: "Организация", value: "Индивидуальный предприниматель Смирнов Константин Борисович" },
-  { label: "Юридический адрес", value: "115487, Россия, г. Москва, ул. Садовники, д. 9, кв. 28" },
+  { label: "Организация", value: "Индивидуальный предприниматель Ходотович Алена Андреевна" },
+  { label: "Регион регистрации", value: "г. Санкт-Петербург" },
   { label: "ИНН", value: INN },
   { label: "ОГРНИП", value: OGRNIP },
-  { label: "Расчётный счёт", value: "40802810400009583370" },
-  { label: "Банк", value: "АО «ТБанк»" },
-  { label: "ИНН банка", value: "7710140679" },
-  { label: "БИК банка", value: "044525974" },
-  { label: "Корр. счёт", value: "30101810145250000974" },
-  { label: "Адрес банка", value: "127287, г. Москва, ул. Хуторская 2-я, д. 38А, стр. 26" },
   { label: "Почта", value: EMAIL },
 ];

@@ -289,12 +289,15 @@ describe("personal data consent in forms and documents", () => {
   it("publishes three complete documents with the operator's real details and no long dashes", async () => {
     const { LEGAL_DOCS } = await import("@/components/pinkbyte/legal-docs");
     const { INN, OGRNIP, EMAIL } = await import("@/components/pinkbyte/company-data");
+    expect(INN).toBe("183212358703");
+    expect(OGRNIP).toBe("324784700132872");
     expect(Object.keys(LEGAL_DOCS).sort()).toEqual(["/consent", "/cookies", "/privacy-policy"]);
     for (const doc of Object.values(LEGAL_DOCS)) {
       const text = JSON.stringify(doc);
-      expect(text).toContain("Смирнов Константин Борисович");
+      expect(text).toContain("Ходотович Алена Андреевна");
       expect(text).toContain(INN);
       expect(text).toContain(EMAIL);
+      expect(text).not.toMatch(/Смирнов|772570384204|326774600300980|Садовники|40802810400009583370/);
       expect(text).not.toMatch(/[—–]|undefined|\[\.\.\.\]|XXXX|___/);
       const ids = doc.sections.map((section) => section.id);
       expect(new Set(ids).size).toBe(ids.length);

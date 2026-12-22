@@ -5,7 +5,7 @@ import robotBrief from "@/assets/robot-brief-seated.webp";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Logo, NAV, Reveal, SERVICE_LINKS, btn } from "./primitives";
-import { CHANNELS, COMPANY_SHORT, EMAIL, INN, OGRNIP, PHONE_HREF, PHONE_LABEL } from "./company-data";
+import { CHANNELS, EMAIL, PHONE_HREF, PHONE_LABEL } from "./company-data";
 import { useOpenBrief } from "./brief-context";
 import { navigationTarget } from "./navigation-model";
 import { pic } from "@/lib/responsive";
@@ -92,8 +92,7 @@ export function Footer() {
         </div>
       </div>
       <div className="flex flex-col gap-2 border-t border-border py-6 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
-        <p>© {new Date().getFullYear()} Pink Byte · {COMPANY_SHORT} · ИНН {INN} · ОГРНИП {OGRNIP}</p>
-        <Link to="/kontakty" hash="rekvizity" className="underline-offset-4 hover:text-foreground hover:underline">Реквизиты</Link>
+        <p>© {new Date().getFullYear()} Pink Byte</p>
       </div>
       <nav aria-label="Документы и cookies" className="pb-no-print border-t border-border py-5 text-xs text-muted-foreground">
         <ul className="flex flex-wrap gap-x-5 gap-y-2">

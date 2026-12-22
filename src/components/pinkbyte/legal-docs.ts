@@ -4,9 +4,9 @@ import { EMAIL, INN, OGRNIP, PHONE_LABEL, REQUISITES } from "./company-data";
 import { CONSENT_DAYS } from "@/lib/cookie-consent";
 
 /** Version of the personal data consent text; saved with every request so the accepted wording can be proved. */
-export const PERSONAL_CONSENT_VERSION = "2026-12-18-2";
-export const LEGAL_VERSION = "1.1";
-export const LEGAL_DATE = "18 декабря 2026 года";
+export const PERSONAL_CONSENT_VERSION = "2026-12-22";
+export const LEGAL_VERSION = "1.2";
+export const LEGAL_DATE = "22 декабря 2026 года";
 
 export const LEGAL_LINKS = [
   { to: "/privacy-policy", label: "Политика конфиденциальности" },
@@ -21,12 +21,12 @@ export type LegalDoc = { path: LegalPath; title: string; metaTitle: string; desc
 
 const requisite = (label: string) => REQUISITES.find((item) => item.label === label)?.value ?? "";
 const OPERATOR = requisite("Организация");
-const ADDRESS = requisite("Юридический адрес");
+const REGION = requisite("Регион регистрации");
 const LAW = "Федеральный закон от 27.07.2006 № 152-ФЗ «О персональных данных»";
 const OPERATOR_LINES = [
   `Оператор: ${OPERATOR}.`,
   `ИНН ${INN}, ОГРНИП ${OGRNIP}.`,
-  `Адрес: ${ADDRESS}.`,
+  `Регион регистрации: ${REGION}.`,
   `Электронная почта: ${EMAIL}. Телефон: ${PHONE_LABEL}.`,
 ];
 // One wording for all documents, so the period of processing cannot differ between them.
