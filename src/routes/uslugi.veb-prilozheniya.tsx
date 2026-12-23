@@ -247,6 +247,13 @@ function AppKinds() {
           <KindPair key={start} items={KINDS.slice(start, start + 2)} />
         ))}
       </div>
+      <p className="mt-8 max-w-2xl leading-relaxed text-muted-foreground">
+        Если клиенту достаточно узнать цену и отправить расчёт менеджеру, подойдёт{" "}
+        <Link className={link} to="/uslugi/lending" preload="intent">
+          лендинг с калькулятором
+        </Link>
+        .
+      </p>
     </section>
   );
 }

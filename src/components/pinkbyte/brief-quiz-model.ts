@@ -14,6 +14,8 @@ export const QUIZ_STEP_COUNT = 6;
 export const ADS_PRODUCT = "Контекстная реклама";
 /** One-page site with its own tasks and materials; preset on the landing page. */
 export const LANDING_PRODUCT = "Лендинг";
+export const LANDING_SUBMIT = "Запросить расчёт лендинга";
+const SPECIFIC_DATE = "К определённой дате";
 /** Service that runs in the browser; kept apart from the mobile app and CRM, preset on its own page. */
 export const WEBAPP_PRODUCT = "Веб-приложение";
 export const MOBILE_APP_PRODUCT = "Приложение";
@@ -25,7 +27,15 @@ export const SHOP_PRODUCT = "Интернет-магазин";
 export const SHOP_SUBMIT = "Получить расчёт интернет-магазина";
 const PRODUCTS = [LANDING_PRODUCT, CORPORATE_PRODUCT, SHOP_PRODUCT, WEBAPP_PRODUCT, MOBILE_APP_PRODUCT, CRM_PRODUCT, ADS_PRODUCT, "Пока не знаю"];
 const MATERIALS = ["Действующий сайт", "Логотип и стиль", "Тексты и фото", "ТЗ", "Начинаем с нуля"];
-const LANDING_MATERIALS = ["Логотип и фирменный стиль", "Тексты", "Фотографии и видео", "Готовый дизайн", "Примеры понравившихся сайтов", "Начинаем с нуля"];
+const LANDING_MATERIALS = [
+  "Логотип и фирменный стиль",
+  "Тексты",
+  "Фотографии и видео",
+  "Готовый дизайн",
+  "Примеры понравившихся сайтов",
+  "Нужна помощь с текстами или фотографиями",
+  "Начинаем с нуля",
+];
 const WEBAPP_MATERIALS = [
   "Пока есть только идея",
   "Техническое задание",
@@ -91,7 +101,7 @@ const PRODUCT_MATERIALS: Record<string, string[]> = {
 export type BriefPreset = { product: string; label: string; submit?: string };
 /** Service pages open the brief with their product already chosen; label completes «Вы выбрали …». */
 const PRESETS: Record<string, BriefPreset> = {
-  "/uslugi/lending": { product: LANDING_PRODUCT, label: "лендинг" },
+  "/uslugi/lending": { product: LANDING_PRODUCT, label: "лендинг", submit: LANDING_SUBMIT },
   "/uslugi/korporativny-sait": { product: CORPORATE_PRODUCT, label: "корпоративный сайт", submit: CORPORATE_SUBMIT },
   "/uslugi/internet-magazin": { product: SHOP_PRODUCT, label: "интернет-магазин", submit: SHOP_SUBMIT },
   "/uslugi/veb-prilozheniya": { product: WEBAPP_PRODUCT, label: "веб-приложение", submit: "Получить расчёт веб-приложения" },
@@ -105,7 +115,15 @@ export function briefPreset(pathname: string): BriefPreset | null {
 }
 
 const TASKS: Record<string, string[]> = {
-  [LANDING_PRODUCT]: ["Получать заявки на услугу", "Продавать конкретный продукт", "Запустить контекстную рекламу", "Представить новое направление", "Собрать регистрации на мероприятие", "Проверить спрос на предложение", "Другое"],
+  [LANDING_PRODUCT]: [
+    "Оставить заявку",
+    "Заказать товар",
+    "Записаться на услугу",
+    "Зарегистрироваться на мероприятие",
+    "Узнать о новом продукте",
+    "Пока не знаю",
+    "Другое",
+  ],
   [WEBAPP_PRODUCT]: [
     "Личный кабинет для клиентов",
     "Сервис записи или бронирования",
@@ -154,19 +172,26 @@ export function getQuizQuestions(answers: QuizAnswer[]): QuizQuestion[] {
   const shop = product === SHOP_PRODUCT;
   const crm = product === CRM_PRODUCT;
   const corporate = product === CORPORATE_PRODUCT;
+  const landing = product === LANDING_PRODUCT;
   return [
     { title: "Продукт", question: "Что хотите сделать?", hint: "Если пока не определились, поможем выбрать формат.", options: PRODUCTS },
     {
       title: "Задача",
-      question: corporate ? "Для чего вам нужен сайт компании?"
+      question: landing ? "Что посетитель должен сделать на странице?"
+        : corporate ? "Для чего вам нужен сайт компании?"
         : crm ? "Что хотите наладить в первую очередь?"
         : shop ? "Что хотите сделать?"
         : webApp ? "Что хотите разработать?"
         : "Какая основная задача?",
-      hint: corporate || crm || webApp || shop ? "Выберите один вариант." : "Выберите то, что важнее всего для вашего проекта.",
+      hint: landing || corporate || crm || webApp || shop ? "Выберите один вариант." : "Выберите то, что важнее всего для вашего проекта.",
       options: TASKS[product] ?? ["Получать заявки", "Продавать онлайн", "Презентовать компанию", "Автоматизировать работу", "Другое"],
     },
-    corporate ? {
+    landing ? {
+      title: "Бизнес",
+      question: "Что вы предлагаете и кому?",
+      hint: "Например, устанавливаем кухни на заказ в Санкт-Петербурге. Хотим получать обращения из Яндекс Директа.",
+      options: [], textOnly: true,
+    } : corporate ? {
       title: "Бизнес",
       question: "Чем занимается компания и кто ваши клиенты?",
       hint: "Например, производим мебель на заказ. Работаем с частными покупателями и дизайнерами. Хотим показывать готовые проекты с ценами.",
@@ -188,7 +213,8 @@ export function getQuizQuestions(answers: QuizAnswer[]): QuizQuestion[] {
     },
     {
       title: "Материалы",
-      question: corporate ? "Какие материалы уже есть?"
+      question: landing ? "Какие материалы у вас есть?"
+        : corporate ? "Какие материалы уже есть?"
         : crm ? "Где сейчас ведёте клиентов и заказы?"
         : webApp || shop ? "Что у вас уже есть?"
         : "Что уже есть?",
@@ -196,18 +222,27 @@ export function getQuizQuestions(answers: QuizAnswer[]): QuizQuestion[] {
     },
     {
       title: "Сроки",
-      question: corporate ? "Когда хотите запустить сайт?" : "Когда хотите запуститься?",
+      question: landing ? "К какой дате нужна страница?" : corporate ? "Когда хотите запустить сайт?" : "Когда хотите запуститься?",
       hint: "Это ориентир, точные сроки обсудим после оценки задачи.",
-      options: corporate
-        ? ["Как можно скорее", "В ближайший месяц", "В течение нескольких месяцев", "Пока изучаю варианты"]
-        : ["Как можно скорее", "В ближайшие месяцы", "Пока изучаю варианты"],
+      options: landing
+        ? ["В ближайшую неделю", "В течение месяца", SPECIFIC_DATE, "Пока изучаю варианты"]
+        : corporate
+          ? ["Как можно скорее", "В ближайший месяц", "В течение нескольких месяцев", "Пока изучаю варианты"]
+          : ["Как можно скорее", "В ближайшие месяцы", "Пока изучаю варианты"],
     },
     { title: "Бюджет", question: "Бюджет уже определён?", hint: "Если нет, оценим задачу и предложим варианты.", options: ["Да, укажу сумму", "Нужна ваша оценка"] },
   ];
 }
 
 export function needsQuizText(step: number, answer: QuizAnswer) {
-  return step === 2 || answer.selected.includes("Другое") || (step === 5 && answer.selected.includes("Да, укажу сумму"));
+  return step === 2 || answer.selected.includes("Другое") ||
+    (step === 4 && answer.selected.includes(SPECIFIC_DATE)) ||
+    (step === 5 && answer.selected.includes("Да, укажу сумму"));
+}
+
+/** A calendar day in the visitor's time zone, matching the value of an HTML date input. */
+export function localQuizDate(now = new Date()) {
+  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
 }
 
 /** Single-choice steps move on by themselves; «Далее» stays for several options or typed text. */
@@ -222,6 +257,11 @@ export function canAdvanceQuiz(step: number, answers: QuizAnswer[]) {
   if (!question.textOnly && (!answer.selected.length || answer.selected.some((value) => !question.options.includes(value)))) return false;
   if (!question.multiple && answer.selected.length > 1) return false;
   if (question.multiple && answer.selected.some((value) => NOTHING_YET.includes(value)) && answer.selected.length > 1) return false;
+  if (step === 4 && needsQuizText(step, answer)) {
+    const day = answer.text;
+    return /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= localQuizDate() &&
+      Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0, 10) === day;
+  }
   return !needsQuizText(step, answer) || (answer.text.trim().length > 0 && answer.text.trim().length <= 500);
 }
 
@@ -284,7 +324,9 @@ export function quizSummary(answers: QuizAnswer[]) {
   return getQuizQuestions(answers).map((question, step) => {
     const answer = answers[step];
     const parts = [...(answer?.selected ?? [])];
-    if (answer && needsQuizText(step, answer) && answer.text.trim()) parts.push(answer.text.trim());
+    if (answer && needsQuizText(step, answer) && answer.text.trim()) {
+      parts.push(step === 4 ? answer.text.split("-").reverse().join(".") : answer.text.trim());
+    }
     return { title: question.title, value: parts.join(" · ") || "Не указано" };
   });
 }

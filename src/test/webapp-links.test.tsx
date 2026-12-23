@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { postBySlug } from "@/components/pinkbyte/blog-data";
 import { Route as Home } from "@/routes/index";
+import { Route as Ads } from "@/routes/uslugi.kontekstnaya-reklama";
+import { Route as WebApp } from "@/routes/uslugi.veb-prilozheniya";
 import { Route as Crm } from "@/routes/uslugi.crm-sistema";
 import { Route as Shop } from "@/routes/uslugi.internet-magazin";
 import { Route as Corporate } from "@/routes/uslugi.korporativny-sait";
@@ -57,6 +59,29 @@ describe("Web application links in server-rendered content", () => {
       expect(link?.closest('[hidden], [aria-hidden="true"]')).toBeNull();
     },
   );
+});
+
+describe("Landing page links in server-rendered content", () => {
+  it.each([
+    ["Home", Home, "Разработка лендинга под ключ"],
+    ["Ads", Ads, "лендинг для Яндекс Директа"],
+    ["Web apps", WebApp, "лендинг с калькулятором"],
+    ["Shop", Shop, "лендинг для одного товара"],
+    ["Site structure", Article, "Когда достаточно лендинга"],
+  ] as const)("%s offers a direct link outside collapsible content", (_, route, label) => {
+    if (route === Article) {
+      vi.spyOn(Article, "useLoaderData").mockReturnValue(
+        postBySlug("struktura-korporativnogo-saita")!,
+      );
+    }
+    const root = renderPage(route);
+    const link = root.querySelector('main a[href="/uslugi/lending"]');
+    expect(link).toHaveTextContent(label);
+    expect(link).toHaveAttribute("data-preload", "intent");
+    expect(
+      link?.closest('[hidden], [aria-hidden="true"], .hidden, details:not([open])'),
+    ).toBeNull();
+  });
 });
 
 describe("Web application portfolio", () => {

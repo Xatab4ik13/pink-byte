@@ -125,8 +125,12 @@ describe("corporate website brief", () => {
     expect(landing[3]?.selected).toEqual(["Тексты"]);
     expect(landing[4]?.selected).toEqual([]);
     expect(landing[5]).toEqual(a[5]);
-    const due = updateQuizAnswer(landing, 4, { selected: ["В ближайшие месяцы"], text: "" });
+    const due = updateQuizAnswer(landing, 4, {
+      selected: ["К определённой дате"],
+      text: "2099-09-01",
+    });
     expect(updateQuizAnswer(due, 0, a[0]!)[4]?.selected).toEqual([]);
+    expect(updateQuizAnswer(due, 0, a[0]!)[4]?.text).toBe("");
   });
 
   it("preserves custom answers on repeated taps and cancels obsolete automatic steps", async () => {
@@ -183,20 +187,20 @@ describe("corporate website brief", () => {
     fireEvent.click(screen.getByRole("checkbox"));
     click("Изменить");
     click("Лендинг");
-    await heading("Какая основная задача?");
-    click("Получать заявки на услугу");
-    await heading("Чем занимается ваш бизнес?");
+    await heading("Что посетитель должен сделать на странице?");
+    click("Оставить заявку");
+    await heading("Что вы предлагаете и кому?");
     click("Далее");
     click("Готовый дизайн");
     click("Далее");
-    click("Как можно скорее");
+    click("В ближайшую неделю");
     await heading("Бюджет уже определён?");
     click("Нужна ваша оценка");
-    await heading("Обсудим вашу задачу.");
+    await heading("Куда прислать расчёт лендинга?");
     expect(screen.getByLabelText("Имя")).toHaveValue("");
     expect(screen.getByLabelText("Почта")).toHaveValue("");
     expect(screen.getByRole("checkbox")).not.toBeChecked();
-    expect(button("Обсудить проект")).toBeDisabled();
+    expect(button("Запросить расчёт лендинга")).toBeDisabled();
     expect(send).not.toHaveBeenCalled();
   });
 

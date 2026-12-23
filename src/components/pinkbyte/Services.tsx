@@ -248,7 +248,7 @@ export function Services() {
             <Features items={item.features} className="mt-4" />
             <div className="pb-service-actions">
               <Button onClick={(event) => openBrief(event, item.page)} className={cn(btn.paper, "pb-service-outline h-auto")}>{item.cta}</Button>
-              <Link to={item.page} preload="intent" className="pb-tap text-sm font-semibold underline underline-offset-4">Подробнее об услуге</Link>
+              <Link to={item.page} preload="intent" className="pb-tap text-balance text-sm font-semibold underline underline-offset-4 min-[901px]:max-lg:max-w-36">{item.linkLabel}</Link>
             </div>
           </article>
         ))}

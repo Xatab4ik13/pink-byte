@@ -70,31 +70,90 @@ describe("brief dialog", () => {
     expect(screen.getByRole("button", { name: "Приложение" })).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("opens the landing scenario from the landing page without counting it as a start, and sends the landing in the request", async () => {
-    send.mockResolvedValue({ ok: true });
+  it("opens the compact landing scenario without counting it as a start and allows service changes", async () => {
     render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset: briefPreset("/uslugi/lending") }} />);
     expect(screen.getByText("Вы выбрали лендинг")).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-web-brief", "auto");
     expect(screen.getByText("Шаг 1 из 6")).toBeInTheDocument();
     expect(goals("brief_start")).toBe(0);
-    await pick("Запустить контекстную рекламу", "Чем занимается ваш бизнес?");
+    await pick("Оставить заявку", "Что вы предлагаете и кому?");
     expect(goals("brief_start")).toBe(1);
     fireEvent.change(screen.getByLabelText("О вашем бизнесе"), { target: { value: "Автомойка" } });
     fireEvent.click(screen.getByRole("button", { name: "Далее" }));
-    await screen.findByRole("heading", { name: "Что уже есть?" });
+    await screen.findByRole("heading", { name: "Какие материалы у вас есть?" });
     expect(screen.queryByRole("button", { name: "ТЗ" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Готовый дизайн" }));
     fireEvent.click(screen.getByRole("button", { name: "Далее" }));
-    await pick("Как можно скорее", "Бюджет уже определён?");
+    await pick("В ближайшую неделю", "Бюджет уже определён?");
     fireEvent.click(screen.getByRole("button", { name: "Нужна ваша оценка" }));
-    await screen.findByRole("heading", { name: "Обсудим вашу задачу." });
+    await screen.findByRole("heading", { name: "Куда прислать расчёт лендинга?" });
     // The visitor can still switch to another service.
-    for (const heading of ["Бюджет уже определён?", "Когда хотите запуститься?", "Что уже есть?", "Чем занимается ваш бизнес?", "Какая основная задача?"]) {
+    for (const heading of ["Бюджет уже определён?", "К какой дате нужна страница?", "Какие материалы у вас есть?", "Что вы предлагаете и кому?", "Что посетитель должен сделать на странице?"]) {
       fireEvent.click(screen.getByRole("button", { name: "Назад" }));
       await screen.findByRole("heading", { name: heading });
     }
     fireEvent.click(screen.getByRole("button", { name: "Изменить" }));
     expect(screen.getByRole("button", { name: "Лендинг" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Интернет-магазин" })).toBeInTheDocument();
+  });
+
+  it("keeps a landing draft only in memory, resets consent and sends the date and budget once", async () => {
+    const visit = (id: number, open = true) => (
+      <BriefDialog open={open} onOpenChange={noop} visit={{ id, preset: briefPreset("/uslugi/lending") }} />
+    );
+    const button = (name: string) => screen.getByRole("button", { name });
+    const click = (name: string) => fireEvent.click(button(name));
+    const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    send.mockResolvedValueOnce({ ok: true });
+    const view = render(visit(1));
+    click("Другое");
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-web-brief", "step");
+    fill("Ваша задача", "Заказать замер");
+    click("Далее");
+    fill("О вашем бизнесе", "Кухни на заказ");
+    click("Далее");
+    click("Начинаем с нуля");
+    click("Логотип и фирменный стиль");
+    click("Нужна помощь с текстами или фотографиями");
+    expect(button("Начинаем с нуля")).toHaveAttribute("aria-pressed", "false");
+    click("Далее");
+    click("К определённой дате");
+    expect(button("Далее")).toBeDisabled();
+    fill("Дата запуска", "2000-01-01");
+    expect(button("Далее")).toBeDisabled();
+    expect(screen.getByRole("alert")).toHaveTextContent("Выберите сегодняшнюю или более позднюю дату.");
+    fireEvent.change(screen.getByLabelText(/Дата запуска/), { target: { value: "2099-05-03" } });
+    click("Далее");
+    click("Да, укажу сумму");
+    expect(screen.getByPlaceholderText("Ваш бюджет в рублях")).toHaveValue("");
+    fill("Ориентир по бюджету", "30000");
+    click("К контактам");
+    expect(screen.getByText("Шаг 6 из 6")).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-web-brief", "contacts");
+    fill("Имя", "Тест");
+    fill("Почта", "test@example.invalid");
+    fireEvent.click(screen.getByRole("checkbox"));
+    const submit = "Запросить расчёт лендинга";
+    expect(button(submit)).toBeEnabled();
+    view.rerender(visit(1, false));
+    view.rerender(visit(2));
+    expect(screen.getByLabelText("Имя")).toHaveValue("Тест");
+    expect(screen.getByLabelText("Почта")).toHaveValue("test@example.invalid");
+    expect(screen.getByRole("checkbox")).not.toBeChecked();
+    expect(button(submit)).toBeDisabled();
+    fireEvent.click(screen.getByRole("checkbox"));
+    const submitButton = button(submit);
+    fireEvent.click(submitButton);
+    fireEvent.click(submitButton);
+    await screen.findByText("Спасибо! Мы получили ваши ответы и контакты.");
+    expect(send).toHaveBeenCalledTimes(1);
+    const brief = send.mock.calls[0]?.[0].data.brief;
+    expect(brief).toContain("Продукт: Лендинг");
+    expect(brief).toContain("Задача: Другое · Заказать замер");
+    expect(brief).toContain("Материалы: Логотип и фирменный стиль · Нужна помощь с текстами или фотографиями");
+    expect(brief).toContain("Сроки: К определённой дате · 03.05.2099");
+    expect(brief).toContain("Бюджет: Да, укажу сумму · 30000");
+    expect(reachGoal.mock.calls).toEqual([["brief_start"], ["brief_contacts"], ["brief_submit"]]);
   });
 
   it("keeps the mobile app brief at six steps, preserves materials on return and offers Next for a custom task", async () => {

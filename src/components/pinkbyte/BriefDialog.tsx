@@ -11,9 +11,9 @@ import { BriefContactForm } from "./BriefContactForm";
 import { EMPTY_BRIEF_CONTACT } from "./brief-contact-model";
 import { useBriefViewport } from "./use-brief-viewport";
 import {
-  CORPORATE_PRODUCT, CORPORATE_SUBMIT, CRM_PRODUCT, CRM_SUBMIT, MOBILE_APP_PRODUCT,
+  CORPORATE_PRODUCT, CORPORATE_SUBMIT, CRM_PRODUCT, CRM_SUBMIT, LANDING_PRODUCT, LANDING_SUBMIT, MOBILE_APP_PRODUCT,
   SHOP_PRODUCT, SHOP_SUBMIT, WEBAPP_PRODUCT, QUIZ_STEP_COUNT, canAdvanceQuiz,
-  createQuizBrief, getQuizQuestions, isQuizComplete,
+  createQuizBrief, getQuizQuestions, isQuizComplete, localQuizDate,
   needsQuizNext, needsQuizText, openQuizWith, quizProgress, selectQuizOption, updateQuizAnswer,
   type BriefPreset, type QuizAnswer, type QuizState,
 } from "./brief-quiz-model";
@@ -32,8 +32,15 @@ type Props = {
   onCloseFocus?: () => void;
 };
 
+const draftSubmitLabels = new Map([
+  [CORPORATE_PRODUCT, CORPORATE_SUBMIT],
+  [CRM_PRODUCT, CRM_SUBMIT],
+  [SHOP_PRODUCT, SHOP_SUBMIT],
+  [LANDING_PRODUCT, LANDING_SUBMIT],
+]);
+
 function remembersContacts(product?: string) {
-  return product === CORPORATE_PRODUCT || product === CRM_PRODUCT || product === SHOP_PRODUCT;
+  return !!product && draftSubmitLabels.has(product);
 }
 
 export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }: Props) {
@@ -72,7 +79,12 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
   const dialog = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   useBriefViewport(open, dialog);
-  const done = step === QUIZ_STEP_COUNT && isQuizComplete(answers);
+  // A draft can outlive the chosen launch date. Revisit that step instead of showing an empty final screen.
+  if (step > 4 && answers[0]?.selected[0] === LANDING_PRODUCT && !sent && !draftFields.pending && !canAdvanceQuiz(4, answers)) {
+    step = 4;
+    setQuiz((previous) => ({ ...previous, step: 4 }));
+  }
+  const done = step === QUIZ_STEP_COUNT && (sent || draftFields.pending || isQuizComplete(answers));
   const question = getQuizQuestions(answers)[step];
   const answer = answers[step] ?? { selected: [], text: "" };
   const brief = useMemo(() => createQuizBrief(answers), [answers]);
@@ -87,6 +99,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
   const shop = product === SHOP_PRODUCT;
   const crm = product === CRM_PRODUCT;
   const corporate = product === CORPORATE_PRODUCT;
+  const landing = product === LANDING_PRODUCT;
   const owner = product && remembersContacts(product) ? product : null;
   const compact = webApp || !!owner;
   const questionLayout = step === firstStep && !showNext ? "auto" : "step";
@@ -136,7 +149,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
       heading.current?.closest(".pb-quiz-content")?.scrollTo({ top: 0 });
-      if (next === 1 || next === 5) revealExtraField();
+      if (next === 1 || next === 4 || next === 5) revealExtraField();
     });
   }
   function changeAnswer(next: QuizAnswer) {
@@ -161,6 +174,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
       <DialogContent
         ref={dialog}
         data-app-brief={mobileAppQuestion ? questionLayout : undefined}
+        data-landing-brief={landing ? "" : undefined}
         data-web-brief={compact ? (done ? "contacts" : questionLayout) : undefined}
         className={`pb-brief-dialog pb-quiz-dialog gap-0 overflow-visible border-border bg-background p-0 text-foreground${done ? " pb-brief-complete" : ""}`}
         closeLabel="Закрыть бриф"
@@ -202,7 +216,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
                 {...(owner
                   ? {
                       contactState: draftContact,
-                      submitLabel: corporate ? CORPORATE_SUBMIT : crm ? CRM_SUBMIT : SHOP_SUBMIT,
+                      submitLabel: draftSubmitLabels.get(owner)!,
                       product: owner,
                     }
                   : { onSaved: () => setStandardSent(true), ...(preset?.submit ? { submitLabel: preset.submit } : {}) })}
@@ -241,16 +255,22 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
                   )}
                   {needsQuizText(step, answer) && (
                     <label className="mt-5 block text-sm font-medium">
-                      {step === 2 ? (shop ? "Товары и количество" : "О вашем бизнесе") : step === 5 ? "Ориентир по бюджету" : "Ваша задача"}
+                      {step === 2 ? (shop ? "Товары и количество" : "О вашем бизнесе")
+                        : step === 4 ? "Дата запуска" : step === 5 ? "Ориентир по бюджету" : "Ваша задача"}
                       <Input
                         className="mt-2 h-12 rounded-lg bg-background text-base"
-                        maxLength={500}
+                        {...(step === 4 ? { type: "date", min: localQuizDate(), required: true } : { maxLength: 500 })}
                         value={answer.text}
                         onChange={(event) => changeAnswer({ ...answer, text: event.target.value })}
-                        placeholder={step === 2
-                          ? (corporate ? "Что предлагаете и кому" : crm ? "Как всё устроено сейчас" : shop ? "Мебель, около 300 товаров" : webApp ? "Сдаём фотостудии в аренду" : "Например: продаём мебель")
-                          : step === 5 ? (corporate ? "Ваш бюджет в рублях" : "Например: 150 000 ₽") : "Коротко опишите задачу"}
+                        placeholder={step === 4 ? undefined : step === 2
+                          ? (landing || corporate ? "Что предлагаете и кому" : crm ? "Как всё устроено сейчас" : shop ? "Мебель, около 300 товаров" : webApp ? "Сдаём фотостудии в аренду" : "Например: продаём мебель")
+                          : step === 5 ? (landing || corporate ? "Ваш бюджет в рублях" : "Например: 150 000 ₽") : "Коротко опишите задачу"}
                       />
+                      {step === 4 && answer.text && !canAdvanceQuiz(step, answers) && (
+                        <span role="alert" className="mt-2 block text-sm text-destructive">
+                          Выберите сегодняшнюю или более позднюю дату.
+                        </span>
+                      )}
                     </label>
                   )}
                 </div>

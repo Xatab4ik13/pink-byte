@@ -101,7 +101,7 @@ describe("services on the home page", () => {
     expect(options(ads)).toEqual(["Яндекс Директ", "Поисковые запросы", "География показов", "Объявления", "Яндекс Метрика", "Аналитика"]);
     expect(landing).toHaveTextContent("Наверняка ваши менеджеры уже знают эти вопросы наизусть. Возьмём их за основу страницы, расскажем о продукте, покажем условия и предложим посетителю оставить заявку или записаться на услугу.");
     expect(ads).toHaveTextContent("Если вы работаете только в трёх районах города, с них и начнём. Подберём поисковые запросы, подготовим объявления для Яндекс Директа и настроим аналитику, чтобы вы видели стоимость каждого обращения.");
-    expect(within(landing).getByRole("link", { name: "Подробнее об услуге" })).toHaveAttribute("href", "/uslugi/lending");
+    expect(within(landing).getByRole("link", { name: "Разработка лендинга под ключ" })).toHaveAttribute("href", "/uslugi/lending");
     expect(within(ads).getByRole("link", { name: "Подробнее об услуге" })).toHaveAttribute("href", "/uslugi/kontekstnaya-reklama");
     fireEvent.click(within(landing).getByRole("button", { name: "Обсудить проект" }));
     expect(briefPreset(lastPage())?.product).toBe(LANDING_PRODUCT);

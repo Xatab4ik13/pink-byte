@@ -19,7 +19,7 @@ describe("Landing page offer", () => {
 
   it("uses the approved search title, description and canonical address", () => {
     expect((head.meta ?? []).find((tag) => tag["title"])?.["title"]).toBe("Разработка лендинга под ключ от 25 000 ₽ | Pink Byte");
-    expect(meta("description")).toBe("Создаём лендинги под ключ на собственном коде от 25 000 ₽ за 5 рабочих дней при готовых материалах. Индивидуальный дизайн и адаптивная версия. Работаем по всей России.");
+    expect(meta("description")).toBe("Разработка лендинга под ключ от 25 000 ₽. Индивидуальный дизайн, форма заявки, аналитика и исходный код. Срок 5 рабочих дней при готовых материалах.");
     expect((head.links ?? []).find((link) => link["rel"] === "canonical")?.["href"]).toBe("https://pinkbyte.pro/uslugi/lending");
     expect(meta("og:url")).toBe("https://pinkbyte.pro/uslugi/lending");
     expect(meta("og:image")).toMatch(/^https:\/\/pinkbyte\.pro\/.+og-uslugi-lending\.jpg$/);
@@ -47,7 +47,7 @@ describe("Landing page offer", () => {
   it("puts the visible questions and answers into the FAQ markup word for word", () => {
     const faq = ld.find((item) => item["@type"] === "FAQPage") as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] };
     expect(faq.mainEntity.map((item) => [item.name, item.acceptedAnswer.text])).toEqual(LANDING_FAQ.map((item) => [item.q, landingAnswerText(item.a)]));
-    expect(LANDING_FAQ).toHaveLength(6);
+    expect(LANDING_FAQ).toHaveLength(10);
   });
 
   it("promises no results and uses no long dashes in its copy", () => {
@@ -60,18 +60,19 @@ describe("Landing brief", () => {
   const empty: QuizState = { step: 0, answers: [], preset: null };
   it("opens from the landing page with the landing chosen and one step fewer", () => {
     const preset = briefPreset("/uslugi/lending?utm_source=yandex".split("?")[0] ?? "");
-    expect(preset).toEqual({ product: LANDING_PRODUCT, label: "лендинг" });
+    expect(preset).toEqual({ product: LANDING_PRODUCT, label: "лендинг", submit: "Запросить расчёт лендинга" });
     const state = openQuizWith(empty, preset);
     expect(state.step).toBe(1);
     expect(quizProgress(state.step, true)).toEqual({ current: 1, total: 6 });
     const questions = getQuizQuestions(state.answers);
-    expect(questions[1]?.options).toEqual(["Получать заявки на услугу", "Продавать конкретный продукт", "Запустить контекстную рекламу", "Представить новое направление", "Собрать регистрации на мероприятие", "Проверить спрос на предложение", "Другое"]);
-    expect(questions[3]?.options).toEqual(["Логотип и фирменный стиль", "Тексты", "Фотографии и видео", "Готовый дизайн", "Примеры понравившихся сайтов", "Начинаем с нуля"]);
+    expect(questions[1]?.options).toEqual(["Оставить заявку", "Заказать товар", "Записаться на услугу", "Зарегистрироваться на мероприятие", "Узнать о новом продукте", "Пока не знаю", "Другое"]);
+    expect(questions[3]?.options).toEqual(["Логотип и фирменный стиль", "Тексты", "Фотографии и видео", "Готовый дизайн", "Примеры понравившихся сайтов", "Нужна помощь с текстами или фотографиями", "Начинаем с нуля"]);
+    expect(questions[4]?.options).toEqual(["В ближайшую неделю", "В течение месяца", "К определённой дате", "Пока изучаю варианты"]);
   });
 
   it("names the landing in the request and drops its answers when the service changes", () => {
     let answers = openQuizWith(empty, briefPreset("/uslugi/lending")).answers;
-    answers = updateQuizAnswer(answers, 1, { selected: ["Проверить спрос на предложение"], text: "" });
+    answers = updateQuizAnswer(answers, 1, { selected: ["Записаться на услугу"], text: "" });
     answers = updateQuizAnswer(answers, 3, { selected: ["Тексты", "Готовый дизайн"], text: "" });
     expect(createQuizBrief(answers)).toContain("Продукт: Лендинг");
     const changed = updateQuizAnswer(answers, 0, { selected: ["CRM"], text: "" });

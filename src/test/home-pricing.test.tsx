@@ -132,12 +132,18 @@ describe("home page pricing", () => {
     fireEvent.click(factors());
     fireEvent.click(screen.getByRole("button", { name: /^Лендинг/ }));
     expect(factors()).toBeVisible();
-    expect(screen.getByText(/форму заявки и аналитику/)).toHaveAttribute("aria-hidden", "false");
-    fireEvent.click(factors());
-    expect(screen.getByText(/Для выбора времени нужен календарь/)).toHaveAttribute(
-      "aria-hidden",
-      "false",
+    const landing = within(screen.getByRole("article"));
+    const scope = landing.getByText(/форму заявки и аналитику/);
+    expect(scope).toHaveAttribute("aria-hidden", "false");
+    expect(scope).toHaveTextContent("до 7 блоков с индивидуальным дизайном");
+    expect(scope).toHaveTextContent(
+      "При своевременных согласованиях лендинг будет готов к запуску",
     );
+    fireEvent.click(factors());
+    const extras = landing.getByText(/календарь записи/);
+    expect(extras).toHaveAttribute("aria-hidden", "false");
+    expect(extras).toHaveTextContent(/дополнительные блоки.*квиз, калькулятор, CRM.*отдельно/);
+    expect(extras).toHaveTextContent("Домен и хостинг оплачивает заказчик");
   });
 
   it("opens the general brief for an undecided visitor regardless of the selected service", () => {

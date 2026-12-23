@@ -778,19 +778,11 @@ html.pb-menu-open .pb-contact-robot { opacity: 0; }
   .pb-webapp-facts, .pb-webapp-cta { margin-top: 1rem; }
 }
 
-/* Услуга «Лендинг», планшет: иллюстрация стоимости в правом верхнем углу, рядом с ценой, а не под списком */
 /* Цена и заголовок блока стоимости: на узких телефонах уменьшаются вместе с карточкой,
    с 390 px остаются прежними (48 и 33,6 px). Цена не переносится. */
 @media (max-width: 767.98px) {
   .pb-cost-price { font-size: clamp(2.2rem, calc(16.2vw - 15.1px), 3rem); }
   .pb-cost-title { font-size: clamp(1.7rem, calc(8vw + 2.4px), 2.1rem); }
-}
-@media (min-width: 768px) and (max-width: 1279.98px) {
-  .pb-landing-cost-art {
-    inset: 0 0 auto auto; width: 46%; height: 25rem;
-    mask-image: linear-gradient(to right, transparent, #000 45%), linear-gradient(to top, transparent, #000 40%);
-    mask-composite: intersect;
-  }
 }
 
 /* Мобильное боковое меню */

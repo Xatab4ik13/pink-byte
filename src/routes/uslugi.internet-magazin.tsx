@@ -351,6 +351,13 @@ function ShopSteps() {
             Для начала хватит нескольких примеров товаров. К наполнению каталога понадобятся готовые
             фотографии и описания.
           </p>
+          <p className="mt-3 max-w-md leading-relaxed text-muted-foreground">
+            Продаёте одну модель и принимаете заказы по телефону? Для старта подойдёт{" "}
+            <Link to="/uslugi/lending" preload="intent" className="pb-shop-inline">
+              лендинг для одного товара
+            </Link>
+            .
+          </p>
           <Link
             to="/blog/$slug"
             params={{ slug: "internet-magazin-konstruktor-ili-razrabotka" }}
