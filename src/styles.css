@@ -199,7 +199,10 @@
 .pb-service-stage { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 520px; isolation: isolate; }
 .pb-service-backdrop { position: absolute; inset: 14px 0 24px; z-index: -1; border-radius: 32px; background: var(--ink); }
 .pb-service-copy { display: flex; flex-direction: column; justify-content: center; padding: 46px 12px 54px 46px; z-index: 2; }
-.pb-service-text { animation: pb-service-text 650ms cubic-bezier(.22, 1, .36, 1) both; }
+/* All five panels share one cell: the tallest sets the height, so the buttons and the blocks below never jump on a switch. */
+.pb-service-panels { display: grid; grid-template-columns: minmax(0, 1fr); }
+.pb-service-text { grid-area: 1 / 1; min-width: 0; visibility: hidden; }
+.pb-service-text[data-active="true"] { visibility: visible; animation: pb-service-text 650ms cubic-bezier(.22, 1, .36, 1) both; }
 .pb-service-text h3 { max-width: 420px; letter-spacing: 0; }
 .pb-service-text p { max-width: 410px; }
 .pb-service-device { position: relative; align-self: stretch; min-width: 0; touch-action: pan-y; }
@@ -213,7 +216,7 @@
 .pb-service-stage-tablet .pb-service-text p { max-width: 390px; }
 .pb-service-stage-tablet .pb-service-tablet { width: min(122%, calc(50vw + 28px)); --ty: -45%; }
 .pb-service-stage-tablet .pb-service-monitor { width: min(112%, calc(50vw - 30px)); --ty: -42%; }
-.pb-service-stage-tablet .pb-service-phone { width: min(46%, 360px); left: auto; right: 4%; --ty: -42%; }
+.pb-service-stage-tablet .pb-service-phone { width: min(51%, 330px); left: auto; right: 14%; --ty: -45%; }
 .pb-service-stage-tablet .pb-service-duo { width: min(116%, calc(50vw + 4px)); --ty: -44%; }
 .pb-service-canvas { position: absolute; inset: -94px -32px 8px -6px; pointer-events: none; }
 .pb-service-canvas canvas { display: block; width: 100%; height: 100%; }
@@ -233,7 +236,12 @@
 .pb-service-together p { max-width: 520px; font-size: 16px; line-height: 1.6; }
 @keyframes pb-service-text { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
 @media (prefers-reduced-motion: reduce) {
-  .pb-service-text { animation-duration: 1ms; }
+  .pb-service-text[data-active="true"] { animation-duration: 1ms; }
+}
+/* Landing pages and advertising: both columns are equally tall, so the buttons and links line up whatever the copy length. */
+@media (min-width: 901px) {
+  .pb-service-more > article { display: flex; flex-direction: column; align-items: flex-start; }
+  .pb-service-more .pb-service-actions { margin-top: auto; padding-top: 24px; }
 }
 @media (max-width: 900px) {
   .pb-service-tabs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
@@ -275,8 +283,8 @@
   .pb-service-tab[aria-selected="true"] { background: var(--background) !important; border-color: var(--foreground); color: var(--foreground) !important; box-shadow: inset 0 0 0 1px var(--foreground); }
   /* Device sits centered on the shared plane, text and button below it. */
   .pb-service-stage, .pb-service-stage-tablet { display: flex; flex-direction: column; margin-top: 44px; min-height: 0; }
-  .pb-service-device { order: -1; height: 250px; margin: 0; }
-  .pb-service-tablet, .pb-service-stage-tablet .pb-service-tablet, .pb-service-stage-tablet .pb-service-monitor, .pb-service-stage-tablet .pb-service-duo { width: 100%; left: 0; --ty: -50%; transform: translate(0, var(--ty)); }
+  /* The slot follows the render proportions (capped where the renders stop growing), so no device leaves it at 480 to 640px. */
+  .pb-service-device { order: -1; width: 100%; height: auto; min-height: 250px; max-height: 400px; aspect-ratio: 1280 / 879; margin: 0; }
   .pb-service-stage-tablet .pb-service-phone { width: auto; height: 290px; left: auto; right: 22%; --ty: -54%; transform: translate(0, var(--ty)); }
   .pb-service-copy, .pb-service-stage-tablet .pb-service-copy { padding: 18px 22px 22px; }
   .pb-service-text { min-height: 0; }
@@ -287,6 +295,10 @@
   .pb-service-actions { flex-direction: column; align-items: stretch; }
   .pb-service-actions > a { align-self: flex-start; }
   .pb-service-outline { width: 100%; height: 52px; justify-content: center; font-size: 16px; }
+}
+/* Wide phones: the smartphone grows with its slot and sits centred, exactly as from 641px. */
+@media (min-width: 481px) and (max-width: 640px) {
+  .pb-service-stage-tablet .pb-service-phone { height: 92%; left: 50%; right: auto; --ty: -50%; transform: translate(-50%, var(--ty)); }
 }
 @media (min-width: 640px) {
   .pb-project-frame, .pb-project-caption { margin-inline: 56px; }

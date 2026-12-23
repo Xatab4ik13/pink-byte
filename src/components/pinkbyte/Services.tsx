@@ -16,7 +16,7 @@ import luma from "@/assets/webapp-hero-luma.webp.asset.json";
 const WIDE = "(min-width: 1500px) 800px, (min-width: 901px) 55vw, (min-width: 641px) 560px, 92vw";
 /** Renders by service id, never by position: reordering the tabs cannot hand a service another device. */
 const DEVICES: Record<ServiceId, { src: string; width: number; height: number; cls: string; sizes: string }> = {
-  app: { src: phone.url, width: 768, height: 1152, cls: "pb-service-phone", sizes: "(min-width: 901px) 300px, 200px" },
+  app: { src: phone.url, width: 768, height: 1152, cls: "pb-service-phone", sizes: "(min-width: 1200px) 340px, (min-width: 901px) 28vw, (min-width: 481px) 250px, 200px" },
   // The same file and copies as on the web application page, nothing new to download or keep.
   webapp: { src: luma.url, width: 1536, height: 1024, cls: "pb-service-duo", sizes: WIDE },
   shop: { src: tablet.url, width: 1280, height: 879, cls: "", sizes: WIDE },
@@ -168,7 +168,7 @@ export function Services() {
           Что создадим для вас?
         </h2>
         <p className="mt-4 max-w-[600px] text-base leading-relaxed text-muted-foreground md:text-lg">
-          Можно прийти просто с идеей. Поможем выбрать формат, продумать функциональность, подготовить структуру, тексты и материалы.
+          Можно прийти просто с идеей. Вместе разберёмся, что стоит запустить в первую очередь. Структуру, тексты и подготовку материалов тоже можем взять на себя.
         </p>
         <div role="tablist" aria-label="Услуги" className="pb-service-tabs mt-6" onPointerEnter={() => setReady(true)} onTouchStart={() => setReady(true)} onFocus={() => setReady(true)}>
           {SERVICES.map((t, i) => (
@@ -197,14 +197,19 @@ export function Services() {
       <div className="pb-service-stage pb-service-stage-tablet mt-9">
         <div className="pb-service-backdrop" aria-hidden="true" />
         <div className="pb-service-copy">
-          <div key={tab.id} id={`service-panel-${tab.id}`} role="tabpanel" aria-labelledby={`tab-${tab.id}`} className="pb-service-text">
-            <p className="text-xs font-medium text-ink-muted md:text-sm">{tab.keyword}</p>
-            <h3 className="mt-4 text-3xl font-medium leading-[1.1] text-ink-foreground md:text-4xl">
-              {/* A hyphenated word stays whole: the line breaks before it, not inside it. */}
-              {tab.title.split(" ").map((word, index) => [index ? " " : "", word.includes("-") ? <span key={index} className="whitespace-nowrap">{word}</span> : word])}
-            </h3>
-            <p className="mt-5 text-sm leading-relaxed text-ink-muted md:text-base">{tab.text}</p>
-            <Features items={tab.features} className="mt-5" />
+          {/* Every panel shares one grid cell, so the tallest one sets the height and nothing below moves on a switch. */}
+          <div className="pb-service-panels">
+            {SERVICES.map((service, i) => (
+              <div key={service.id} id={`service-panel-${service.id}`} role="tabpanel" aria-labelledby={`tab-${service.id}`} aria-hidden={i !== active} data-active={i === active} className="pb-service-text">
+                <p className="text-xs font-medium text-ink-muted md:text-sm">{service.keyword}</p>
+                <h3 className="mt-4 text-3xl font-medium leading-[1.1] text-ink-foreground md:text-4xl">
+                  {/* A hyphenated word stays whole: the line breaks before it, not inside it. */}
+                  {service.title.split(" ").map((word, index) => [index ? " " : "", word.includes("-") ? <span key={index} className="whitespace-nowrap">{word}</span> : word])}
+                </h3>
+                <p className="mt-5 text-sm leading-relaxed text-ink-muted md:text-base">{service.text}</p>
+                <Features items={service.features} className="mt-5" />
+              </div>
+            ))}
           </div>
           <Button onClick={(event) => openBrief(event, tab.page)} className={cn(btn.paper, "mt-7 h-auto self-start hover:opacity-90")}>
             Обсудить проект
@@ -251,8 +256,8 @@ export function Services() {
       <Reveal className="pb-service-together">
         <h3 className="font-display text-3xl font-extrabold leading-tight md:text-4xl">А если нужно всё вместе?</h3>
         <div>
-          <p>Клиент оформляет заказ на сайте, следит за доставкой в приложении, а менеджер работает с заказом в CRM.</p>
-          <p className="mt-3">Можем разработать все три продукта и связать их между собой. А&nbsp;можем начать с одного и постепенно подключать остальные.</p>
+          <p>Представьте, что клиент оформил заказ на сайте, а вечером перенёс доставку в приложении. Менеджер уже видит новую дату в CRM. Звонить и предупреждать его об изменениях не придётся.</p>
+          <p className="mt-3">Мы можем разработать все три продукта и связать их между собой. Если удобнее двигаться постепенно, вместе решим, с чего начать.</p>
           {/* The general brief: "/" has no preset, so the active tab is never carried over. */}
           <Button onClick={(event) => openBrief(event, "/")} className={cn(btn.paper, "pb-service-outline mt-6 h-auto")}>Обсудить задачу</Button>
         </div>

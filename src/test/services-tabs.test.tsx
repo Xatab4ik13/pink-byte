@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
+import { readFileSync } from "node:fs";
 import { Services } from "@/components/pinkbyte/Services";
 import { EXTRA_SERVICES, SERVICES } from "@/components/pinkbyte/service-data";
 import { ADS_PRODUCT, LANDING_PRODUCT, WEBAPP_PRODUCT, briefPreset } from "@/components/pinkbyte/brief-quiz-model";
@@ -19,16 +20,16 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.clearAllMocks(); vi.unstubAllGlobals(); });
 
-/** Tab, address, heading, first words of the description, options, device file, product chosen in the brief. */
+/** Tab, address, heading, the description word for word, options, device file, product chosen in the brief. */
 const PAGES = [
-  ["Мобильное приложение", "/uslugi/mobilnoe-prilozhenie", "Для клиентов и сотрудников.", "Клиенты могут оформлять заказы", ["iOS и Android", "UI/UX-дизайн", "Онлайн-оплата", "Push-уведомления", "Геолокация", "Интеграции"], "service-app-iphone", "Приложение"],
-  ["Веб-приложение", "/uslugi/veb-prilozheniya", "Всё работает в браузере.", "Это может быть личный кабинет", ["Личные кабинеты", "Онлайн-сервисы", "SaaS-платформы", "Базы данных", "API", "Системы бронирования"], "webapp-hero-luma", WEBAPP_PRODUCT],
-  ["Интернет-магазин", "/uslugi/internet-magazin", "От выбора товара до оплаты.", "Подберём фильтры под ваш ассортимент", ["Каталог товаров", "Онлайн-оплата", "Доставка", "Личные кабинеты", "Программы лояльности", "Интеграции"], "service-tablet-ipad", "Интернет-магазин"],
-  ["CRM-система", "/uslugi/crm-sistema", "Кто что обещал клиенту?", "Автоматизируем распределение заявок", ["Управление продажами", "Автоматизация", "Аналитика", "Задачи", "Права доступа", "Интеграции"], "service-crm-monitor", "CRM"],
-  ["Корпоративный сайт", "/uslugi/korporativny-sait", "Сразу к нужной услуге.", "У компании может быть десять направлений", ["Структура сайта", "Авторский дизайн", "Копирайтинг", "SEO", "Панель управления", "Подключение CRM"], "macbook-lsystems", "Сайт"],
+  ["Мобильное приложение", "/uslugi/mobilnoe-prilozhenie", "Для клиентов и сотрудников.", "Разрабатываем приложения для iOS и Android. Клиент сможет повторить прошлый заказ или перенести запись. Мастер на выезде откроет список задач и добавит фото к отчёту прямо с телефона.", ["iOS и Android", "UI/UX-дизайн", "Онлайн-оплата", "Push-уведомления", "Интеграции", "Публикация в магазинах"], "service-app-iphone", "Приложение"],
+  ["Веб-приложение", "/uslugi/veb-prilozheniya", "Всё работает в браузере.", "В личный кабинет можно добавить расчёт стоимости, бронирование и оплату. А если сам сервис и есть ваш бизнес, предусмотрим регистрацию, тарифы и доступ по подписке.", ["Личные кабинеты", "Онлайн-сервисы", "SaaS-платформы", "Базы данных", "API", "Системы бронирования"], "webapp-hero-luma", WEBAPP_PRODUCT],
+  ["Интернет-магазин", "/uslugi/internet-magazin", "Как выбирают ваши товары?", "В магазине обуви пригодится фильтр по размеру, а в магазине плитки — расчёт по площади. Разберёмся, что важно вашим покупателям, и спроектируем каталог, карточки товаров и корзину.", ["Каталог товаров", "Онлайн-оплата", "Доставка", "Личные кабинеты", "Управление остатками", "Интеграции"], "service-tablet-ipad", "Интернет-магазин"],
+  ["CRM-система", "/uslugi/crm-sistema", "Кто что обещал клиенту?", "Даже если менеджер в отпуске, его коллега увидит, о какой цене договорились с клиентом и когда ему перезвонить. Настроим задачи, напоминания и отчёты по продажам.", ["Управление продажами", "Автоматизация", "Аналитика", "Задачи", "Права доступа", "Интеграции"], "service-crm-monitor", "CRM"],
+  ["Корпоративный сайт", "/uslugi/korporativny-sait", "Сразу к нужной услуге.", "У компании может быть десять направлений, а клиенту нужно одно. Поможем ему найти нужную услугу, посмотреть похожие проекты и связаться с вами. Обновлять сайт вы сможете сами.", ["Структура сайта", "Авторский дизайн", "Копирайтинг", "SEO", "Панель управления", "Подключение CRM"], "macbook-lsystems", "Сайт"],
 ] as const;
 const panel = () => within(screen.getByRole("tabpanel"));
-const stage = () => within(screen.getByRole("tabpanel").parentElement as HTMLElement);
+const stage = () => within(screen.getByRole("tabpanel").closest(".pb-service-copy") as HTMLElement);
 const link = () => stage().getByRole("link", { name: "Подробнее об услуге" }).getAttribute("href");
 const tab = (name: string) => screen.getByRole("tab", { name });
 const options = (scope: HTMLElement) => within(scope).getAllByRole("listitem").map((item) => item.textContent);
@@ -57,7 +58,7 @@ describe("services on the home page", () => {
       fireEvent.click(tab(page[0]));
       expect(link()).toBe(page[1]);
       expect(panel().getByRole("heading", { level: 3, name: page[2] })).toBeInTheDocument();
-      expect(screen.getByRole("tabpanel")).toHaveTextContent(page[3]);
+      expect(screen.getByRole("tabpanel").querySelector("h3 + p")?.textContent).toBe(page[3]);
       expect(options(screen.getByRole("tabpanel"))).toEqual([...page[4]]);
       expect(tab(page[0])).toHaveAttribute("aria-selected", "true");
       expect(screen.getAllByRole("tab", { selected: true })).toHaveLength(1);
@@ -93,10 +94,12 @@ describe("services on the home page", () => {
   it("shows landing pages and advertising under any tab, each with its own address and brief", () => {
     render(<Services />);
     fireEvent.click(tab("CRM-система"));
-    const landing = screen.getByRole("article", { name: "Одно предложение. Одна страница." });
-    const ads = screen.getByRole("article", { name: "Вас уже ищут." });
+    const landing = screen.getByRole("article", { name: "О чём спрашивают до покупки?" });
+    const ads = screen.getByRole("article", { name: "Где вас ищут клиенты?" });
     expect(options(landing)).toEqual(["Прототипирование", "Копирайтинг", "Индивидуальный дизайн", "Формы заявок", "Аналитика"]);
-    expect(options(ads)).toEqual(["Яндекс Директ", "Поисковая реклама", "РСЯ", "Ретаргетинг", "Яндекс Метрика", "Аналитика"]);
+    expect(options(ads)).toEqual(["Яндекс Директ", "Поисковые запросы", "География показов", "Объявления", "Яндекс Метрика", "Аналитика"]);
+    expect(landing).toHaveTextContent("Наверняка ваши менеджеры уже знают эти вопросы наизусть. Возьмём их за основу страницы, расскажем о продукте, покажем условия и предложим посетителю оставить заявку или записаться на услугу.");
+    expect(ads).toHaveTextContent("Если вы работаете только в трёх районах города, с них и начнём. Подберём поисковые запросы, подготовим объявления для Яндекс Директа и настроим аналитику, чтобы вы видели стоимость каждого обращения.");
     expect(within(landing).getByRole("link", { name: "Подробнее об услуге" })).toHaveAttribute("href", "/uslugi/lending");
     expect(within(ads).getByRole("link", { name: "Подробнее об услуге" })).toHaveAttribute("href", "/uslugi/kontekstnaya-reklama");
     fireEvent.click(within(landing).getByRole("button", { name: "Обсудить проект" }));
@@ -108,7 +111,11 @@ describe("services on the home page", () => {
   it("opens the general brief from the closing offer whatever tab is active", () => {
     render(<Services />);
     fireEvent.click(tab("Интернет-магазин"));
-    expect(screen.getByRole("heading", { level: 3, name: "А если нужно всё вместе?" })).toBeInTheDocument();
+    const closing = screen.getByRole("heading", { level: 3, name: "А если нужно всё вместе?" }).parentElement as HTMLElement;
+    expect([...closing.querySelectorAll("p")].map((item) => item.textContent)).toEqual([
+      "Представьте, что клиент оформил заказ на сайте, а вечером перенёс доставку в приложении. Менеджер уже видит новую дату в CRM. Звонить и предупреждать его об изменениях не придётся.",
+      "Мы можем разработать все три продукта и связать их между собой. Если удобнее двигаться постепенно, вместе решим, с чего начать.",
+    ]);
     fireEvent.click(screen.getByRole("button", { name: "Обсудить задачу" }));
     expect(briefPreset(lastPage())).toBeNull();
   });
@@ -118,7 +125,8 @@ describe("services on the home page", () => {
     const pages = [...SERVICES, ...EXTRA_SERVICES].map((item) => item.page);
     expect(new Set(pages).size).toBe(7);
     for (const page of pages) expect(briefPreset(page)).not.toBeNull();
-    expect(screen.getByRole("heading", { level: 2, name: "Что создадим для вас?" })).toBeInTheDocument();
+    const heading = screen.getByRole("heading", { level: 2, name: "Что создадим для вас?" });
+    expect(heading.nextElementSibling?.textContent).toBe("Можно прийти просто с идеей. Вместе разберёмся, что стоит запустить в первую очередь. Структуру, тексты и подготовку материалов тоже можем взять на себя.");
   });
 
   it("gives the inactive LUMA picture no priority and reuses the service page file", () => {
@@ -136,5 +144,55 @@ describe("services on the home page", () => {
     render(<Services />);
     fireEvent.click(tab("CRM-система"));
     expect([...document.querySelectorAll(".pb-device-motion img")].every((image) => image.getAttribute("src"))).toBe(true);
+  });
+
+  it("keeps all five panels in one cell so the tallest sets the height, with one shown and no controls inside", () => {
+    render(<Services />);
+    const panels = [...document.querySelectorAll<HTMLElement>(".pb-service-panels > .pb-service-text")];
+    expect(panels.map((item) => item.id)).toEqual(SERVICES.map((item) => `service-panel-${item.id}`));
+    for (const name of ["CRM-система", "Мобильное приложение", "Корпоративный сайт"]) {
+      fireEvent.click(tab(name));
+      expect(panels.filter((item) => item.dataset["active"] === "true")).toHaveLength(1);
+      expect(panels.filter((item) => item.getAttribute("aria-hidden") === "false")).toHaveLength(1);
+      expect(screen.getByRole("tabpanel")).toHaveAttribute("data-active", "true");
+    }
+    // Hidden panels hold text only: the single button and link live outside them.
+    expect(document.querySelectorAll(".pb-service-panels a, .pb-service-panels button")).toHaveLength(0);
+    expect(document.querySelectorAll(".pb-service-copy > button")).toHaveLength(1);
+    expect(document.querySelectorAll(".pb-service-copy > a")).toHaveLength(1);
+    expect(document.querySelectorAll(".pb-service-panels h3")).toHaveLength(5);
+  });
+});
+
+describe("services layout rules", () => {
+  const css = readFileSync("src/styles.css", "utf8");
+  const block = (start: string) => {
+    const from = css.indexOf(start);
+    expect(from).toBeGreaterThan(-1);
+    return css.slice(from, css.indexOf("\n}", from));
+  };
+
+  it("lets the phone-width device slot follow the render instead of a fixed 250px", () => {
+    const phone = block("@media (max-width: 640px) {\n  .pb-services");
+    const slot = /\.pb-service-device \{([^}]*)\}/.exec(phone)?.[1] ?? "";
+    expect(slot).toMatch(/height: auto/);
+    expect(slot).toMatch(/min-height: 250px/);
+    expect(slot).toMatch(/aspect-ratio: 1280 \/ 879/);
+    expect(slot).not.toMatch(/[^-]height: \d+px/);
+    expect(slot).not.toMatch(/overflow/);
+    // The renders keep the centred 560px cap from the wider rule, so nothing overrides it with a full-width copy.
+    expect(phone).not.toMatch(/\.pb-service-duo \{ width: 100%/);
+  });
+
+  it("pins the landing and advertising buttons to one line on desktop only", () => {
+    const desktop = block("@media (min-width: 901px) {\n  .pb-service-more > article");
+    expect(desktop).toMatch(/\.pb-service-more > article \{ display: flex; flex-direction: column;/);
+    expect(desktop).toMatch(/\.pb-service-more \.pb-service-actions \{ margin-top: auto;/);
+  });
+
+  it("stacks the panels in one grid cell and hides the inactive ones without removing their height", () => {
+    expect(css).toMatch(/\.pb-service-text \{ grid-area: 1 \/ 1; min-width: 0; visibility: hidden; \}/);
+    expect(css).toMatch(/\.pb-service-text\[data-active="true"\] \{ visibility: visible;/);
+    expect(css).not.toMatch(/\.pb-service-text[^{]*\{[^}]*(line-clamp|overflow: hidden)/);
   });
 });
