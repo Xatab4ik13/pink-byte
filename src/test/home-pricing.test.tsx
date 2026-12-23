@@ -1,0 +1,123 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { BriefContext } from "@/components/pinkbyte/brief-context";
+import { HomePricing } from "@/components/pinkbyte/HomePricing";
+
+const OFFERS = [
+  [
+    "Мобильное приложение",
+    "150 000",
+    "/uslugi/mobilnoe-prilozhenie",
+    "От 20 рабочих дней",
+    /около 20 экранов/,
+  ],
+  [
+    "Веб-приложение",
+    "80 000",
+    "/uslugi/veb-prilozheniya",
+    "От 15 рабочих дней",
+    /одним основным действием/,
+  ],
+  [
+    "Интернет-магазин",
+    "60 000",
+    "/uslugi/internet-magazin",
+    "10 рабочих дней при готовых фото и описаниях",
+    /от 100 товаров/,
+  ],
+  ["CRM-система", "100 000", "/uslugi/crm-sistema", "От 15 рабочих дней", /этапы продаж/],
+  [
+    "Корпоративный сайт",
+    "40 000",
+    "/uslugi/korporativny-sait",
+    "8 рабочих дней при готовых текстах и фото",
+    /от пяти страниц/,
+  ],
+  [
+    "Лендинг",
+    "25 000",
+    "/uslugi/lending",
+    "5 рабочих дней при готовых текстах и фото",
+    /форму заявки и аналитику/,
+  ],
+  [
+    "Настройка Яндекс Директа",
+    "20 000",
+    "/uslugi/kontekstnaya-reklama",
+    "Срок согласуем после обсуждения задачи",
+    /Бюджет на показы оплачивается отдельно/,
+  ],
+] as const;
+
+function renderPricing() {
+  const openBrief = vi.fn();
+  render(
+    <BriefContext.Provider value={openBrief}>
+      <HomePricing />
+    </BriefContext.Provider>,
+  );
+  return openBrief;
+}
+
+describe("home page pricing", () => {
+  it("selects the mobile app by default and shows one offer with its own price, terms and brief", () => {
+    const openBrief = renderPricing();
+    const section = screen.getByRole("region", { name: "Сколько стоит проект?" });
+    expect(within(section).getByRole("heading", { level: 2 })).toHaveAttribute("id", "cost-title");
+    const group = within(section).getByRole("group", { name: "Выберите услугу" });
+    const choices = within(group);
+    expect(choices.getAllByRole("button", { pressed: false })).toHaveLength(OFFERS.length - 1);
+
+    OFFERS.forEach(([name, price, page, term, description], index) => {
+      const label = new RegExp(`^${name},? от ${price} ₽$`.replaceAll(" ", "\\s+"));
+      const choice = choices.getByRole("button", { name: label });
+      if (index > 0) fireEvent.click(choice);
+      expect(choices.getByRole("button", { pressed: true })).toBe(choice);
+      const panel = within(screen.getByRole("article"));
+      expect(panel.getByRole("heading", { level: 3 })).toHaveAccessibleName(name);
+      expect(panel.getByText(/₽/)).toHaveTextContent(`${price} ₽`);
+      expect(panel.getByText(term)).toBeVisible();
+      expect(panel.getByText(description)).toHaveAttribute("aria-hidden", "false");
+      fireEvent.click(screen.getByRole("button", { name: /^Запросить расчёт/ }));
+      expect(openBrief).toHaveBeenNthCalledWith(
+        index + 1,
+        expect.objectContaining({ type: "click" }),
+        page,
+      );
+    });
+  });
+
+  it("switches between the scope and price factors and resets to the scope on selection", () => {
+    renderPricing();
+    const factors = () => screen.getByRole("button", { name: "Что влияет на цену?" });
+    expect(factors()).not.toHaveAttribute("aria-pressed");
+    fireEvent.click(factors());
+    expect(screen.getByText(/Аккаунты разработчика оплачиваются отдельно/)).toHaveAttribute(
+      "aria-hidden",
+      "false",
+    );
+    expect(screen.getByText(/около 20 экранов/)).toHaveAttribute("aria-hidden", "true");
+    const back = screen.getByRole("button", { name: "Вернуться к проекту" });
+    expect(back).not.toHaveAttribute("aria-pressed");
+    fireEvent.click(back);
+    expect(screen.getByText(/около 20 экранов/)).toHaveAttribute("aria-hidden", "false");
+
+    fireEvent.click(factors());
+    fireEvent.click(screen.getByRole("button", { name: /^Лендинг/ }));
+    expect(factors()).toBeVisible();
+    expect(screen.getByText(/форму заявки и аналитику/)).toHaveAttribute("aria-hidden", "false");
+    fireEvent.click(factors());
+    expect(screen.getByText(/Для выбора времени нужен календарь/)).toHaveAttribute(
+      "aria-hidden",
+      "false",
+    );
+  });
+
+  it("opens the general brief for an undecided visitor regardless of the selected service", () => {
+    const openBrief = renderPricing();
+    fireEvent.click(screen.getByRole("button", { name: /^Интернет-магазин/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Пока выбираю\s+Обсудить идею/ }));
+    expect(openBrief).toHaveBeenCalledTimes(1);
+    expect(openBrief).toHaveBeenCalledWith(expect.objectContaining({ type: "click" }), "/");
+  });
+});

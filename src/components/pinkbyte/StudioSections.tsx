@@ -3,12 +3,9 @@ import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import process from "@/assets/studio-process-seamless.webp.asset.json";
 import winterProcess from "@/assets/winter-process.webp";
-import cost from "@/assets/studio-cost.webp.asset.json";
-import costMobile from "@/assets/studio-cost-mobile.webp.asset.json";
 import questions from "@/assets/studio-questions.webp.asset.json";
-import { useOpenBrief } from "./brief-context";
-import { btn } from "./primitives";
-import { pic, srcSet, SIZES } from "@/lib/responsive";
+import { pic } from "@/lib/responsive";
+import { HomePricing } from "./HomePricing";
 
 const STEPS = [
   { title: "Задача", text: "Определяем цели и сценарии" },
@@ -26,7 +23,6 @@ const FAQ = [
 ];
 
 export function StudioSections({ winter = false }: { winter?: boolean }) {
-  const openBrief = useOpenBrief();
   const [expanded, setExpanded] = useState<number | null>(0);
 
   return (
@@ -59,19 +55,7 @@ export function StudioSections({ winter = false }: { winter?: boolean }) {
         </ol>
       </section>
 
-      <section aria-labelledby="cost-title" className="container-pb pb-studio-cost">
-        <div className="pb-cost-layout">
-          <picture className="pb-cost-image">
-            <source media="(max-width: 700px)" srcSet={srcSet(costMobile.url) ?? costMobile.url} sizes={SIZES.phone} width={820} height={1640} />
-            <img {...pic(cost.url, SIZES.full)} alt="Объёмные слои проекта: интерфейс, функции и интеграции" width={1600} height={616} loading="lazy" decoding="async" />
-          </picture>
-          <div className="pb-cost-copy">
-            <h2 id="cost-title" className="pb-studio-title">Покажем, из чего<br />складывается<br />стоимость.</h2>
-            <p className="pb-cost-description">Определяем функции, этапы и интеграции.<br className="hidden lg:block" /> Объясняем расчёт до начала разработки.</p>
-            <Button onClick={openBrief} className={`${btn.paper} pb-cost-button h-auto`}>Узнать стоимость</Button>
-          </div>
-        </div>
-      </section>
+      <HomePricing />
 
       <section aria-labelledby="questions-title" className="container-pb pb-studio-faq">
         <div className="pb-faq-art">
