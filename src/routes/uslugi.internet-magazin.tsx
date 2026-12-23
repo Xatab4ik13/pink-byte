@@ -152,6 +152,7 @@ function ShopPage() {
               <img {...pic(products.url, SIZES.panel)} width={943} height={796} loading="lazy" decoding="async" alt="Объёмные стеклянные панели управления товарами" className="h-auto w-full pb-shop-products-img" />
             </figure>
           </div>
+          <p className="mt-6 max-w-2xl text-base text-muted-foreground">Для оптовых покупателей можем отдельно разработать <Link to="/uslugi/veb-prilozheniya" preload="intent" className="font-semibold text-foreground underline underline-offset-4">кабинет дилера</Link> с персональными ценами и повтором заказа.</p>
         </section>
 
         <section className="container-pb pt-12 md:pt-16" aria-labelledby="price-title">

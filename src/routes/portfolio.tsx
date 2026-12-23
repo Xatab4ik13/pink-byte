@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { pageUrl, shareImage, breadcrumbsLd } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
@@ -7,7 +7,7 @@ import { Header } from "@/components/pinkbyte/Hero";
 import { Contact, Footer } from "@/components/pinkbyte/Closing";
 import { Reveal } from "@/components/pinkbyte/primitives";
 import { cn } from "@/lib/utils";
-import { AQUARIUS_CATEGORIES, PORTFOLIO_FILTERS, PORTFOLIO_TAGS, matchesPortfolioCategory, type PortfolioCategory } from "@/components/pinkbyte/portfolio-categories";
+import { AQUARIUS_CATEGORIES, MOYA_BRON_CATEGORIES, PORTFOLIO_FILTERS, PORTFOLIO_TAGS, matchesPortfolioCategory, type PortfolioCategory } from "@/components/pinkbyte/portfolio-categories";
 import folio from "@/assets/portfolio-folio.webp.asset.json";
 import brionilux from "@/assets/slide-gold.webp.asset.json";
 import conc from "@/assets/corporate-conc-case.webp.asset.json";
@@ -34,7 +34,7 @@ const WORKS: { title: string; desc: string; cat: PortfolioCategory; categories?:
   { title: "Концентрация", desc: "Сайт компании в области химии и фармацевтики", cat: "corp", src: conc.url, to: "/portfolio/konczentracziya" },
   { title: "CHINAR", desc: "Сайт центра китайского языка", cat: "corp", src: chinar.url, to: "/portfolio/chinar" },
   { title: "CityMebel MSK", desc: "Сайт мебели на заказ", cat: "corp", src: citymebel.url, to: "/portfolio/citymebel" },
-  { title: "Моя Бронь", desc: "Приложение для бронирования отелей", cat: "app", src: bron.url, to: "/portfolio/moya-bron" },
+  { title: "Моя Бронь", desc: "Бронирование отелей в браузере и мобильном приложении", cat: "app", categories: MOYA_BRON_CATEGORIES, src: bron.url, to: "/portfolio/moya-bron" },
   { title: "Никитский-6", desc: "Сайт клубного дома в Москве", cat: "corp", src: nikitsky.url, to: "/portfolio/nikitsky-6" },
 ];
 
@@ -64,6 +64,18 @@ function PortfolioPage() {
   const search = Route.useSearch();
   const filter = PORTFOLIO_FILTERS.some((f) => f.id === search.filter) ? search.filter ?? "all" : "all";
   const navigateFilter = Route.useNavigate();
+  const tabs = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = tabs.current;
+    const selected = row?.querySelector<HTMLButtonElement>('[aria-selected="true"]');
+    if (!row || !selected || row.scrollWidth <= row.clientWidth) return;
+    // Keep the selected filter in view without scrolling the entire page on a direct visit.
+    const item = selected.getBoundingClientRect();
+    const bounds = row.getBoundingClientRect();
+    if (item.left < bounds.left || item.right > bounds.right) {
+      row.scrollLeft += item.left - bounds.left - (bounds.width - item.width) / 2;
+    }
+  }, [filter]);
   const [view, setView] = useState<(typeof WORKS)[number] | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const list = WORKS.filter((w) => matchesPortfolioCategory(w.categories ?? [w.cat], filter));
@@ -85,7 +97,7 @@ function PortfolioPage() {
           <img {...pic(folio.url, "(min-width: 1280px) 749px, (min-width: 1024px) 53vw, 92vw")} alt="Папка с макетами сайтов и приложений" width={1200} height={845} fetchPriority="high" decoding="async" className="w-full lg:-mr-8 lg:max-w-none lg:w-[calc(100%_+_2rem)]" />
         </div>
 
-        <div role="tablist" aria-label="Категории проектов" className="mt-10 flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none]">
+        <div ref={tabs} role="tablist" aria-label="Категории проектов" className="mt-10 flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none]">
           {PORTFOLIO_FILTERS.map((f) => (
             <button key={f.id} role="tab" aria-selected={filter === f.id} type="button" onClick={() => navigateFilter({ search: f.id === "all" ? {} : { filter: f.id }, resetScroll: false })}
               className={cn("shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors", filter === f.id ? "bg-primary text-primary-foreground" : "border border-foreground/15 bg-background text-foreground hover:border-foreground/40")}>

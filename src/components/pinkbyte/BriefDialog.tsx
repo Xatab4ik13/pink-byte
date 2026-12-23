@@ -9,7 +9,7 @@ import { Logo } from "./primitives";
 import { BriefContactForm } from "./BriefContactForm";
 import { useBriefViewport } from "./use-brief-viewport";
 import {
-  MOBILE_APP_PRODUCT, QUIZ_STEP_COUNT, canAdvanceQuiz, createQuizBrief, getQuizQuestions, isQuizComplete,
+  MOBILE_APP_PRODUCT, WEBAPP_PRODUCT, QUIZ_STEP_COUNT, canAdvanceQuiz, createQuizBrief, getQuizQuestions, isQuizComplete,
   needsQuizNext, needsQuizText, openQuizWith, quizProgress, selectQuizOption, updateQuizAnswer,
   type BriefPreset, type QuizAnswer, type QuizState,
 } from "./brief-quiz-model";
@@ -18,6 +18,7 @@ import { setUnsavedWork } from "@/lib/chunk-recovery";
 import { pic } from "@/lib/responsive";
 import { BRIEF_ROBOT_SIZES } from "./brief-context";
 import "./brief-mobile-app.css";
+import "./brief-webapp.css";
 
 type Props = {
   open: boolean;
@@ -60,6 +61,8 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
   const firstStep = preset ? 1 : 0;
   const showNext = question && needsQuizNext(question, step, answer);
   const mobileAppQuestion = !done && answers[0]?.selected[0] === MOBILE_APP_PRODUCT;
+  const webApp = step > 0 && answers[0]?.selected[0] === WEBAPP_PRODUCT;
+  const questionLayout = step === firstStep && !showNext ? "auto" : "step";
 
   function moveTo(next: number) {
     setQuiz((previous) => ({ ...previous, step: next }));
@@ -91,7 +94,8 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         ref={dialog}
-        data-app-brief={mobileAppQuestion ? (step === firstStep && !showNext ? "auto" : "step") : undefined}
+        data-app-brief={mobileAppQuestion ? questionLayout : undefined}
+        data-web-brief={webApp ? (done ? "contacts" : questionLayout) : undefined}
         className={`pb-brief-dialog pb-quiz-dialog gap-0 overflow-visible border-border bg-background p-0 text-foreground${done ? " pb-brief-complete" : ""}`}
         closeLabel="Закрыть бриф"
         onOpenAutoFocus={(event) => { event.preventDefault(); heading.current?.focus({ preventScroll: true }); }}
@@ -136,9 +140,15 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
                         const selected = answer.selected.includes(option);
                         return (
                           <button key={option} type="button" aria-pressed={selected} className="pb-quiz-option" onClick={() => {
-                            const next = selectQuizOption(answer, option, !!question.multiple);
+                            const next = webApp && selected && !question.multiple
+                              ? answer
+                              : selectQuizOption(answer, option, !!question.multiple);
                             changeAnswer(next);
                             if (!needsQuizNext(question, step, next)) window.setTimeout(() => moveTo(step + 1), 180);
+                            else if (webApp && needsQuizText(step, next)) {
+                              // Show the extra field below the list without bringing up the keyboard.
+                              requestAnimationFrame(() => dialog.current?.querySelector(".pb-quiz-content label")?.scrollIntoView?.({ block: "nearest" }));
+                            }
                           }}>
                             <span className={`pb-quiz-choice${question.multiple ? " pb-quiz-choice-multiple" : ""}`} aria-hidden="true">{selected && <Check className="size-3.5" />}</span>
                             <span>{option}</span>
@@ -150,7 +160,15 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
                   {needsQuizText(step, answer) && (
                     <label className="mt-5 block text-sm font-medium">
                       {step === 2 ? "О вашем бизнесе" : step === 5 ? "Ориентир по бюджету" : "Ваша задача"}
-                      <Input className="mt-2 h-12 rounded-lg bg-background text-base" maxLength={500} value={answer.text} onChange={(event) => changeAnswer({ ...answer, text: event.target.value })} placeholder={step === 2 ? "Например: продаём мебель" : step === 5 ? "Например: 150 000 ₽" : "Коротко опишите задачу"} />
+                      <Input
+                        className="mt-2 h-12 rounded-lg bg-background text-base"
+                        maxLength={500}
+                        value={answer.text}
+                        onChange={(event) => changeAnswer({ ...answer, text: event.target.value })}
+                        placeholder={step === 2
+                          ? (webApp ? "Сдаём фотостудии в аренду" : "Например: продаём мебель")
+                          : step === 5 ? "Например: 150 000 ₽" : "Коротко опишите задачу"}
+                      />
                     </label>
                   )}
                 </div>

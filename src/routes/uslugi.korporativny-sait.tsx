@@ -136,6 +136,7 @@ function CorporatePage() {
             <img {...pic(pages.url, SIZES.panel)} width={835} height={795} loading="lazy" decoding="async" alt="Объёмная панель управления страницами сайта с редактором текста и изображений" className="pb-shop-products-img h-auto w-full" />
           </figure>
         </div>
+        <p className="mt-6 max-w-2xl text-base text-muted-foreground">Если клиентам нужно согласовывать документы и отслеживать заявки, отдельно разработаем <Link to="/uslugi/veb-prilozheniya" preload="intent" className="font-semibold text-foreground underline underline-offset-4">веб-приложение с личным кабинетом</Link>.</p>
       </section>
 
       <section className="container-pb pt-12 md:pt-16" aria-labelledby="corporate-price-title">

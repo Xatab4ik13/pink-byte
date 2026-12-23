@@ -135,21 +135,56 @@ describe("brief dialog", () => {
 
   it("opens the web application scenario without counting it as a start and names its final button", async () => {
     render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset: briefPreset("/uslugi/veb-prilozheniya") }} />);
+    const button = (name: string) => screen.getByRole("button", { name });
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-web-brief", "auto");
     expect(screen.getByText("Вы выбрали веб-приложение")).toBeInTheDocument();
     expect(screen.getByText("Шаг 1 из 6")).toBeInTheDocument();
     expect(goals("brief_start")).toBe(0);
-    await pick("Разработать MVP", "Чем занимается ваш бизнес?");
+    await pick("Сервис записи или бронирования", "Чем занимается ваш бизнес?");
     expect(goals("brief_start")).toBe(1);
     fireEvent.change(screen.getByLabelText("О вашем бизнесе"), { target: { value: "Фотостудия" } });
-    fireEvent.click(screen.getByRole("button", { name: "Далее" }));
-    await screen.findByRole("heading", { name: "Что уже есть?" });
-    fireEvent.click(screen.getByRole("button", { name: "Прототип" }));
-    fireEvent.click(screen.getByRole("button", { name: "Далее" }));
+    fireEvent.click(button("Далее"));
+    await screen.findByRole("heading", { name: "Что у вас уже есть?" });
+    fireEvent.click(button("Пока есть только идея"));
+    fireEvent.click(button("API для подключения"));
+    expect(button("Пока есть только идея")).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(button("Дизайн или прототип"));
+    fireEvent.click(button("Далее"));
     await pick("Как можно скорее", "Бюджет уже определён?");
-    fireEvent.click(screen.getByRole("button", { name: "Нужна ваша оценка" }));
-    await screen.findByRole("heading", { name: "Обсудим вашу задачу." });
-    expect(screen.getByRole("button", { name: "Получить расчёт веб-приложения" })).toBeInTheDocument();
+    await pick("Нужна ваша оценка", "Обсудим вашу задачу.");
+    expect(screen.getByText("Шаг 6 из 6")).toBeInTheDocument();
+    expect(button("Получить расчёт веб-приложения")).toBeDisabled();
+    for (let i = 0; i < 3; i++) fireEvent.click(button("Назад"));
+    expect(button("API для подключения")).toHaveAttribute("aria-pressed", "true");
+    expect(button("Дизайн или прототип")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(button("Пока есть только идея"));
+    expect(button("API для подключения")).toHaveAttribute("aria-pressed", "false");
+    expect(button("Дизайн или прототип")).toHaveAttribute("aria-pressed", "false");
+    expect(goals("brief_start")).toBe(1);
     expect(goals("brief_contacts")).toBe(1);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("keeps a custom web app task and business description on return and reopening", () => {
+    const preset = briefPreset("/uslugi/veb-prilozheniya");
+    const view = render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset }} />);
+    const button = (name: string) => screen.getByRole("button", { name });
+    fireEvent.click(button("Другое"));
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-web-brief", "step");
+    expect(button("Далее")).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Ваша задача"), { target: { value: "Учёт оборудования" } });
+    fireEvent.click(button("Далее"));
+    fireEvent.change(screen.getByLabelText("О вашем бизнесе"), { target: { value: "Аренда оборудования" } });
+    fireEvent.click(button("Назад"));
+    view.rerender(<BriefDialog open={false} onOpenChange={noop} visit={{ id: 1, preset }} />);
+    view.rerender(<BriefDialog open onOpenChange={noop} visit={{ id: 2, preset }} />);
+    fireEvent.click(button("Другое"));
+    expect(screen.getByLabelText("Ваша задача")).toHaveValue("Учёт оборудования");
+    fireEvent.click(button("Далее"));
+    expect(screen.getByLabelText("О вашем бизнесе")).toHaveValue("Аренда оборудования");
+    expect(goals("brief_start")).toBe(1);
+    expect(goals("brief_contacts")).toBe(0);
+    expect(send).not.toHaveBeenCalled();
   });
 
   it("opens the advertising scenario from the advertising page", () => {

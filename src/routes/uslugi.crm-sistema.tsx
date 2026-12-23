@@ -103,6 +103,7 @@ function CrmPage() {
             <img {...pic(access.url, SIZES.panel)} width={816} height={819} loading="lazy" decoding="async" alt="Объёмные панели прав доступа по ролям и импорта клиентов" className="pb-shop-products-img h-auto w-full" />
           </figure>
         </div>
+        <p className="mt-6 max-w-2xl text-base text-muted-foreground">Чтобы клиент мог следить за статусом заказа, к CRM можно отдельно подключить <Link to="/uslugi/veb-prilozheniya" preload="intent" className="font-semibold text-foreground underline underline-offset-4">личный кабинет</Link>.</p>
       </section>
 
       <section className="container-pb pt-16 md:pt-20" aria-labelledby="crm-steps-title">
