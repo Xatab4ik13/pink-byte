@@ -60,6 +60,16 @@ function renderPricing() {
 }
 
 describe("home page pricing", () => {
+  it("links directly to the focusable list of services without counting the general brief", () => {
+    renderPricing();
+    const group = screen.getByRole("group", { name: "Выберите услугу" });
+    const link = screen.getByRole("link", { name: "Все 7 услуг и цены" });
+    expect(group.id).toBe("price-choices");
+    expect(link).toHaveAttribute("href", `#${group.id}`);
+    expect(group).toHaveAttribute("tabindex", "-1");
+    expect(group.querySelectorAll("button[aria-pressed]")).toHaveLength(OFFERS.length);
+  });
+
   it("selects the mobile app by default and shows one offer with its own price, terms and brief", () => {
     const openBrief = renderPricing();
     const section = screen.getByRole("region", { name: "Сколько стоит проект?" });

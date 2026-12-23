@@ -521,10 +521,17 @@
   .pb-quiz-dialog[data-keyboard] .pb-brief-contact-fields > p { display: none; }
 
 }
-@media (max-width: 360px) {
-  .pb-quiz-dialog .pb-quiz-actions,
+/* Allow for the robot and the full web app label on the contact step. */
+@media (max-width: 492px) {
   .pb-quiz-dialog .pb-quiz-contact-actions { flex-direction: column; justify-content: center; align-items: stretch; }
-  .pb-quiz-dialog .pb-brief-composer button { width: 100%; }
+  .pb-quiz-dialog .pb-quiz-contact-actions button {
+    width: 100%; min-width: 0; height: auto; padding-block: 5px;
+    white-space: normal; text-wrap: balance; text-align: center; line-height: 1.2;
+  }
+}
+@media (max-width: 360px) {
+  .pb-quiz-dialog .pb-quiz-actions { flex-direction: column; justify-content: center; align-items: stretch; }
+  .pb-quiz-dialog .pb-quiz-actions button { width: 100%; }
 }
 /* Seated brief robot perched on the contact card's bottom edge, legs hanging below it. */
 .pb-studio-process { padding-top: 96px; }
@@ -540,6 +547,7 @@
 /* Home pricing. The art and its fade scale together with the card. */
 .pb-studio-cost { container-type: inline-size; padding-top: 72px; scroll-margin-top: 24px; }
 .pb-studio-cost .pb-studio-heading p { max-width: 37%; }
+.pb-price-jump { display: none; }
 .pb-price-card {
   position: relative; isolation: isolate; margin-top: 10cqw; padding: 4cqw 4.2cqw 3.3cqw;
   color: var(--ink-foreground); background: var(--ink); border-radius: clamp(24px, 3.3cqw, 40px);
@@ -600,7 +608,12 @@
 @media (max-width: 700px) {
   .pb-studio-cost { padding-top: 64px; }
   .pb-studio-cost .pb-studio-heading p { max-width: 32em; font-size: 17px; }
-  .pb-price-card { --art-width: min(100cqw, 420px); margin-top: calc(24px + var(--art-width) * .23); padding: calc(var(--art-width) * .69) clamp(16px, 6cqw, 32px) 24px; }
+  .pb-price-jump {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+    font-size: 16px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px;
+  }
+  .pb-price-jump:focus-visible { outline-color: var(--foreground); }
+  .pb-price-card { --art-width: min(100cqw, 420px); margin-top: calc(12px + var(--art-width) * .23); padding: calc(var(--art-width) * .69) clamp(16px, 6cqw, 32px) 24px; }
   /* The portrait source has empty space below the layers. Fade that space into the card. */
   .pb-price-art {
     top: calc(var(--art-width) * -.23); right: 50%; transform: translateX(50%); width: var(--art-width); aspect-ratio: 1 / .92;
@@ -616,7 +629,11 @@
   .pb-price-actions { flex-direction: column; gap: 0; align-items: stretch; }
   .pb-price-actions > button:first-child { min-height: 52px; font-size: 16px; }
   .pb-price-actions > button:last-child { font-size: 14px; }
-  .pb-price-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 4cqw; margin-top: 14px; }
+  .pb-price-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 4cqw; margin-top: 14px;
+    /* Keep the estimate button above the list, with room for all four rows. */
+    scroll-margin-top: clamp(88px, 100svh - 340px, 496px);
+  }
   .pb-price-choices button { font-size: clamp(13px, 4cqw, 17px); }
 }
 @media (max-width: 359px) {

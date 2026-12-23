@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import cost from "@/assets/studio-cost.webp.asset.json";
 import costMobile from "@/assets/studio-cost-mobile.webp.asset.json";
 import { Button } from "@/components/ui/button";
@@ -113,6 +113,9 @@ export function HomePricing() {
           проект?
         </h2>
         <p>Выберите услугу. Покажем, что входит в&nbsp;цену и&nbsp;что считаем отдельно.</p>
+        <a className="pb-price-jump" href="#price-choices">
+          Все {plans.length} услуг и цены <ArrowDown size={18} aria-hidden="true" />
+        </a>
       </div>
       <div className="pb-price-card">
         <picture className="pb-price-art">
@@ -171,7 +174,13 @@ export function HomePricing() {
             </button>
           </div>
         </div>
-        <div className="pb-price-choices" role="group" aria-label="Выберите услугу">
+        <div
+          id="price-choices"
+          className="pb-price-choices"
+          role="group"
+          aria-label="Выберите услугу"
+          tabIndex={-1}
+        >
           {plans.map((plan) => (
             <button
               key={plan.id}
