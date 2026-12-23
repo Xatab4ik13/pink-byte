@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Reveal, btn } from "./primitives";
 import { useOpenBrief } from "./brief-context";
-import { SERVICES } from "./service-data";
+import { EXTRA_SERVICES, SERVICES, type ServiceId } from "./service-data";
 import { pic } from "@/lib/responsive";
 import tablet from "@/assets/service-tablet-ipad.webp.asset.json";
 import macbook from "@/assets/macbook-lsystems.webp.asset.json";
@@ -14,25 +14,25 @@ import phone from "@/assets/service-app-iphone.webp.asset.json";
 import luma from "@/assets/webapp-hero-luma.webp.asset.json";
 
 const WIDE = "(min-width: 1500px) 800px, (min-width: 901px) 55vw, (min-width: 641px) 560px, 92vw";
-const DEVICES = [
-  { src: tablet.url, width: 1280, height: 879, cls: "", sizes: WIDE },
-  { src: macbook.url, width: 1280, height: 879, cls: "", sizes: WIDE },
-  { src: monitor.url, width: 1280, height: 853, cls: "pb-service-monitor", sizes: WIDE },
-  { src: phone.url, width: 768, height: 1152, cls: "pb-service-phone", sizes: "(min-width: 901px) 300px, 200px" },
+/** Renders by service id, never by position: reordering the tabs cannot hand a service another device. */
+const DEVICES: Record<ServiceId, { src: string; width: number; height: number; cls: string; sizes: string }> = {
+  app: { src: phone.url, width: 768, height: 1152, cls: "pb-service-phone", sizes: "(min-width: 901px) 300px, 200px" },
   // The same file and copies as on the web application page, nothing new to download or keep.
-  { src: luma.url, width: 1536, height: 1024, cls: "pb-service-duo", sizes: WIDE },
-] as const;
+  webapp: { src: luma.url, width: 1536, height: 1024, cls: "pb-service-duo", sizes: WIDE },
+  shop: { src: tablet.url, width: 1280, height: 879, cls: "", sizes: WIDE },
+  crm: { src: monitor.url, width: 1280, height: 853, cls: "pb-service-monitor", sizes: WIDE },
+  corporate: { src: macbook.url, width: 1280, height: 879, cls: "", sizes: WIDE },
+};
 const DEVICE_NAMES = { tablet: "Планшет", laptop: "Ноутбук", desktop: "Монитор", phone: "Смартфон", "laptop-phone": "Ноутбук и смартфон" } as const;
 
-const SERVICE_PAGES: Record<string, "/uslugi/internet-magazin" | "/uslugi/korporativny-sait" | "/uslugi/crm-sistema" | "/uslugi/mobilnoe-prilozhenie" | "/uslugi/veb-prilozheniya"> = {
-  shop: "/uslugi/internet-magazin",
-  corporate: "/uslugi/korporativny-sait",
-  crm: "/uslugi/crm-sistema",
-  app: "/uslugi/mobilnoe-prilozhenie",
-  webapp: "/uslugi/veb-prilozheniya",
-};
-/** Tabs whose «Обсудить решение» opens the brief with the service already chosen, as on its own page. */
-const BRIEF_PAGES: Record<string, string> = { webapp: "/uslugi/veb-prilozheniya" };
+/** Possible scope, agreed per project: plain text, not controls. */
+function Features({ items, className }: { items: readonly string[]; className?: string }) {
+  return (
+    <ul className={cn("pb-service-features", className)}>
+      {items.map((item) => <li key={item}>{item}</li>)}
+    </ul>
+  );
+}
 
 export function Services() {
   const [active, setActive] = useState(0);
@@ -46,7 +46,6 @@ export function Services() {
   const mounted = useRef(true);
   const openBrief = useOpenBrief();
   const tab = SERVICES[active] ?? SERVICES[0];
-  const servicePage = tab ? SERVICE_PAGES[tab.id] : undefined;
 
   useEffect(() => {
     // Decode the renders before the first switch, not during its frames.
@@ -168,6 +167,9 @@ export function Services() {
         <h2 id="services-title" className="font-display text-4xl font-extrabold leading-tight md:text-5xl">
           Что создадим для вас?
         </h2>
+        <p className="mt-4 max-w-[600px] text-base leading-relaxed text-muted-foreground md:text-lg">
+          Можно прийти просто с идеей. Поможем выбрать формат, продумать функциональность, подготовить структуру, тексты и материалы.
+        </p>
         <div role="tablist" aria-label="Услуги" className="pb-service-tabs mt-6" onPointerEnter={() => setReady(true)} onTouchStart={() => setReady(true)} onFocus={() => setReady(true)}>
           {SERVICES.map((t, i) => (
             <Button
@@ -202,20 +204,22 @@ export function Services() {
               {tab.title.split(" ").map((word, index) => [index ? " " : "", word.includes("-") ? <span key={index} className="whitespace-nowrap">{word}</span> : word])}
             </h3>
             <p className="mt-5 text-sm leading-relaxed text-ink-muted md:text-base">{tab.text}</p>
+            <Features items={tab.features} className="mt-5" />
           </div>
-          <Button onClick={(event) => openBrief(event, BRIEF_PAGES[tab.id])} className={cn(btn.paper, "mt-7 h-auto self-start hover:opacity-90")}>
-            Обсудить решение
+          <Button onClick={(event) => openBrief(event, tab.page)} className={cn(btn.paper, "mt-7 h-auto self-start hover:opacity-90")}>
+            Обсудить проект
           </Button>
-          {servicePage && (
-            <Link to={servicePage} preload="intent" className="pb-tap mt-4 self-start text-sm font-semibold text-ink-foreground underline underline-offset-4 max-[900px]:text-foreground">
-              Подробнее об услуге
-            </Link>
-          )}
+          <Link to={tab.page} preload="intent" className="pb-tap mt-4 self-start text-sm font-semibold text-ink-foreground underline underline-offset-4 max-[900px]:text-foreground">
+            Подробнее об услуге
+          </Link>
         </div>
         <div className="pb-service-device" role="img" aria-label={`${DEVICE_NAMES[tab.device]}: ${tab.project}${tab.concept ? ", концепция интерфейса" : ", реальный сайт"}`}>
-          {DEVICES.map((d, i) => (
+          {SERVICES.map((service, i) => {
+            const d = DEVICES[service.id];
+            return (
             <div
-              key={d.src}
+              key={service.id}
+              data-service={service.id}
               ref={(node) => { layers.current[i] = node; }}
               aria-hidden={i !== active}
               className={cn("pb-service-tablet", d.cls)}
@@ -224,9 +228,35 @@ export function Services() {
                 <img {...(i === 0 || ready ? pic(d.src, d.sizes) : {})} width={d.width} height={d.height} loading={i === 0 ? "lazy" : undefined} decoding="async" alt="" />
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
+
+      <Reveal className="pb-service-more">
+        {EXTRA_SERVICES.map((item) => (
+          <article key={item.id} aria-labelledby={`service-${item.id}-title`}>
+            <p className="text-xs font-medium text-muted-foreground md:text-sm">{item.keyword}</p>
+            <h3 id={`service-${item.id}-title`} className="mt-3 text-2xl font-medium leading-[1.15] md:text-3xl">{item.title}</h3>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">{item.text}</p>
+            <Features items={item.features} className="mt-4" />
+            <div className="pb-service-actions">
+              <Button onClick={(event) => openBrief(event, item.page)} className={cn(btn.paper, "pb-service-outline h-auto")}>{item.cta}</Button>
+              <Link to={item.page} preload="intent" className="pb-tap text-sm font-semibold underline underline-offset-4">Подробнее об услуге</Link>
+            </div>
+          </article>
+        ))}
+      </Reveal>
+
+      <Reveal className="pb-service-together">
+        <h3 className="font-display text-3xl font-extrabold leading-tight md:text-4xl">А если нужно всё вместе?</h3>
+        <div>
+          <p>Клиент оформляет заказ на сайте, следит за доставкой в приложении, а менеджер работает с заказом в CRM.</p>
+          <p className="mt-3">Можем разработать все три продукта и связать их между собой. А&nbsp;можем начать с одного и постепенно подключать остальные.</p>
+          {/* The general brief: "/" has no preset, so the active tab is never carried over. */}
+          <Button onClick={(event) => openBrief(event, "/")} className={cn(btn.paper, "pb-service-outline mt-6 h-auto")}>Обсудить задачу</Button>
+        </div>
+      </Reveal>
     </section>
   );
 }
