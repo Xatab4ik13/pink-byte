@@ -17,6 +17,7 @@ type Props = {
   hidden?: boolean;
   notice?: ReactNode;
   submitLabel?: string;
+  crm?: boolean;
   contactState?: [Contact, Dispatch<SetStateAction<Contact>>];
 };
 const FIELD_ERRORS = {
@@ -25,7 +26,7 @@ const FIELD_ERRORS = {
   phone: "Введите номер полностью: +7 и 10 цифр. Поле можно оставить пустым.",
 };
 
-export function BriefContactForm({ brief, onBack, onSaved, hidden, notice, submitLabel, contactState }: Props) {
+export function BriefContactForm({ brief, onBack, onSaved, hidden, notice, submitLabel, contactState, crm }: Props) {
   const local = useState(EMPTY_BRIEF_CONTACT);
   const [contact, setContact] = contactState ?? local;
   const { name, email, phone, pending, saved } = contact;
@@ -75,10 +76,12 @@ export function BriefContactForm({ brief, onBack, onSaved, hidden, notice, submi
       <div className="pb-brief-contact-fields min-h-0 flex-1 px-1 py-6">
         {notice}
         <h3 className="font-display text-3xl font-extrabold leading-tight">
-          Обсудим вашу задачу.
+          {crm ? "Куда прислать расчёт CRM?" : "Обсудим вашу задачу."}
         </h3>
         <p className="mb-6 mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-          Оставьте контакты. Изучим ваши ответы и свяжемся с вами в течение дня.
+          {crm
+            ? "Изучим ваши ответы, предложим состав первой версии и свяжемся с вами для уточнения стоимости и сроков."
+            : "Оставьте контакты. Изучим ваши ответы и свяжемся с вами в течение дня."}
         </p>
         {saved ? (
           <div role="status" className="border-t border-border py-6">

@@ -59,7 +59,9 @@ describe("Web application brief", () => {
     expect(brief).toContain("Материалы: Действующий сайт · Таблицы с данными");
     const changed = updateQuizAnswer(answers, 0, { selected: ["CRM"], text: "" });
     expect(changed[1]?.selected).toEqual([]);
-    expect(changed[3]?.selected).toEqual(["Действующий сайт"]);
+    expect(changed[3]?.selected).toEqual([]);
+    const site = updateQuizAnswer(answers, 0, { selected: ["Сайт"], text: "" });
+    expect(site[3]?.selected).toEqual(["Действующий сайт"]);
     for (const step of [2, 4, 5]) expect(changed[step]).toEqual(answers[step]);
   });
   it("does not carry the choice to another page", () => {

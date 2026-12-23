@@ -46,7 +46,7 @@ describe("project quiz", () => {
   it("adapts tasks and clears only the dependent answer when product changes", () => {
     const answers = completed();
     const changed = updateQuizAnswer(answers, 0, { selected: ["CRM"], text: "" });
-    expect(getQuizQuestions(changed)[1]?.options).toContain("Управлять клиентами и сделками");
+    expect(getQuizQuestions(changed)[1]?.options).toContain("Наладить работу отдела продаж");
     expect(changed[1]?.selected).toEqual([]);
     expect(changed[2]).toEqual(answers[2]);
     expect(changed[5]).toEqual(answers[5]);
@@ -104,7 +104,7 @@ describe("brief opened from a service page", () => {
   });
   it("does not carry a service choice to a general page, but keeps the other answers", () => {
     const onService = openQuizWith(empty, briefPreset("/uslugi/crm-sistema"));
-    const answered = { ...onService, step: 3, answers: updateQuizAnswer(updateQuizAnswer(onService.answers, 1, { selected: ["Автоматизировать процессы"], text: "" }), 2, { selected: [], text: "Клиника" }) };
+    const answered = { ...onService, step: 3, answers: updateQuizAnswer(updateQuizAnswer(onService.answers, 1, { selected: ["Автоматизировать работу с заказами"], text: "" }), 2, { selected: [], text: "Клиника" }) };
     const general = openQuizWith(answered, null);
     expect(general.step).toBe(0);
     expect(general.preset).toBeNull();

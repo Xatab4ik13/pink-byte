@@ -24,15 +24,15 @@ async function pick(option: string, nextQuestion: string) {
   await screen.findByRole("heading", { name: nextQuestion });
 }
 async function answerFromTask() {
-  await pick("Автоматизировать процессы", "Чем занимается ваш бизнес?");
+  await pick("Автоматизировать работу с заказами", "Как вы сейчас работаете с клиентами и заказами?");
   fireEvent.change(screen.getByLabelText("О вашем бизнесе"), { target: { value: "Клиника" } });
   fireEvent.click(screen.getByRole("button", { name: "Далее" }));
-  await screen.findByRole("heading", { name: "Что уже есть?" });
+  await screen.findByRole("heading", { name: "Где сейчас ведёте клиентов и заказы?" });
   fireEvent.click(screen.getByRole("button", { name: "Начинаем с нуля" }));
   fireEvent.click(screen.getByRole("button", { name: "Далее" }));
   await pick("Как можно скорее", "Бюджет уже определён?");
   fireEvent.click(screen.getByRole("button", { name: "Нужна ваша оценка" }));
-  await screen.findByRole("heading", { name: "Обсудим вашу задачу." });
+  await screen.findByRole("heading", { name: "Куда прислать расчёт CRM?" });
 }
 
 describe("brief dialog", () => {
@@ -43,14 +43,14 @@ describe("brief dialog", () => {
     expect(screen.queryByText(/Вы выбрали/)).toBeNull();
     expect(screen.getByRole("button", { name: "Закрыть бриф" })).toBeInTheDocument();
     expect(goals("brief_start")).toBe(0);
-    await pick("CRM", "Какая основная задача?");
+    await pick("CRM", "Что хотите наладить в первую очередь?");
     expect(screen.getByText("Шаг 2 из 7")).toBeInTheDocument();
     expect(goals("brief_start")).toBe(1);
   });
 
   it("opens from a service page on the next question, shows the choice and lets the visitor change it", async () => {
     render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset: briefPreset("/uslugi/crm-sistema") }} />);
-    expect(screen.getByRole("heading", { name: "Какая основная задача?" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Что хотите наладить в первую очередь?" })).toBeInTheDocument();
     expect(screen.getByText("Вы выбрали CRM-систему")).toBeInTheDocument();
     expect(screen.getByText("Шаг 1 из 6")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Назад" })).toBeDisabled();
@@ -255,14 +255,14 @@ describe("brief dialog", () => {
     fireEvent.click(screen.getByRole("button", { name: "Назад" }));
     expect(screen.getByRole("button", { name: "Нужна ваша оценка" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "Нужна ваша оценка" }));
-    await screen.findByRole("heading", { name: "Обсудим вашу задачу." });
+    await screen.findByRole("heading", { name: "Куда прислать расчёт CRM?" });
     expect(screen.getByLabelText("Имя")).toHaveValue("Андрей");
     expect(screen.getByLabelText("Почта")).toHaveValue("test@example.ru");
     expect(goals("brief_contacts")).toBe(1);
     expect(goals("brief_start")).toBe(1);
 
     fireEvent.click(screen.getByRole("checkbox"));
-    const submit = screen.getByRole("button", { name: "Обсудить проект" });
+    const submit = screen.getByRole("button", { name: "Запросить расчёт CRM" });
     fireEvent.click(submit);
     fireEvent.click(submit);
     await screen.findByRole("alert");
@@ -272,8 +272,8 @@ describe("brief dialog", () => {
     expect(screen.queryByText("Заявка отправлена")).toBeNull();
     expect(screen.getByLabelText("Имя")).toHaveValue("Андрей");
 
-    await waitFor(() => expect(screen.getByRole("button", { name: "Обсудить проект" })).toBeEnabled());
-    fireEvent.click(screen.getByRole("button", { name: "Обсудить проект" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Запросить расчёт CRM" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Запросить расчёт CRM" }));
     await waitFor(() => expect(goals("brief_submit")).toBe(1));
     expect(screen.getAllByText("Заявка отправлена").length).toBeGreaterThan(0);
     expect(send).toHaveBeenCalledTimes(2);
@@ -302,25 +302,72 @@ describe("brief dialog", () => {
 
 function Page() {
   const open = useOpenBrief();
-  return <><button>Другая кнопка</button><button onClick={open}>Получить расчёт CRM</button></>;
+  return <><button>Другая кнопка</button><button onClick={open}>Запросить расчёт CRM</button></>;
 }
 
 describe("brief opener", () => {
   it("counts one opening, applies the page service and returns focus to the button after Escape", async () => {
     window.history.replaceState(null, "", "/uslugi/crm-sistema?utm_source=pb_test");
     render(<BriefProvider><Page /></BriefProvider>);
-    const opener = screen.getByRole("button", { name: "Получить расчёт CRM" });
+    const opener = screen.getByRole("button", { name: "Запросить расчёт CRM" });
     fireEvent.click(opener);
     await screen.findByText("Вы выбрали CRM-систему", undefined, { timeout: 5000 });
     expect(goals("brief_open")).toBe(1);
-    fireEvent.click(screen.getByRole("button", { name: "Управлять клиентами и сделками" }));
-    await screen.findByRole("heading", { name: "Чем занимается ваш бизнес?" });
+    fireEvent.click(screen.getByRole("button", { name: "Наладить работу отдела продаж" }));
+    await screen.findByRole("heading", { name: "Как вы сейчас работаете с клиентами и заказами?" });
     expect(goals("brief_open")).toBe(1);
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await waitFor(() => expect(document.activeElement).toBe(opener));
     fireEvent.click(opener);
-    await screen.findByRole("heading", { name: "Чем занимается ваш бизнес?" });
+    await screen.findByRole("heading", { name: "Как вы сейчас работаете с клиентами и заказами?" });
     expect(goals("brief_open")).toBe(2);
+  });
+});
+
+describe("CRM draft", () => {
+  const crm = briefPreset("/uslugi/crm-sistema");
+  const store = briefPreset("/uslugi/internet-magazin");
+  const visit = (id: number, preset = crm, open = true) =>
+    <BriefDialog open={open} onOpenChange={noop} visit={{ id, preset }} />;
+  const button = (name: string) => screen.getByRole("button", { name });
+
+  it("restores CRM contacts without consent and clears them in both directions between CRM and the shop", async () => {
+    const view = render(visit(1));
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-web-brief", "auto");
+    await answerFromTask();
+    expect(screen.getByText(/предложим состав первой версии/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Имя"), { target: { value: "Тест" } });
+    fireEvent.change(screen.getByLabelText("Почта"), { target: { value: "crm@example.invalid" } });
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(button("Запросить расчёт CRM")).toBeEnabled();
+    view.rerender(visit(1, crm, false));
+    view.rerender(visit(2));
+    expect(screen.getByLabelText("Почта")).toHaveValue("crm@example.invalid");
+    expect(screen.getByRole("checkbox")).not.toBeChecked();
+    expect(button("Запросить расчёт CRM")).toBeDisabled();
+    view.rerender(visit(3, store));
+    await pick("Запустить интернет-магазин", "Что продаёте и сколько товаров в каталоге?");
+    fireEvent.click(button("Далее"));
+    expect(button("Начинаем с нуля")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(button("Фотографии товаров"));
+    fireEvent.click(button("Далее"));
+    await pick("Как можно скорее", "Бюджет уже определён?");
+    await pick("Нужна ваша оценка", "Обсудим вашу задачу.");
+    expect(screen.getByLabelText("Почта")).toHaveValue("");
+    fireEvent.change(screen.getByLabelText("Почта"), { target: { value: "shop@example.invalid" } });
+    view.rerender(visit(4));
+    await answerFromTask();
+    expect(screen.getByLabelText("Почта")).toHaveValue("");
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("uses the CRM-specific contact screen after choosing CRM from the general brief", async () => {
+    render(visit(1, null));
+    await pick("CRM", "Что хотите наладить в первую очередь?");
+    await answerFromTask();
+    expect(screen.getByText("Шаг 7 из 7")).toBeInTheDocument();
+    expect(button("Запросить расчёт CRM")).toBeDisabled();
+    expect(send).not.toHaveBeenCalled();
   });
 });

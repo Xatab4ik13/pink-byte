@@ -11,7 +11,7 @@ import { BriefContactForm } from "./BriefContactForm";
 import { EMPTY_BRIEF_CONTACT } from "./brief-contact-model";
 import { useBriefViewport } from "./use-brief-viewport";
 import {
-  MOBILE_APP_PRODUCT, SHOP_PRODUCT, SHOP_SUBMIT, WEBAPP_PRODUCT, QUIZ_STEP_COUNT, canAdvanceQuiz, createQuizBrief, getQuizQuestions, isQuizComplete,
+  CRM_PRODUCT, CRM_SUBMIT, MOBILE_APP_PRODUCT, SHOP_PRODUCT, SHOP_SUBMIT, WEBAPP_PRODUCT, QUIZ_STEP_COUNT, canAdvanceQuiz, createQuizBrief, getQuizQuestions, isQuizComplete,
   needsQuizNext, needsQuizText, openQuizWith, quizProgress, selectQuizOption, updateQuizAnswer,
   type BriefPreset, type QuizAnswer, type QuizState,
 } from "./brief-quiz-model";
@@ -30,28 +30,33 @@ type Props = {
   onCloseFocus?: () => void;
 };
 
+function remembersContacts(product?: string) {
+  return product === CRM_PRODUCT || product === SHOP_PRODUCT;
+}
+
 export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }: Props) {
   const [quiz, setQuiz] = useState<QuizState>({ step: 0, answers: [], preset: null });
   const [seenVisit, setSeenVisit] = useState(0);
   const [contactsOpened, setContactsOpened] = useState(false);
   const [standardSent, setStandardSent] = useState(false);
   const router = useRouter({ warn: false });
-  const shopContact = useState(EMPTY_BRIEF_CONTACT);
-  const [shopFields, setShopFields] = shopContact;
-  const sent = standardSent || shopFields.saved;
+  const [draftOwner, setDraftOwner] = useState<string | null>(null);
+  const draftContact = useState(EMPTY_BRIEF_CONTACT);
+  const [draftFields, setDraftFields] = draftContact;
+  const sent = standardSent || draftFields.saved;
   // Funnel goals fire once per page load, whatever the number of renders or returns to a step.
   const goals = useRef({ start: false, contacts: false });
   let { step, answers, preset } = quiz;
   if (visit && visit.id !== seenVisit) {
     // Derived during render, so the dialog never paints the product question a service page has answered.
-    const newShopBrief = sent && (quiz.answers[0]?.selected[0] === SHOP_PRODUCT || visit.preset?.product === SHOP_PRODUCT);
-    const next = newShopBrief
+    const newBrief = sent && (remembersContacts(quiz.answers[0]?.selected[0]) || remembersContacts(visit.preset?.product));
+    const next = newBrief
       ? openQuizWith({ step: 0, answers: [], preset: null }, visit.preset)
       : sent ? quiz : openQuizWith(quiz, visit.preset);
-    if (newShopBrief) {
+    if (newBrief) {
       setStandardSent(false);
       setContactsOpened(false);
-      setShopFields(EMPTY_BRIEF_CONTACT);
+      setDraftFields(EMPTY_BRIEF_CONTACT);
     }
     setSeenVisit(visit.id);
     setQuiz(next);
@@ -59,7 +64,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
   }
   // Answers live in this component even while the dialog is closed, so an automatic reload must wait for them.
   useEffect(() => {
-    setUnsavedWork("brief", goals.current.start && !sent && (answers[0]?.selected[0] !== SHOP_PRODUCT || answers.length > 1));
+    setUnsavedWork("brief", goals.current.start && !sent && (!remembersContacts(answers[0]?.selected[0]) || answers.length > 1));
     return () => setUnsavedWork("brief", false);
   }, [answers, sent]);
   const dialog = useRef<HTMLDivElement>(null);
@@ -77,14 +82,19 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
   const mobileAppQuestion = !done && answers[0]?.selected[0] === MOBILE_APP_PRODUCT;
   const webApp = step > 0 && answers[0]?.selected[0] === WEBAPP_PRODUCT;
   const shop = step > 0 && answers[0]?.selected[0] === SHOP_PRODUCT;
-  const compact = webApp || shop;
+  const crm = step > 0 && answers[0]?.selected[0] === CRM_PRODUCT;
+  const owner = crm ? CRM_PRODUCT : shop ? SHOP_PRODUCT : null;
+  const compact = webApp || !!owner;
   const questionLayout = step === firstStep && !showNext ? "auto" : "step";
-  // Only a shop brief reopened on the same page can reuse these three fields.
-  if (!shop && shopFields !== EMPTY_BRIEF_CONTACT) setShopFields(EMPTY_BRIEF_CONTACT);
+  // Reuse contact fields only for the same service on the same page, never across services.
+  if (draftOwner !== owner) {
+    setDraftOwner(owner);
+    setDraftFields(EMPTY_BRIEF_CONTACT);
+  }
   useEffect(() => {
-    if (!shop) return;
+    if (!owner) return;
     const clear = () => {
-      setShopFields(EMPTY_BRIEF_CONTACT);
+      setDraftFields(EMPTY_BRIEF_CONTACT);
       onOpenChange(false);
     };
     const unsubscribe = router?.subscribe("onResolved", ({ pathChanged }) => { if (pathChanged) clear(); });
@@ -93,12 +103,12 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
       unsubscribe?.();
       window.removeEventListener("pagehide", clear);
     };
-  }, [router, shop, setShopFields, onOpenChange]);
+  }, [router, owner, setDraftFields, onOpenChange]);
 
   function moveTo(next: number) {
     setQuiz((previous) => ({ ...previous, step: next }));
     if (next === QUIZ_STEP_COUNT) {
-      setContactsOpened(!shop);
+      setContactsOpened(!owner);
       if (!goals.current.contacts) { goals.current.contacts = true; reachGoal("brief_contacts"); }
     }
     requestAnimationFrame(() => {
@@ -117,7 +127,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
   const choice = preset && !sent ? (
     <div className="pb-brief-choice">
       <span>Вы выбрали {preset.label}</span>
-      <button type="button" disabled={shop && shopFields.pending} onClick={changeProduct}>Изменить</button>
+      <button type="button" disabled={!!owner && draftFields.pending} onClick={changeProduct}>Изменить</button>
     </div>
   ) : null;
 
@@ -157,15 +167,15 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
               <span className="text-sm font-semibold text-foreground">{done ? "Контакты для связи" : "Расскажите о проекте"}</span>
               {!sent && <span className="ml-auto shrink-0 text-xs text-muted-foreground">{position.current} / {position.total}</span>}
             </div>
-            {/* Shop fields live above the dialog portal. Remount the form to require fresh consent. */}
-            {(done || (contactsOpened && !shop)) && (
+            {/* Draft fields live above the dialog portal. Remount the form to require fresh consent. */}
+            {(done || (contactsOpened && !owner)) && (
               <BriefContactForm
-                key={shop ? `shop-${visit?.id}` : "standard"}
+                key={owner ? `${owner}-${visit?.id}` : "standard"}
                 brief={brief}
                 hidden={!done}
                 notice={choice}
-                {...(shop
-                  ? { contactState: shopContact, submitLabel: SHOP_SUBMIT }
+                {...(owner
+                  ? { contactState: draftContact, submitLabel: crm ? CRM_SUBMIT : SHOP_SUBMIT, crm }
                   : { onSaved: () => setStandardSent(true), ...(preset?.submit ? { submitLabel: preset.submit } : {}) })}
                 onBack={() => moveTo(QUIZ_STEP_COUNT - 1)}
               />
@@ -175,7 +185,9 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
                 <div className="pb-quiz-content min-h-0 flex-1 overflow-y-auto py-7">
                   {step > 0 && choice}
                   <h3 ref={heading} tabIndex={-1} className="font-display text-3xl font-extrabold leading-tight outline-none">{question.question}</h3>
-                  <p className="mb-6 mt-3 text-sm leading-relaxed text-muted-foreground">{question.hint}</p>
+                  <p className="mb-6 mt-3 text-sm leading-relaxed text-muted-foreground">{question.hint}
+                    {question.example && <span className="mt-2 block">{question.example}</span>}
+                  </p>
                   {!!question.options.length && (
                     <div className="pb-quiz-options" role="group" aria-label={question.question}>
                       {question.options.map((option) => {
@@ -208,7 +220,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
                         value={answer.text}
                         onChange={(event) => changeAnswer({ ...answer, text: event.target.value })}
                         placeholder={step === 2
-                          ? (shop ? "Мебель, около 300 товаров" : webApp ? "Сдаём фотостудии в аренду" : "Например: продаём мебель")
+                          ? (crm ? "Как всё устроено сейчас" : shop ? "Мебель, около 300 товаров" : webApp ? "Сдаём фотостудии в аренду" : "Например: продаём мебель")
                           : step === 5 ? "Например: 150 000 ₽" : "Коротко опишите задачу"}
                       />
                     </label>

@@ -1,0 +1,129 @@
+.pb-crm-preview .pb-crm-expand {
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  margin-top: 1.5rem;
+  cursor: zoom-in;
+}
+.pb-crm-expand > span:last-child {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.pb-crm-frame {
+  display: block;
+  width: 100%;
+}
+.pb-crm-crop {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+.pb-crm-crop img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+}
+.pb-crm-slides {
+  position: relative;
+  display: grid;
+  gap: 2rem;
+  margin-top: 1.25rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pb-crm-slides li {
+  min-width: 0;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+.pb-crm-arrows {
+  display: none;
+}
+.pb-crm-viewer {
+  width: max-content;
+  max-width: 96vw;
+  max-height: 96dvh;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 0.625rem;
+  gap: 0.5rem;
+  border-radius: 1rem;
+}
+.pb-crm-viewer h2 {
+  padding: 0.5rem 3rem 0.5rem 0.5rem;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.pb-crm-viewer > button {
+  width: 44px;
+  height: 44px;
+  top: 0.25rem;
+  right: 0.375rem;
+  display: grid;
+  place-items: center;
+}
+.pb-crm-pan {
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 0.75rem;
+}
+@media (max-width: 767px) {
+  .pb-crm-slides {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    gap: 0;
+  }
+  .pb-crm-slides li {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+  .pb-crm-slides .pb-crm-expand {
+    margin: 0 auto 0.625rem;
+    max-width: 26rem;
+
+    align-items: center;
+    outline-offset: -2px;
+  }
+  .pb-crm-slides .pb-crm-frame {
+    display: flex;
+    align-items: center;
+    aspect-ratio: 1;
+  }
+  .pb-crm-slides .pb-crm-crop {
+    border-radius: 0.75rem;
+  }
+  .pb-crm-arrows {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-top: 1rem;
+  }
+  .pb-crm-arrows button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .pb-crm-arrows button:active {
+    background: var(--primary);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pb-crm-slides {
+    scroll-behavior: smooth;
+  }
+}
