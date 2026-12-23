@@ -249,26 +249,95 @@ describe("brief dialog", () => {
   it("opens the advertising scenario from the advertising page", () => {
     render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset: briefPreset("/uslugi/kontekstnaya-reklama") }} />);
     expect(screen.getByText("Вы выбрали контекстную рекламу")).toBeInTheDocument();
+    expect(screen.getByText("Шаг 1 из 6")).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-web-brief", "auto");
+    expect(screen.getAllByRole("button", { pressed: false })).toHaveLength(5);
     expect(screen.getByRole("button", { name: "Запустить рекламу с нуля" })).toBeInTheDocument();
+    expect(goals("brief_start")).toBe(0);
+  });
+
+  it("checks the site and monthly ad spend, retains the contact draft and submits once with fresh consent", async () => {
+    const visit = (id: number, open = true) => (
+      <BriefDialog open={open} onOpenChange={noop} visit={{ id, preset: briefPreset("/uslugi/kontekstnaya-reklama") }} />
+    );
+    const button = (name: string) => screen.getByRole("button", { name });
+    const click = (name: string) => fireEvent.click(button(name));
+    const fill = (label: string | RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    send.mockResolvedValueOnce({ ok: true });
+    const view = render(visit(1));
+    await pick("Разобраться, почему нет заявок", "Что рекламируем и в каких городах?");
+    fill("Что и где рекламируем", "Доставка цветов в Туле");
+    click("Далее");
+    expect(screen.queryByLabelText(/Ссылка на сайт/)).toBeNull();
+    click("Действующий сайт");
+    expect(button("Далее")).toBeEnabled();
+    fill(/Ссылка на сайт/, "???");
+    expect(button("Далее")).toBeDisabled();
+    expect(screen.getByRole("alert")).toHaveTextContent(/адрес сайта/);
+    fill(/Ссылка на сайт/, "example.ru/flowers");
+    click("CRM");
+    expect(screen.getByLabelText(/Ссылка на сайт/)).toHaveValue("example.ru/flowers");
+    click("Далее");
+    expect(screen.getByRole("heading", { name: "Когда хотите начать работу?" })).toBeInTheDocument();
+    await pick("Как можно скорее", "Сколько планируете тратить на рекламу в месяц?");
+    click("Укажу сумму");
+    expect(button("К контактам")).toBeDisabled();
+    fill(/Рекламный бюджет в месяц/, "???");
+    expect(screen.getByRole("alert")).toHaveTextContent(/в целых рублях/);
+    expect(button("К контактам")).toBeDisabled();
+    fill(/Рекламный бюджет в месяц/, "30 000 ₽");
+    click("К контактам");
+    expect(screen.getByRole("heading", { name: "Куда прислать расчёт настройки рекламы?" })).toBeInTheDocument();
+    expect(screen.queryByText(/в течение дня/)).toBeNull();
+    expect(screen.getByText("Шаг 6 из 6")).toBeInTheDocument();
+    fill("Имя", "Тест");
+    fill("Почта", "test@example.invalid");
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(button("Запросить расчёт")).toBeEnabled();
+    view.rerender(visit(1, false));
+    view.rerender(visit(2));
+    expect(screen.getByLabelText("Имя")).toHaveValue("Тест");
+    expect(screen.getByLabelText("Почта")).toHaveValue("test@example.invalid");
+    expect(screen.getByRole("checkbox")).not.toBeChecked();
+    expect(button("Запросить расчёт")).toBeDisabled();
+    click("Назад");
+    expect(screen.getByLabelText(/Рекламный бюджет в месяц/)).toHaveValue("30 000 ₽");
+    click("К контактам");
+    expect(screen.getByLabelText("Почта")).toHaveValue("test@example.invalid");
+    fireEvent.click(screen.getByRole("checkbox"));
+    const submit = button("Запросить расчёт");
+    fireEvent.click(submit);
+    fireEvent.click(submit);
+    await screen.findByText("Спасибо! Мы получили ваши ответы и контакты.");
+    expect(send).toHaveBeenCalledTimes(1);
+    const brief = send.mock.calls[0]?.[0].data.brief;
+    expect(brief).toContain("Продукт: Контекстная реклама");
+    expect(brief).toContain("Материалы: Действующий сайт · CRM · example.ru/flowers");
+    expect(brief).toContain("Бюджет: 30 000 ₽ в месяц");
+    expect(reachGoal.mock.calls).toEqual([["brief_start"], ["brief_contacts"], ["brief_submit"]]);
+    view.rerender(visit(2, false));
+    view.rerender(visit(3));
+    expect(screen.getByText("Шаг 1 из 6")).toBeInTheDocument();
+    expect(button("Разобраться, почему нет заявок")).toHaveAttribute("aria-pressed", "false");
   });
 
   it("offers advertising in the general brief and runs its scenario with seven steps", async () => {
     const view = render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset: null }} />);
     const options = screen.getAllByRole("button", { pressed: false }).map((button) => button.textContent);
     expect(options).toEqual(["Лендинг", "Сайт", "Интернет-магазин", "Веб-приложение", "Приложение", "CRM", "Контекстная реклама", "Пока не знаю"]);
-    await pick("Контекстная реклама", "Какая основная задача?");
+    await pick("Контекстная реклама", "С какой задачей вы к нам обращаетесь?");
     expect(screen.getByText("Шаг 2 из 7")).toBeInTheDocument();
     expect(screen.queryByText(/Вы выбрали/)).toBeNull();
     expect(goals("brief_start")).toBe(1);
-    await pick("Снизить стоимость обращения", "Чем занимается ваш бизнес?");
-    fireEvent.change(screen.getByLabelText("О вашем бизнесе"), { target: { value: "Доставка цветов" } });
+    await pick("Снизить стоимость обращения", "Что рекламируем и в каких городах?");
+    fireEvent.change(screen.getByLabelText("Что и где рекламируем"), { target: { value: "Доставка цветов" } });
     fireEvent.click(screen.getByRole("button", { name: "Далее" }));
-    await screen.findByRole("heading", { name: "Что уже есть?" });
-    expect(screen.getByRole("button", { name: "Рекламный кабинет" })).toBeInTheDocument();
+    await screen.findByRole("heading", { name: "Что у вас уже подключено?" });
+    expect(screen.getByRole("button", { name: "Кабинет Яндекс Директа" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "ТЗ" })).toBeNull();
 
     // Back to the product, then closing and reopening on the same page keep the place and the answers.
-    for (const heading of ["Чем занимается ваш бизнес?", "Какая основная задача?", "Что хотите сделать?"]) {
+    for (const heading of ["Что рекламируем и в каких городах?", "С какой задачей вы к нам обращаетесь?", "Что хотите сделать?"]) {
       fireEvent.click(screen.getByRole("button", { name: "Назад" }));
       await screen.findByRole("heading", { name: heading });
     }
@@ -276,7 +345,7 @@ describe("brief dialog", () => {
     view.rerender(<BriefDialog open={false} onOpenChange={noop} visit={{ id: 1, preset: null }} />);
     view.rerender(<BriefDialog open onOpenChange={noop} visit={{ id: 2, preset: null }} />);
     expect(screen.getByRole("button", { name: "Контекстная реклама" })).toHaveAttribute("aria-pressed", "true");
-    await pick("Контекстная реклама", "Какая основная задача?");
+    await pick("Контекстная реклама", "С какой задачей вы к нам обращаетесь?");
     expect(screen.getByRole("button", { name: "Снизить стоимость обращения" })).toHaveAttribute("aria-pressed", "true");
     expect(goals("brief_start")).toBe(1);
   });
@@ -285,15 +354,15 @@ describe("brief dialog", () => {
     const view = render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset: briefPreset("/uslugi/crm-sistema") }} />);
     fireEvent.click(screen.getByRole("button", { name: "Изменить" }));
     expect(goals("brief_start")).toBe(0);
-    await pick("Контекстная реклама", "Какая основная задача?");
-    expect(screen.getByRole("button", { name: "Улучшить действующую рекламу" })).toBeInTheDocument();
+    await pick("Контекстная реклама", "С какой задачей вы к нам обращаетесь?");
+    expect(screen.getByRole("button", { name: "Улучшить действующие кампании" })).toBeInTheDocument();
     expect(screen.getByText("Шаг 2 из 7")).toBeInTheDocument();
     expect(goals("brief_start")).toBe(1);
-    await pick("Улучшить действующую рекламу", "Чем занимается ваш бизнес?");
+    await pick("Улучшить действующие кампании", "Что рекламируем и в каких городах?");
     // Reopening on the same service page keeps the visitor's own choice and place.
     view.rerender(<BriefDialog open={false} onOpenChange={noop} visit={{ id: 1, preset: briefPreset("/uslugi/crm-sistema") }} />);
     view.rerender(<BriefDialog open onOpenChange={noop} visit={{ id: 2, preset: briefPreset("/uslugi/crm-sistema") }} />);
-    expect(screen.getByRole("heading", { name: "Чем занимается ваш бизнес?" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Что рекламируем и в каких городах?" })).toBeInTheDocument();
     expect(screen.queryByText(/Вы выбрали/)).toBeNull();
     // Another service page brings its own service instead.
     view.rerender(<BriefDialog open onOpenChange={noop} visit={{ id: 3, preset: briefPreset("/uslugi/internet-magazin") }} />);

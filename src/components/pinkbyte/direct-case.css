@@ -1,0 +1,28 @@
+.pb-direct-metrics {
+  container-type: inline-size;
+}
+.pb-direct-metrics dd {
+  font-size: min(12cqi, 3rem);
+}
+@media (min-width: 48rem) {
+  .pb-direct-metrics dd {
+    font-size: min(3.4cqi, 3rem);
+  }
+}
+.pb-direct-report {
+  width: max-content;
+  max-width: 96vw;
+  max-height: 96dvh;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 1rem;
+  border-radius: 1rem;
+}
+.pb-direct-report > button {
+  top: 0.3rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}

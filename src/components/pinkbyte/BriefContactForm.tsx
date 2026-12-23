@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EMPTY_BRIEF_CONTACT, briefContactSchema, formatRuPhone } from "./brief-contact-model";
-import { CORPORATE_PRODUCT, CRM_PRODUCT, LANDING_PRODUCT } from "./brief-quiz-model";
+import { ADS_PRODUCT, CORPORATE_PRODUCT, CRM_PRODUCT, LANDING_PRODUCT } from "./brief-quiz-model";
 import { readLeadChannel } from "./lead-channel";
 import { submitBriefContact } from "./brief-contact.functions";
 
@@ -28,6 +28,7 @@ const FIELD_ERRORS = {
 };
 
 export function BriefContactForm({ brief, onBack, onSaved, hidden, notice, submitLabel, contactState, product }: Props) {
+  const ads = product === ADS_PRODUCT;
   const corporate = product === CORPORATE_PRODUCT;
   const crm = product === CRM_PRODUCT;
   const landing = product === LANDING_PRODUCT;
@@ -80,10 +81,12 @@ export function BriefContactForm({ brief, onBack, onSaved, hidden, notice, submi
       <div className="pb-brief-contact-fields min-h-0 flex-1 px-1 py-6">
         {notice}
         <h3 className="font-display text-3xl font-extrabold leading-tight">
-          {landing ? "Куда прислать расчёт лендинга?" : corporate ? "Куда прислать расчёт сайта?" : crm ? "Куда прислать расчёт CRM?" : "Обсудим вашу задачу."}
+          {ads ? "Куда прислать расчёт настройки рекламы?" : landing ? "Куда прислать расчёт лендинга?" : corporate ? "Куда прислать расчёт сайта?" : crm ? "Куда прислать расчёт CRM?" : "Обсудим вашу задачу."}
         </h3>
         <p className="mb-6 mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-          {landing
+          {ads
+            ? "Оставьте контакты. Изучим ваши ответы и свяжемся с вами, чтобы обсудить запуск."
+            : landing
             ? "Оставьте контакты. Изучим ваши ответы и свяжемся с вами, чтобы обсудить стоимость и сроки."
             : corporate
               ? "Изучим ваши ответы, предложим структуру сайта и свяжемся с вами для уточнения стоимости и сроков."

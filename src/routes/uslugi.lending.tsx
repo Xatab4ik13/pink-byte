@@ -221,6 +221,10 @@ function LandingTasks() {
           <Link className="pb-land-inline" preload="intent" to="/uslugi/korporativny-sait">
             корпоративный сайт
           </Link>
+          . Для привлечения первых клиентов отдельно настроим{" "}
+          <Link className="pb-land-inline" preload="intent" to="/uslugi/kontekstnaya-reklama">
+            контекстную рекламу
+          </Link>
           .
         </p>
         <p>

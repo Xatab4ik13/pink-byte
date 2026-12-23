@@ -12,6 +12,9 @@ export type QuizQuestion = {
 export const QUIZ_STEP_COUNT = 6;
 /** Has its own tasks and materials; offered in the general brief and preset on the advertising page. */
 export const ADS_PRODUCT = "Контекстная реклама";
+export const ADS_SUBMIT = "Запросить расчёт";
+const ADS_AMOUNT = "Укажу сумму";
+const EXISTING_SITE = "Действующий сайт";
 /** One-page site with its own tasks and materials; preset on the landing page. */
 export const LANDING_PRODUCT = "Лендинг";
 export const LANDING_SUBMIT = "Запросить расчёт лендинга";
@@ -56,7 +59,7 @@ const MOBILE_APP_MATERIALS = [
 ];
 /** Options that cannot be combined with the others in the materials question. */
 const NOTHING_YET = ["Начинаем с нуля", "Пока есть только идея"];
-const ADS_MATERIALS = ["Действующий сайт", "Рекламный кабинет", "Яндекс Метрика", "Начинаем с нуля"];
+const ADS_MATERIALS = [EXISTING_SITE, "Кабинет Яндекс Директа", "Яндекс Метрика", "Настроенные цели", "CRM", "Начинаем с нуля"];
 
 const PRODUCT_MATERIALS: Record<string, string[]> = {
   [LANDING_PRODUCT]: LANDING_MATERIALS,
@@ -107,7 +110,7 @@ const PRESETS: Record<string, BriefPreset> = {
   "/uslugi/veb-prilozheniya": { product: WEBAPP_PRODUCT, label: "веб-приложение", submit: "Получить расчёт веб-приложения" },
   "/uslugi/crm-sistema": { product: CRM_PRODUCT, label: "CRM-систему", submit: CRM_SUBMIT },
   "/uslugi/mobilnoe-prilozhenie": { product: MOBILE_APP_PRODUCT, label: "мобильное приложение" },
-  "/uslugi/kontekstnaya-reklama": { product: ADS_PRODUCT, label: "контекстную рекламу" },
+  "/uslugi/kontekstnaya-reklama": { product: ADS_PRODUCT, label: "контекстную рекламу", submit: ADS_SUBMIT },
 };
 
 export function briefPreset(pathname: string): BriefPreset | null {
@@ -134,7 +137,13 @@ const TASKS: Record<string, string[]> = {
     "Пока не знаю",
     "Другое",
   ],
-  [ADS_PRODUCT]: ["Запустить рекламу с нуля", "Улучшить действующую рекламу", "Снизить стоимость обращения", "Другое"],
+  [ADS_PRODUCT]: [
+    "Запустить рекламу с нуля",
+    "Улучшить действующие кампании",
+    "Снизить стоимость обращения",
+    "Разобраться, почему нет заявок",
+    "Другое",
+  ],
   [CORPORATE_PRODUCT]: [
     "Получать заявки на услуги",
     "Показывать продукцию и принимать запросы цен",
@@ -173,20 +182,27 @@ export function getQuizQuestions(answers: QuizAnswer[]): QuizQuestion[] {
   const crm = product === CRM_PRODUCT;
   const corporate = product === CORPORATE_PRODUCT;
   const landing = product === LANDING_PRODUCT;
+  const ads = product === ADS_PRODUCT;
   return [
     { title: "Продукт", question: "Что хотите сделать?", hint: "Если пока не определились, поможем выбрать формат.", options: PRODUCTS },
     {
       title: "Задача",
-      question: landing ? "Что посетитель должен сделать на странице?"
+      question: ads ? "С какой задачей вы к нам обращаетесь?"
+        : landing ? "Что посетитель должен сделать на странице?"
         : corporate ? "Для чего вам нужен сайт компании?"
         : crm ? "Что хотите наладить в первую очередь?"
         : shop ? "Что хотите сделать?"
         : webApp ? "Что хотите разработать?"
         : "Какая основная задача?",
-      hint: landing || corporate || crm || webApp || shop ? "Выберите один вариант." : "Выберите то, что важнее всего для вашего проекта.",
+      hint: ads || landing || corporate || crm || webApp || shop ? "Выберите один вариант." : "Выберите то, что важнее всего для вашего проекта.",
       options: TASKS[product] ?? ["Получать заявки", "Продавать онлайн", "Презентовать компанию", "Автоматизировать работу", "Другое"],
     },
-    landing ? {
+    ads ? {
+      title: "Бизнес",
+      question: "Что рекламируем и в каких городах?",
+      hint: "Например, устанавливаем кухни в Санкт-Петербурге и Ленинградской области.",
+      options: [], textOnly: true,
+    } : landing ? {
       title: "Бизнес",
       question: "Что вы предлагаете и кому?",
       hint: "Например, устанавливаем кухни на заказ в Санкт-Петербурге. Хотим получать обращения из Яндекс Директа.",
@@ -213,7 +229,8 @@ export function getQuizQuestions(answers: QuizAnswer[]): QuizQuestion[] {
     },
     {
       title: "Материалы",
-      question: landing ? "Какие материалы у вас есть?"
+      question: ads ? "Что у вас уже подключено?"
+        : landing ? "Какие материалы у вас есть?"
         : corporate ? "Какие материалы уже есть?"
         : crm ? "Где сейчас ведёте клиентов и заказы?"
         : webApp || shop ? "Что у вас уже есть?"
@@ -222,7 +239,8 @@ export function getQuizQuestions(answers: QuizAnswer[]): QuizQuestion[] {
     },
     {
       title: "Сроки",
-      question: landing ? "К какой дате нужна страница?" : corporate ? "Когда хотите запустить сайт?" : "Когда хотите запуститься?",
+      question: ads ? "Когда хотите начать работу?"
+        : landing ? "К какой дате нужна страница?" : corporate ? "Когда хотите запустить сайт?" : "Когда хотите запуститься?",
       hint: "Это ориентир, точные сроки обсудим после оценки задачи.",
       options: landing
         ? ["В ближайшую неделю", "В течение месяца", SPECIFIC_DATE, "Пока изучаю варианты"]
@@ -230,14 +248,43 @@ export function getQuizQuestions(answers: QuizAnswer[]): QuizQuestion[] {
           ? ["Как можно скорее", "В ближайший месяц", "В течение нескольких месяцев", "Пока изучаю варианты"]
           : ["Как можно скорее", "В ближайшие месяцы", "Пока изучаю варианты"],
     },
-    { title: "Бюджет", question: "Бюджет уже определён?", hint: "Если нет, оценим задачу и предложим варианты.", options: ["Да, укажу сумму", "Нужна ваша оценка"] },
+    ads ? {
+      title: "Бюджет",
+      question: "Сколько планируете тратить на рекламу в месяц?",
+      hint: "Укажите сумму, которую готовы ежемесячно направлять на рекламу в Яндексе. Стоимость нашей работы рассчитаем отдельно.",
+      options: [ADS_AMOUNT, "Нужна ваша рекомендация"],
+    } : { title: "Бюджет", question: "Бюджет уже определён?", hint: "Если нет, оценим задачу и предложим варианты.", options: ["Да, укажу сумму", "Нужна ваша оценка"] },
   ];
 }
 
 export function needsQuizText(step: number, answer: QuizAnswer) {
   return step === 2 || answer.selected.includes("Другое") ||
     (step === 4 && answer.selected.includes(SPECIFIC_DATE)) ||
-    (step === 5 && answer.selected.includes("Да, укажу сумму"));
+    (step === 5 && (answer.selected.includes("Да, укажу сумму") || answer.selected.includes(ADS_AMOUNT)));
+}
+
+export function hasAdsSiteField(product: string | undefined, step: number, answer: QuizAnswer) {
+  return product === ADS_PRODUCT && step === 3 && answer.selected.includes(EXISTING_SITE);
+}
+
+/** Keep a public page address only. Query strings and fragments can contain private data. */
+function publicSite(raw: string) {
+  const value = raw.trim();
+  if (!value || value.length > 500 || /[\s\\]/.test(value)) return "";
+  try {
+    const url = new URL(/^https?:\/\//i.test(value) ? value : "https://" + value);
+    if (url.username || url.password || !url.hostname.includes(".") || url.hostname.includes("..")) return "";
+    return value.split(/[?#]/)[0];
+  } catch {
+    return "";
+  }
+}
+
+function adsBudget(raw: string) {
+  const amount = raw.trim().replace(/\s*₽$/, "");
+  if (!/^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(amount)) return "";
+  const rubles = Number(amount.replace(/\s/g, ""));
+  return Number.isSafeInteger(rubles) && rubles > 0 ? amount + " ₽ в месяц" : "";
 }
 
 /** A calendar day in the visitor's time zone, matching the value of an HTML date input. */
@@ -257,6 +304,9 @@ export function canAdvanceQuiz(step: number, answers: QuizAnswer[]) {
   if (!question.textOnly && (!answer.selected.length || answer.selected.some((value) => !question.options.includes(value)))) return false;
   if (!question.multiple && answer.selected.length > 1) return false;
   if (question.multiple && answer.selected.some((value) => NOTHING_YET.includes(value)) && answer.selected.length > 1) return false;
+  const product = answers[0]?.selected[0];
+  if (hasAdsSiteField(product, step, answer)) return !answer.text.trim() || !!publicSite(answer.text);
+  if (product === ADS_PRODUCT && step === 5 && needsQuizText(step, answer)) return !!adsBudget(answer.text);
   if (step === 4 && needsQuizText(step, answer)) {
     const day = answer.text;
     return /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= localQuizDate() &&
@@ -271,7 +321,8 @@ export function updateQuizAnswer(answers: QuizAnswer[], step: number, answer: Qu
   if (step === 0 && answers[0]?.selected[0] !== answer.selected[0]) {
     // Keep only choices the new service also offers, including the requested launch window.
     const questions = getQuizQuestions(next);
-    for (const index of [1, 4]) {
+    // A monthly ad spend and a one-off project estimate are different amounts.
+    for (const index of [1, 4, 5]) {
       const previous = next[index];
       if (previous && !previous.selected.every((value) => questions[index]?.options.includes(value))) {
         next[index] = { selected: [], text: "" };
@@ -279,7 +330,7 @@ export function updateQuizAnswer(answers: QuizAnswer[], step: number, answer: Qu
     }
     const materials = next[3];
     const offered = questions[3]?.options ?? [];
-    if (materials) next[3] = { ...materials, selected: materials.selected.filter((value) => offered.includes(value)) };
+    if (materials) next[3] = { selected: materials.selected.filter((value) => offered.includes(value)), text: "" };
   }
   return next;
 }
@@ -312,8 +363,9 @@ export function quizProgress(step: number, preset: boolean) {
 export function selectQuizOption(answer: QuizAnswer, option: string, multiple: boolean) {
   if (!multiple) return answer.selected[0] === option ? answer : { selected: [option], text: "" };
   if (NOTHING_YET.includes(option)) return { selected: answer.selected.includes(option) ? [] : [option], text: "" };
-  const selected = answer.selected.filter((value) => !NOTHING_YET.includes(value));
-  return { selected: selected.includes(option) ? selected.filter((value) => value !== option) : [...selected, option], text: "" };
+  const others = answer.selected.filter((value) => !NOTHING_YET.includes(value));
+  const selected = others.includes(option) ? others.filter((value) => value !== option) : [...others, option];
+  return { selected, text: selected.includes(EXISTING_SITE) ? answer.text : "" };
 }
 
 export function isQuizComplete(answers: QuizAnswer[]) {
@@ -321,10 +373,16 @@ export function isQuizComplete(answers: QuizAnswer[]) {
 }
 
 export function quizSummary(answers: QuizAnswer[]) {
+  const product = answers[0]?.selected[0];
   return getQuizQuestions(answers).map((question, step) => {
     const answer = answers[step];
     const parts = [...(answer?.selected ?? [])];
-    if (answer && needsQuizText(step, answer) && answer.text.trim()) {
+    if (answer && hasAdsSiteField(product, step, answer)) {
+      const site = publicSite(answer.text);
+      if (site) parts.push(site);
+    } else if (product === ADS_PRODUCT && step === 5 && answer?.selected.includes(ADS_AMOUNT)) {
+      parts[0] = adsBudget(answer.text);
+    } else if (answer && needsQuizText(step, answer) && answer.text.trim()) {
       parts.push(step === 4 ? answer.text.split("-").reverse().join(".") : answer.text.trim());
     }
     return { title: question.title, value: parts.join(" · ") || "Не указано" };

@@ -11,6 +11,7 @@ import { BriefContactForm } from "./BriefContactForm";
 import { EMPTY_BRIEF_CONTACT } from "./brief-contact-model";
 import { useBriefViewport } from "./use-brief-viewport";
 import {
+  ADS_PRODUCT, ADS_SUBMIT, hasAdsSiteField,
   CORPORATE_PRODUCT, CORPORATE_SUBMIT, CRM_PRODUCT, CRM_SUBMIT, LANDING_PRODUCT, LANDING_SUBMIT, MOBILE_APP_PRODUCT,
   SHOP_PRODUCT, SHOP_SUBMIT, WEBAPP_PRODUCT, QUIZ_STEP_COUNT, canAdvanceQuiz,
   createQuizBrief, getQuizQuestions, isQuizComplete, localQuizDate,
@@ -33,6 +34,7 @@ type Props = {
 };
 
 const draftSubmitLabels = new Map([
+  [ADS_PRODUCT, ADS_SUBMIT],
   [CORPORATE_PRODUCT, CORPORATE_SUBMIT],
   [CRM_PRODUCT, CRM_SUBMIT],
   [SHOP_PRODUCT, SHOP_SUBMIT],
@@ -100,6 +102,14 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
   const crm = product === CRM_PRODUCT;
   const corporate = product === CORPORATE_PRODUCT;
   const landing = product === LANDING_PRODUCT;
+  const ads = product === ADS_PRODUCT;
+  const adsSite = hasAdsSiteField(product, step, answer);
+  const adsBudget = ads && step === 5 && needsQuizText(step, answer);
+  const fieldError = answer.text.trim() && !canAdvanceQuiz(step, answers)
+    ? adsSite ? "Проверьте адрес сайта. Например, example.ru."
+      : adsBudget ? "Введите положительную сумму в целых рублях. Например, 30 000."
+      : step === 4 ? "Выберите сегодняшнюю или более позднюю дату." : ""
+    : "";
   const owner = product && remembersContacts(product) ? product : null;
   const compact = webApp || !!owner;
   const questionLayout = step === firstStep && !showNext ? "auto" : "step";
@@ -149,7 +159,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
       heading.current?.closest(".pb-quiz-content")?.scrollTo({ top: 0 });
-      if (next === 1 || next === 4 || next === 5) revealExtraField();
+      if (next === 1 || next === 4 || next === 5 || (ads && next === 3)) revealExtraField();
     });
   }
   function changeAnswer(next: QuizAnswer) {
@@ -175,6 +185,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
         ref={dialog}
         data-app-brief={mobileAppQuestion ? questionLayout : undefined}
         data-landing-brief={landing ? "" : undefined}
+        data-ads-brief={ads ? "" : undefined}
         data-web-brief={compact ? (done ? "contacts" : questionLayout) : undefined}
         className={`pb-brief-dialog pb-quiz-dialog gap-0 overflow-visible border-border bg-background p-0 text-foreground${done ? " pb-brief-complete" : ""}`}
         closeLabel="Закрыть бриф"
@@ -242,7 +253,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
                             changeAnswer(next);
                             if (!needsQuizNext(question, step, next)) {
                               advanceTimer.current = window.setTimeout(() => moveTo(step + 1), 180);
-                            } else if (needsQuizText(step, next)) {
+                            } else if (needsQuizText(step, next) || (!adsSite && hasAdsSiteField(product, step, next))) {
                               requestAnimationFrame(revealExtraField);
                             }
                           }}>
@@ -253,22 +264,28 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
                       })}
                     </div>
                   )}
-                  {needsQuizText(step, answer) && (
+                  {(needsQuizText(step, answer) || adsSite) && (
                     <label className="mt-5 block text-sm font-medium">
-                      {step === 2 ? (shop ? "Товары и количество" : "О вашем бизнесе")
+                      {adsSite ? "Ссылка на сайт (необязательно)" : adsBudget ? "Рекламный бюджет в месяц, ₽"
+                        : step === 2 ? (ads ? "Что и где рекламируем" : shop ? "Товары и количество" : "О вашем бизнесе")
                         : step === 4 ? "Дата запуска" : step === 5 ? "Ориентир по бюджету" : "Ваша задача"}
                       <Input
                         className="mt-2 h-12 rounded-lg bg-background text-base"
                         {...(step === 4 ? { type: "date", min: localQuizDate(), required: true } : { maxLength: 500 })}
+                        inputMode={adsBudget ? "numeric" : adsSite ? "url" : undefined}
+                        autoCapitalize={adsSite ? "none" : undefined}
+                        aria-invalid={fieldError ? true : undefined}
+                        aria-describedby={fieldError ? "brief-quiz-error" : undefined}
                         value={answer.text}
                         onChange={(event) => changeAnswer({ ...answer, text: event.target.value })}
-                        placeholder={step === 4 ? undefined : step === 2
+                        placeholder={adsSite ? "example.ru" : adsBudget ? "30 000" : ads && step === 2 ? "Услуги и города"
+                          : step === 4 ? undefined : step === 2
                           ? (landing || corporate ? "Что предлагаете и кому" : crm ? "Как всё устроено сейчас" : shop ? "Мебель, около 300 товаров" : webApp ? "Сдаём фотостудии в аренду" : "Например: продаём мебель")
                           : step === 5 ? (landing || corporate ? "Ваш бюджет в рублях" : "Например: 150 000 ₽") : "Коротко опишите задачу"}
                       />
-                      {step === 4 && answer.text && !canAdvanceQuiz(step, answers) && (
-                        <span role="alert" className="mt-2 block text-sm text-destructive">
-                          Выберите сегодняшнюю или более позднюю дату.
+                      {fieldError && (
+                        <span id="brief-quiz-error" role="alert" className="mt-2 block text-sm text-destructive">
+                          {fieldError}
                         </span>
                       )}
                     </label>

@@ -154,13 +154,18 @@ describe("brief opened from a service page", () => {
     let answers = openQuizWith(empty, briefPreset("/uslugi/kontekstnaya-reklama")).answers;
     answers = updateQuizAnswer(answers, 1, { selected: ["Запустить рекламу с нуля"], text: "" });
     answers = updateQuizAnswer(answers, 2, { selected: [], text: "Доставка цветов" });
-    answers = updateQuizAnswer(answers, 3, { selected: ["Рекламный кабинет", "Действующий сайт"], text: "" });
+    answers = updateQuizAnswer(answers, 3, { selected: ["Кабинет Яндекс Директа", "Действующий сайт"], text: "цветы.рф" });
     answers = updateQuizAnswer(answers, 4, { selected: ["Как можно скорее"], text: "" });
-    answers = updateQuizAnswer(answers, 5, { selected: ["Нужна ваша оценка"], text: "" });
+    answers = updateQuizAnswer(answers, 5, { selected: ["Нужна ваша рекомендация"], text: "" });
     expect(isQuizComplete(answers)).toBe(true);
     expect(createQuizBrief(answers)).toContain("Продукт: Контекстная реклама");
+    expect(createQuizBrief(answers)).toContain("Бюджет: Нужна ваша рекомендация");
+    expect(createQuizBrief(answers)).toContain("цветы.рф");
     const changed = updateQuizAnswer(answers, 0, { selected: ["Сайт"], text: "" });
     expect(changed[3]?.selected).toEqual(["Действующий сайт"]);
+    expect(changed[3]?.text).toBe("");
+    expect(changed[5]?.selected).toEqual([]);
+    expect(createQuizBrief(changed)).not.toContain("цветы.рф");
     expect(getQuizQuestions(changed)[0]?.options).toContain(ADS_PRODUCT);
   });
   it("offers advertising in the general brief with its own tasks and materials", () => {
@@ -169,8 +174,44 @@ describe("brief opened from a service page", () => {
     const questions = getQuizQuestions(answers);
     expect(questions[0]?.options.filter((option) => option === ADS_PRODUCT)).toHaveLength(1);
     expect(questions[0]?.options.at(-1)).toBe("Пока не знаю");
-    expect(questions[1]?.options).toContain("Запустить рекламу с нуля");
-    expect(questions[3]?.options).toEqual(["Действующий сайт", "Рекламный кабинет", "Яндекс Метрика", "Начинаем с нуля"]);
+    expect(questions[1]?.options).toEqual(["Запустить рекламу с нуля", "Улучшить действующие кампании", "Снизить стоимость обращения", "Разобраться, почему нет заявок", "Другое"]);
+    expect(questions[3]?.options).toEqual(["Действующий сайт", "Кабинет Яндекс Директа", "Яндекс Метрика", "Настроенные цели", "CRM", "Начинаем с нуля"]);
+  });
+  it("only keeps the optional public site address while its checkbox is on", () => {
+    const ads = updateQuizAnswer([], 0, { selected: [ADS_PRODUCT], text: "" });
+    const site = (text: string) => updateQuizAnswer(ads, 3, { selected: ["Действующий сайт"], text });
+    for (const address of ["", "example.ru", "http://пример.рф/цены", "https://example.ru/path#section"]) {
+      expect(canAdvanceQuiz(3, site(address))).toBe(true);
+    }
+    for (const address of ["???", "нет сайта", "ftp://example.ru", "javascript:void(0)", "https://name@example.ru", "https://"]) {
+      expect(canAdvanceQuiz(3, site(address))).toBe(false);
+      expect(createQuizBrief(site(address))).not.toContain(address);
+    }
+    const address = "https://example.ru/path?utm_source=test#section";
+    const withMetric = selectQuizOption(site(address)[3]!, "Яндекс Метрика", true);
+    expect(withMetric.text).toBe(address);
+    const brief = createQuizBrief(updateQuizAnswer(ads, 3, withMetric));
+    expect(brief).toContain("Материалы: Действующий сайт · Яндекс Метрика · https://example.ru/path");
+    expect(brief).not.toContain("utm_source");
+    expect(brief).not.toContain("#section");
+    expect(selectQuizOption(withMetric, "Действующий сайт", true).text).toBe("");
+    expect(selectQuizOption(withMetric, "Начинаем с нуля", true)).toEqual({ selected: ["Начинаем с нуля"], text: "" });
+  });
+  it("distinguishes monthly ad spend from project budgets and accepts only positive amounts", () => {
+    const ads = updateQuizAnswer(completed(), 0, { selected: [ADS_PRODUCT], text: "" });
+    expect(ads[5]?.selected).toEqual([]);
+    const budget = (text: string) => updateQuizAnswer(ads, 5, { selected: ["Укажу сумму"], text });
+    for (const raw of ["", "???", "0", "-100", "1e5", "00 ₽", "30 00", "30.59", "30 000 $"]) {
+      expect(canAdvanceQuiz(5, budget(raw))).toBe(false);
+    }
+    for (const raw of ["30000", "30 000 ₽", "25 000", "10 000₽"]) {
+      expect(canAdvanceQuiz(5, budget(raw))).toBe(true);
+    }
+    const answered = budget("30 000 ₽");
+    expect(createQuizBrief(answered)).toContain("Бюджет: 30 000 ₽ в месяц");
+    const site = updateQuizAnswer(answered, 0, { selected: ["Сайт"], text: "" });
+    expect(site[5]).toEqual({ selected: [], text: "" });
+    expect(createQuizBrief(site)).not.toContain("30 000");
   });
   it("keeps the answers another service still offers and clears only the rest", () => {
     let answers = updateQuizAnswer([], 0, { selected: ["Сайт"], text: "" });

@@ -8,6 +8,7 @@ import { APP_OFFER } from "./app-data";
 import { useOpenBrief } from "./brief-context";
 import { CORPORATE_OFFER } from "./corporate-data";
 import { CRM_OFFER } from "./crm-data";
+import { DIRECT_OFFER, DIRECT_TERM } from "./direct-offer";
 import { LANDING_OFFER } from "./landing-data";
 import { btn } from "./primitives";
 import { EXTRA_SERVICES, SERVICES } from "./service-data";
@@ -75,12 +76,12 @@ const offers = {
   ads: {
     label: "Настройка Яндекс Директа",
     short: "Яндекс Директ",
-    price: 20_000,
-    timing: "Срок согласуем после обсуждения задачи",
+    price: DIRECT_OFFER.priceFrom,
+    timing: DIRECT_TERM,
     delivery:
-      "Подберём запросы, подготовим объявления и настроим учёт обращений. Бюджет на показы оплачивается отдельно.",
+      `Запустим рекламу на поиске для одного направления в одном регионе. Первые ${DIRECT_OFFER.adjustmentDays} дней корректировок входят в цену. Рекламный бюджет отдельно.`,
     factor:
-      "У доставки обедов и обслуживания банкетов разные запросы. Посчитаем, сколько услуг и регионов нужно охватить. В цене указана настройка, показы оплачиваются отдельно.",
+      "Срок подготовки считаем после получения материалов и доступов. Время модерации Яндекса в него не входит. Другие регионы, РСЯ и товарную рекламу оценим отдельно.",
   },
 } as const;
 

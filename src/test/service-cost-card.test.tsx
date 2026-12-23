@@ -48,7 +48,7 @@ describe("service cost card on narrow phones", () => {
   };
 
   it("covers every page that shows the card", () => {
-    expect(cards.map((item) => item.name).sort()).toEqual(["uslugi.crm-sistema.tsx", "uslugi.internet-magazin.tsx", "uslugi.korporativny-sait.tsx", "uslugi.lending.tsx", "uslugi.mobilnoe-prilozhenie.tsx", "uslugi.veb-prilozheniya.tsx"]);
+    expect(cards.map((item) => item.name).sort()).toEqual(["uslugi.crm-sistema.tsx", "uslugi.internet-magazin.tsx", "uslugi.kontekstnaya-reklama.tsx", "uslugi.korporativny-sait.tsx", "uslugi.lending.tsx", "uslugi.mobilnoe-prilozhenie.tsx", "uslugi.veb-prilozheniya.tsx"]);
   });
   it.each(cards)("$name keeps the price on one line, scaled to the card, in cells that may shrink", ({ code }) => {
     const price = /<p className="([^"]*pb-cost-price[^"]*)"/.exec(code)?.[1] ?? "";
