@@ -1,13 +1,20 @@
-import { useState } from "react";
-import { pageUrl, shareImage, serviceLd, breadcrumbsLd } from "@/lib/seo";
+import { pageUrl, shareImage, faqLd, serviceLd, breadcrumbsLd } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Minus, Plus } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/pinkbyte/Hero";
 import { Contact, Footer } from "@/components/pinkbyte/Closing";
 import { Reveal, btn } from "@/components/pinkbyte/primitives";
 import { useOpenBrief } from "@/components/pinkbyte/brief-context";
-import { CORPORATE_OFFER, CORPORATE_INCLUDED, CORPORATE_FAQ } from "@/components/pinkbyte/corporate-data";
+import {
+  CORPORATE_OFFER,
+  CORPORATE_PRICE,
+  CORPORATE_TERM,
+  corporateAnswerText,
+  CORPORATE_STEPS,
+  CORPORATE_INCLUDED,
+  CORPORATE_FAQ,
+} from "@/components/pinkbyte/corporate-data";
 import devices from "@/assets/corporate-hero-devices.webp.asset.json";
 import project from "@/assets/corporate-conc-case.webp.asset.json";
 import pages from "@/assets/corporate-pages-panel-feathered.webp.asset.json";
@@ -18,22 +25,37 @@ import mDirections from "@/assets/corp-m-directions.webp.asset.json";
 import mForm from "@/assets/corp-m-form.webp.asset.json";
 import { pic, SIZES } from "@/lib/responsive";
 
-const PRICE = `От ${new Intl.NumberFormat("ru-RU").format(CORPORATE_OFFER.priceFrom)} ₽`;
-const TITLE = "Разработка корпоративного сайта от 40 000 ₽ · Pink Byte";
-const DESC = "Создаём корпоративные сайты на собственном коде: от 5 страниц, от 8 рабочих дней, от 40 000 ₽. Дизайн, панель управления, наполнение и формы обращений.";
-const EXTRAS = ["Передаём исходный код", "Обучаем работе с сайтом", "Месяц поддержки: исправление ошибок и небольшие правки"];
-const CASE_LABELS = [
-  { title: "Направления бизнеса", text: "Разные услуги, понятные разделы." },
-  { title: "Информация о компании", text: "Контекст для клиентов и партнёров." },
-  { title: "Формы обращений", text: "Запрос попадает к нужной команде." },
-];
-const CASE_TAGS = ["Дизайн", "Разработка", "Адаптивная версия"];
-const CASE_SCREENS = [
-  { img: mHero, width: 900, height: 537, alt: "Главный экран сайта Концентрации", title: "Главный экран", text: "Представление компании и её специализации." },
-  { img: mDirections, width: 900, height: 380, alt: "Раздел «Направления бизнеса» сайта Концентрации", title: "Направления бизнеса", text: "Отдельные разделы для каждого направления." },
-  { img: mForm, width: 900, height: 564, alt: "Форма обращения на сайте Концентрации", title: "Форма обращения", text: "Связь с компанией по нужному вопросу." },
-];
+import { CorporateProjects } from "@/components/pinkbyte/CorporateProjects";
+import { ServiceQuestions } from "@/components/pinkbyte/ServiceQuestions";
+import { useAnswerEntrance } from "@/components/pinkbyte/use-answer-entrance";
+import "@/components/pinkbyte/mobile-service.css";
+import "@/components/pinkbyte/corporate-service.css";
 
+const TITLE = `Разработка корпоративного сайта под ключ от ${CORPORATE_PRICE} | Pink Byte`;
+const DESC = `Создание корпоративных сайтов под ключ от ${CORPORATE_PRICE}. Пять страниц за ${CORPORATE_TERM} при готовых материалах. Индивидуальный дизайн, панель управления и формы заявок.`;
+const CASE_SCREENS = [
+  {
+    img: mHero,
+    height: 537,
+    alt: "Главный экран сайта «Концентрации»",
+    title: "Главная страница",
+    text: "Объясняет, чем занимается компания и с какими задачами к ней обращаются.",
+  },
+  {
+    img: mDirections,
+    height: 380,
+    alt: "Направления бизнеса «Концентрации»",
+    title: "Направления бизнеса",
+    text: "У каждого направления своя страница с описанием и подходящим действием.",
+  },
+  {
+    img: mForm,
+    height: 564,
+    alt: "Форма с выбором темы запроса",
+    title: "Обращения клиентов",
+    text: "Посетитель выбирает тему запроса, и компании проще передать его нужному специалисту.",
+  },
+] as const;
 export const Route = createFileRoute("/uslugi/korporativny-sait")({
   head: () => ({
     meta: [
@@ -48,143 +70,380 @@ export const Route = createFileRoute("/uslugi/korporativny-sait")({
     ],
     links: [{ rel: "canonical", href: pageUrl("/uslugi/korporativny-sait") }],
     scripts: [
-      serviceLd({ name: "Разработка корпоративных сайтов", description: DESC, path: "/uslugi/korporativny-sait" }),
+      serviceLd({
+        name: "Разработка корпоративных сайтов",
+        serviceType: "Создание корпоративных сайтов под ключ",
+        priceFrom: CORPORATE_OFFER.priceFrom,
+        description: DESC,
+        path: "/uslugi/korporativny-sait",
+      }),
+      faqLd(CORPORATE_FAQ.map(({ q, a }) => ({ q, a: corporateAnswerText(a) }))),
       breadcrumbsLd([["Корпоративный сайт", "/uslugi/korporativny-sait"]]),
     ],
   }),
   component: CorporatePage,
 });
 
-function CorporatePage() {
+function RequestButton({ children, accent = false }: { children: string; accent?: boolean }) {
   const openBrief = useOpenBrief();
-  const [open, setOpen] = useState<number | null>(0);
-  return <>
-    <div id="top" className="bg-background"><Header tone="light" /></div>
-    <main>
-      <section className="container-pb pt-8 md:pt-10" aria-labelledby="corporate-title">
-        <div className="grid gap-6 md:gap-8 lg:grid-cols-[1.55fr_1fr] lg:items-start">
-          <div>
-            <h1 id="corporate-title" className="pb-service-title font-display font-extrabold">
-              Разработка <span aria-hidden className="ml-2 inline-block h-[0.12em] w-[0.9em] translate-y-[0.05em] rounded-full bg-primary align-middle" /><br />корпоративных<span className="block pl-4">сайтов</span>
-            </h1>
-            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xl font-bold md:text-3xl">
-              <span>{PRICE}</span>
-              <span aria-hidden className="h-7 w-px bg-border" />
-              <span>{CORPORATE_OFFER.workingDaysFrom} рабочих дней</span>
-            </div>
-            <p className="mt-2 text-sm text-muted-foreground">При готовых текстах и фотографиях.</p>
-          </div>
-          <div className="lg:pt-2">
-            <p className="text-base leading-relaxed text-muted-foreground md:text-lg">Создаём сайты на собственном коде для компаний по всей России. Дизайн, разработка и запуск под задачи вашего бизнеса.</p>
-            <Button onClick={openBrief} className={`${btn.paper} border border-foreground/70 shadow-[0_14px_30px_-16px_color-mix(in_oklab,var(--ink)_55%,transparent)] mt-8 hidden h-auto max-w-full whitespace-normal px-10 py-4 text-base md:inline-flex`}>Получить расчёт сайта</Button>
-            <div className="mt-6 grid gap-3 md:hidden">
-              <Button onClick={openBrief} className="h-auto w-full whitespace-normal rounded-full bg-foreground px-6 py-4 text-base font-semibold text-background hover:bg-foreground/90">Получить расчёт сайта</Button>
-            </div>
-            <p className="mt-3 max-w-sm text-sm text-muted-foreground">Ответьте на несколько вопросов и оставьте контакты. Мы подготовим предложение.</p>
-          </div>
-        </div>
-        <figure className="mt-6 md:mt-8">
-          <img {...pic(devices.url, SIZES.bleed)} width={1446} height={1004} alt="Монитор и смартфон с сайтом архитектурного бюро ФОРМА" fetchPriority="high" decoding="async" className="pb-corporate-devices mx-auto h-auto w-full" />
-        </figure>
-      </section>
+  return (
+    <Button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={openBrief}
+      className={`${accent ? btn.lime : btn.paper} pb-corp-action ${accent ? "" : "pb-corp-outline"}`}
+    >
+      {children}
+    </Button>
+  );
+}
 
-      <section id="case" className="container-pb mt-8 scroll-mt-6 border-t border-border pt-8 md:mt-10" aria-labelledby="corporate-case-title">
-        <Reveal className="max-md:hidden">
-          <h2 id="corporate-case-title" className="font-display text-3xl font-extrabold leading-none md:text-6xl">Корпоративный сайт в деталях</h2>
-          <p className="mt-3 max-w-3xl text-lg text-muted-foreground">Разработали сайт „Концентрации“ под ключ: дизайн, адаптивную версию и функциональность</p>
-        </Reveal>
-        <img {...pic(project.url, "(min-width: 1280px) 1380px, 106vw")} width={1600} height={647} alt="Сайт Концентрации: главная страница, направления бизнеса и форма обращения" loading="lazy" decoding="async" className="mt-7 -ml-[7.5%] h-auto w-[115%] max-w-none max-md:hidden" />
-        <ul className="mt-4 grid gap-5 max-md:hidden md:-mt-2 md:grid-cols-[1.45fr_1fr_0.85fr]">
-          {CASE_LABELS.map((item) => <li key={item.title} className="lg:translate-x-20"><h3 className="text-base font-bold md:text-lg">{item.title}</h3><p className="mt-1 text-sm text-muted-foreground">{item.text}</p></li>)}
-        </ul>
-        <Button asChild className={`${btn.paper} border border-foreground/70 shadow-[0_14px_30px_-16px_color-mix(in_oklab,var(--ink)_55%,transparent)] mt-6 h-auto px-12 py-4 text-lg max-md:hidden`}>
-          <Link to="/portfolio/konczentracziya" preload="intent">Подробнее о проекте</Link>
+function CorporateHero() {
+  return (
+    <section aria-labelledby="corporate-title" className="container-pb pb-corp-hero pt-3 md:pt-10">
+      <div className="grid grid-cols-1 gap-4 md:gap-7 lg:grid-cols-[1.55fr_1fr] lg:items-start">
+        <div className="min-w-0">
+          <h1 id="corporate-title" className="pb-service-title font-display font-extrabold">
+            Разработка{" "}
+            <span
+              aria-hidden
+              className="inline-block h-[0.12em] w-[0.9em] translate-y-[0.05em] rounded-full bg-primary align-middle"
+            />
+            <br />
+            корпоративных <br />
+            сайтов
+          </h1>
+          <div className="pb-corp-rate mt-4 flex flex-wrap items-center gap-x-3.5 gap-y-1 font-bold md:mt-6 md:gap-x-5">
+            <span>От {CORPORATE_PRICE}</span>
+            <span aria-hidden className="h-5 w-px bg-border" />
+            <span>{CORPORATE_OFFER.pages} страниц</span>
+          </div>
+          <p className="mt-1.5 text-sm text-muted-foreground md:text-base">
+            {CORPORATE_TERM} при готовых текстах и&nbsp;фото
+          </p>
+        </div>
+        <div className="flex min-w-0 flex-col items-start lg:pt-2">
+          <p className="order-last mt-3 leading-relaxed text-muted-foreground md:order-none md:mt-0 md:mb-6 md:text-lg">
+            Клиент спрашивает, делали ли вы похожий проект. Отправьте ему ссылку на услугу с
+            примерами работ, условиями и формой заявки.
+          </p>
+          <RequestButton>Запросить расчёт сайта</RequestButton>
+          <p className="mt-2.5 max-w-sm text-sm text-muted-foreground">
+            Пока есть только идея? Поможем со структурой, текстами и фотографиями.
+          </p>
+          <a className="pb-corp-link mt-1" href="#corporate-price-title">
+            Что входит в стоимость <span aria-hidden>↓</span>
+          </a>
+        </div>
+      </div>
+      <figure className="mt-6 md:mt-8">
+        <img
+          {...pic(devices.url, SIZES.bleed)}
+          width={1446}
+          height={1004}
+          alt="Монитор и смартфон с сайтом архитектурного бюро ФОРМА"
+          fetchPriority="high"
+          decoding="async"
+          className="pb-corporate-devices mx-auto h-auto w-full"
+        />
+      </figure>
+    </section>
+  );
+}
+
+function CorporateCase() {
+  return (
+    <section
+      id="case"
+      className="container-pb mt-8 scroll-mt-6 border-t border-border pt-8 md:mt-10 md:pt-12"
+      aria-labelledby="corporate-case-title"
+    >
+      <Reveal className="pb-app-heading-row">
+        <div>
+          <p className="mb-3 text-sm font-medium">Корпоративный сайт «Концентрации»</p>
+          <h2 id="corporate-case-title" className="pb-app-heading">
+            Три направления бизнеса. Один сайт.
+          </h2>
+        </div>
+        <p>
+          «Концентрация» поставляет оборудование и реактивы для лабораторий, производит
+          фармацевтическое сырьё и развивает собственную фармкомпанию.
+        </p>
+      </Reveal>
+      <p className="mt-6 max-w-3xl text-lg md:text-xl">
+        Закупщику нужно получить коммерческое предложение. Потенциальному партнёру — узнать о
+        возможностях производства. Мы разделили эти задачи уже на главной странице.
+      </p>
+      <img
+        {...pic(project.url, "(min-width: 1280px) 1270px, 100vw")}
+        width={1600}
+        height={647}
+        alt="Сайт «Концентрации». Главная страница, направления бизнеса и форма обращения"
+        loading="lazy"
+        decoding="async"
+        className="pb-corp-wide-case mt-5 hidden h-auto max-w-none md:block"
+      />
+      <ul className="pb-corp-captions mt-6 grid gap-6 md:mt-0">
+        {CASE_SCREENS.map(({ img, height, alt, title, text }) => (
+          <li key={title} className="min-w-0">
+            <img
+              {...pic(img.url, SIZES.phone)}
+              width={900}
+              height={height}
+              loading="lazy"
+              decoding="async"
+              alt={alt}
+              className="mb-3 h-auto w-full md:hidden"
+            />
+            <h3 className="text-lg font-bold">{title}</h3>
+            <p className="mt-1 text-muted-foreground">{text}</p>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-6 flex flex-col items-center gap-2 md:flex-row md:gap-7">
+        <Button asChild className={`${btn.paper} pb-corp-action pb-corp-outline`}>
+          <Link to="/portfolio/konczentracziya" preload="intent">
+            Посмотреть проект
+          </Link>
         </Button>
-        <a href="https://conc.ru/" target="_blank" rel="noreferrer" className="ml-6 text-base font-semibold underline underline-offset-4 max-md:hidden">Перейти на сайт</a>
+        <a href="https://conc.ru/" target="_blank" rel="noreferrer" className="pb-corp-link">
+          Открыть сайт <ArrowUpRight aria-hidden size={18} />
+        </a>
+      </div>
+    </section>
+  );
+}
 
-        <div className="md:hidden">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Корпоративный сайт в деталях</p>
-          <h2 className="font-display mt-2 text-4xl font-extrabold leading-none">Концентрация</h2>
-          <p className="mt-2 text-base text-muted-foreground">Корпоративный сайт · conc.ru</p>
-          <p className="mt-2 text-base text-muted-foreground">Разработали дизайн, адаптивную версию и функциональность под ключ.</p>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {CASE_TAGS.map((tag) => <li key={tag} className="rounded-full bg-muted px-4 py-1.5 text-sm text-muted-foreground">{tag}</li>)}
+function CorporateScope() {
+  return (
+    <section className="container-pb pt-16 md:pt-24" aria-labelledby="corporate-included-title">
+      <div className="pb-app-heading-row">
+        <h2 id="corporate-included-title" className="pb-app-heading">
+          Что входит в разработку корпоративного сайта
+        </h2>
+        <p>
+          Разрабатываем на собственном коде. После запуска передаём исходники и показываем, как
+          управлять сайтом.
+        </p>
+      </div>
+      <div className="mt-6 grid grid-cols-1 gap-6 md:mt-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-10">
+        <ul className="order-2 lg:order-none">
+          {CORPORATE_INCLUDED.map(({ title, text }) => (
+            <li key={title} className="border-b border-border py-4 first:pt-0 last:border-0">
+              <h3 className="text-xl font-bold md:text-2xl">{title}</h3>
+              <p className="mt-1 leading-relaxed text-muted-foreground">{text}</p>
+            </li>
+          ))}
+        </ul>
+        <figure className="relative order-1 lg:order-none">
+          <img
+            {...pic(pages.url, SIZES.panel)}
+            width={835}
+            height={795}
+            loading="lazy"
+            decoding="async"
+            alt="Панель управления страницами сайта с редактором текста и изображений"
+            className="pb-shop-products-img h-auto w-full"
+          />
+        </figure>
+      </div>
+      <div className="mt-6 grid gap-3 border-t border-border pt-6 md:grid-cols-2 md:gap-10">
+        <h3 className="text-xl font-bold md:text-2xl">Подключение сервисов</h3>
+        <div className="leading-relaxed text-muted-foreground">
+          <p>
+            Можем связать сайт с CRM и другими сервисами компании. Состав и стоимость дополнительных
+            подключений согласуем до начала разработки.
+          </p>
+          <p className="mt-3">
+            Если клиентам нужно согласовывать документы и отслеживать заявки, отдельно разработаем{" "}
+            <Link to="/uslugi/veb-prilozheniya" preload="intent" className="pb-corp-inline">
+              веб-приложение с личным кабинетом
+            </Link>
+            .
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+function CorporateSteps() {
+  const first = useAnswerEntrance<HTMLParagraphElement>();
+  return (
+    <section className="container-pb pt-16 md:pt-24" aria-labelledby="corporate-steps-title">
+      <div className="grid gap-7 lg:grid-cols-[1fr_1.45fr] lg:gap-14">
+        <div>
+          <h2 id="corporate-steps-title" className="pb-app-heading">
+            Как проходит разработка корпоративного сайта
+          </h2>
+          <p className="mt-4 max-w-md leading-relaxed text-muted-foreground">
+            Для начала достаточно рассказать, чем занимается ваша компания и зачем ей сайт. Поможем
+            определить состав первой версии и подготовить всё необходимое для запуска.
+          </p>
+          <Link
+            preload="intent"
+            to="/blog/$slug"
+            params={{ slug: "struktura-korporativnogo-saita" }}
+            className="pb-corp-link mt-3"
+          >
+            Как продумать структуру корпоративного сайта <ArrowUpRight aria-hidden size={18} />
+          </Link>
+        </div>
+        <div className="pb-app-steps">
+          {CORPORATE_STEPS.map(([title, text], i) => (
+            <details key={title} open={i === 0}>
+              <summary>
+                <span className="pb-app-index" aria-hidden>
+                  0{i + 1}
+                </span>
+                {title}
+                <span aria-hidden className="pb-faq-icon">
+                  <Plus />
+                </span>
+              </summary>
+              <p ref={i === 0 ? first : undefined}>{text}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CorporatePrice() {
+  const mobile = pic(mobileCost.url, SIZES.phone);
+  return (
+    <section className="container-pb pt-12 md:pt-20" aria-labelledby="corporate-price-title">
+      <div className="pb-app-price relative isolate overflow-hidden rounded-[2rem] bg-ink text-ink-foreground">
+        <picture aria-hidden="true" className="pb-app-price-art">
+          <source
+            media="(max-width: 767px)"
+            srcSet={mobile.srcSet ?? mobile.src}
+            sizes={mobile.sizes}
+            width={760}
+            height={1710}
+          />
+          <img
+            {...pic(cost.url, SIZES.full)}
+            width={1800}
+            height={631}
+            loading="lazy"
+            decoding="async"
+            alt=""
+          />
+        </picture>
+        <div className="min-w-0 pb-app-price-lead">
+          <h2 id="corporate-price-title" className="pb-cost-title pb-app-heading">
+            Сколько стоит корпоративный сайт
+          </h2>
+          <p className="pb-cost-price font-display whitespace-nowrap font-extrabold tracking-[-0.045em] text-primary">
+            От {CORPORATE_PRICE}
+          </p>
+          <p className="pb-corp-term mt-3 font-bold">{CORPORATE_TERM}</p>
+          <p className="mt-3 max-w-sm leading-relaxed text-ink-muted">
+            За это время подготовим сайт к запуску, если вовремя получим готовые тексты, фотографии
+            и согласования.
+          </p>
+        </div>
+        <div className="min-w-0 pb-app-price-body">
+          <h3 className="text-xl font-bold md:text-2xl">Что входит в стоимость</h3>
+          <ul className="mt-4 grid gap-2.5">
+            {CORPORATE_INCLUDED.map(({ cost }) => (
+              <li key={cost} className="flex items-start gap-3">
+                <span
+                  aria-hidden
+                  className="mt-2 size-2 shrink-0 rounded-full bg-primary shadow-[0_0_10px_var(--lime)]"
+                />
+                {cost}
+              </li>
+            ))}
           </ul>
-          <div className="mt-6 grid gap-6">
-            {CASE_SCREENS.map((screen) => <figure key={screen.title}>
-              <img {...pic(screen.img.url, SIZES.phone)} width={screen.width} height={screen.height} alt={screen.alt} loading="lazy" decoding="async" className="h-auto w-full" />
-              <figcaption className="mt-3"><h3 className="text-lg font-bold">{screen.title}</h3><p className="mt-1 text-sm text-muted-foreground">{screen.text}</p></figcaption>
-            </figure>)}
-          </div>
-          <Button asChild className="mt-7 h-auto w-full rounded-full bg-foreground px-6 py-4 text-base font-semibold text-background hover:bg-foreground/90">
-            <Link to="/portfolio/konczentracziya" preload="intent">Подробнее о проекте</Link>
-          </Button>
-          <a href="https://conc.ru/" target="_blank" rel="noreferrer" className="mt-2 flex min-h-11 items-center justify-center text-base font-semibold underline underline-offset-4">Перейти на сайт</a>
+          <p className="mt-4 leading-relaxed text-ink-muted">
+            Передадим исходный код и покажем, как обновлять сайт. В первый месяц исправим ошибки и
+            внесём небольшие правки.
+          </p>
+          <h3 className="mt-6 text-xl font-bold md:text-2xl">Что согласуем отдельно</h3>
+          <p className="mt-3 leading-relaxed text-ink-muted">
+            Дополнительные страницы, подготовку текстов и фотографий, сложные интеграции и
+            продвижение. Домен и хостинг оплачиваются отдельно.
+          </p>
         </div>
-      </section>
-
-      <section className="container-pb pt-16 md:pt-24" aria-labelledby="corporate-included-title">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:gap-8">
-          <h2 id="corporate-included-title" className="font-display text-3xl font-extrabold leading-[1.02] md:text-5xl lg:text-6xl">Что входит в разработку<br className="hidden md:block" /> корпоративного сайта</h2>
-          <p className="shrink-0 text-sm text-muted-foreground md:pt-3 md:text-right">Собственный код.<br />Без конструкторов.</p>
-        </div>
-        <div className="mt-6 grid gap-6 md:mt-8 md:gap-8 lg:grid-cols-[0.62fr_1.38fr] lg:items-stretch">
-          <ul className="order-2 lg:order-none">
-            {CORPORATE_INCLUDED.map((item) => <li key={item.title} className="border-b border-border py-4 first:pt-0 last:border-0 md:py-5"><h3 className="text-lg font-bold md:text-2xl">{item.title}</h3><p className="mt-1 max-w-md text-sm text-muted-foreground md:text-base">{item.text}</p></li>)}
-          </ul>
-          <figure className="relative order-1 flex flex-col lg:order-none lg:min-h-[42rem]">
-            <img {...pic(pages.url, SIZES.panel)} width={835} height={795} loading="lazy" decoding="async" alt="Объёмная панель управления страницами сайта с редактором текста и изображений" className="pb-shop-products-img h-auto w-full" />
-          </figure>
-        </div>
-        <p className="mt-6 max-w-2xl text-base text-muted-foreground">Если клиентам нужно согласовывать документы и отслеживать заявки, отдельно разработаем <Link to="/uslugi/veb-prilozheniya" preload="intent" className="font-semibold text-foreground underline underline-offset-4">веб-приложение с личным кабинетом</Link>.</p>
-      </section>
-
-      <section className="container-pb pt-12 md:pt-16" aria-labelledby="corporate-price-title">
-        <div className="relative overflow-hidden rounded-[2rem] bg-ink text-ink-foreground">
-          <img {...pic(mobileCost.url, SIZES.phone)} width={760} height={1710} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full md:hidden" />
-          <img {...pic(cost.url, SIZES.full)} width={1800} height={631} loading="lazy" decoding="async" alt="" aria-hidden className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-right md:block" />
-          <div className="relative grid gap-8 p-6 md:gap-10 md:p-12 lg:grid-cols-[1fr_1.5fr] lg:pr-[16%]">
-            <div className="min-w-0">
-              <h2 id="corporate-price-title" className="font-display pb-cost-title pr-16 text-[2.1rem] font-extrabold leading-[0.95] md:pr-0 md:text-6xl">Сколько стоит разработка</h2>
-              <p className="font-display mt-4 pb-cost-price whitespace-nowrap text-5xl font-extrabold text-primary md:text-7xl">{PRICE}</p>
-              <p className="mt-2 text-2xl font-bold md:text-3xl">{CORPORATE_OFFER.workingDaysFrom} рабочих дней</p>
-              <p className="mt-2 text-sm text-ink-muted">При готовых текстах и фотографиях.</p>
-              <Button onClick={openBrief} className={`${btn.lime} mt-7 h-auto px-10 py-4 max-md:hidden`}>Получить расчёт</Button>
-            </div>
-            <div className="min-w-0 self-center">
-              <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-                {CORPORATE_INCLUDED.map((item) => <li key={item.title} className="flex items-start gap-3 text-sm md:text-base"><span aria-hidden className="mt-1.5 size-2.5 shrink-0 rounded-full bg-primary shadow-[0_0_10px_var(--lime)]" />{item.title}</li>)}
-              </ul>
-              <ul className="mt-8 grid gap-4 border-t border-ink-border pt-6 sm:grid-cols-3">
-                {EXTRAS.map((item) => <li key={item} className="flex items-start gap-3 text-sm md:text-base"><span aria-hidden className="mt-1.5 size-2.5 shrink-0 rounded-full bg-primary shadow-[0_0_10px_var(--lime)]" />{item}</li>)}
-              </ul>
-              <p className="mt-6 text-sm text-ink-muted">Итоговую стоимость рассчитаем под ваш проект.<br />Домен и хостинг оплачиваются отдельно.</p>
-            </div>
-          </div>
-          <div className="relative flex justify-center px-6 pb-8 md:hidden">
-            <Button onClick={openBrief} className={`${btn.lime} h-auto rounded-full px-10 py-4 text-base`}>Получить расчёт</Button>
-          </div>
-        </div>
-      </section>
-
-      <section className="container-pb pb-12 pt-16 md:pb-16 md:pt-20" aria-labelledby="corporate-faq-title">
-        <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
-          <h2 id="corporate-faq-title" className="font-display text-4xl font-extrabold leading-none md:text-6xl">Перед началом работы</h2>
-          <div className="grid gap-3">
-            {CORPORATE_FAQ.map((item, index) => {
-              const on = open === index;
-              return <div key={item.q} className="rounded-2xl border border-border bg-background">
-                <h3><Button variant="ghost" onClick={() => setOpen(on ? null : index)} aria-expanded={on} aria-controls={`corporate-answer-${index}`} className="h-auto w-full justify-start gap-4 whitespace-normal px-5 py-4 text-left text-base font-medium hover:bg-transparent">
-                  <span aria-hidden className={`grid size-8 shrink-0 place-items-center rounded-full transition-colors duration-300 ${on ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>{on ? <Minus className="size-4" /> : <Plus className="size-4" />}</span><span>{item.q}</span>
-                </Button></h3>
-                <div id={`corporate-answer-${index}`} aria-hidden={!on} data-open={on} className="pb-faq-reveal"><div className="pb-faq-answer-clip"><div className="pl-[4.25rem] pr-5"><p className="pb-faq-answer">{item.a}</p></div></div></div>
-              </div>;
+        <RequestButton accent>Запросить расчёт сайта</RequestButton>
+      </div>
+    </section>
+  );
+}
+function CorporateQuestions() {
+  const openBrief = useOpenBrief();
+  return (
+    <ServiceQuestions
+      headingId="corporate-faq-title"
+      prefix="corporate"
+      title="Вопросы о разработке корпоративного сайта"
+      items={CORPORATE_FAQ.map(({ q, a }) => ({
+        q,
+        answer: (
+          <p>
+            {a.map((part) => {
+              if (typeof part === "string") return part;
+              if ("brief" in part)
+                return (
+                  <button
+                    className="pb-faq-brief"
+                    aria-haspopup="dialog"
+                    key={part.text}
+                    type="button"
+                    onClick={openBrief}
+                  >
+                    {part.text}
+                  </button>
+                );
+              if ("to" in part)
+                return (
+                  <Link className="pb-corp-inline" preload="intent" key={part.text} to={part.to}>
+                    {part.text}
+                  </Link>
+                );
+              return (
+                <Link
+                  className="pb-corp-inline"
+                  key={part.text}
+                  preload="intent"
+                  to="/blog/$slug"
+                  params={{ slug: part.slug }}
+                >
+                  {part.text}
+                </Link>
+              );
             })}
-          </div>
-        </div>
-      </section>
-      <Contact title="Обсудим сайт вашей компании" text="Расскажите о бизнесе и задачах. Подготовим предложение по разработке." />
-    </main>
-    <Footer />
-  </>;
+          </p>
+        ),
+      }))}
+    />
+  );
+}
+
+function CorporatePage() {
+  return (
+    <>
+      <div id="top" className="bg-background">
+        <Header tone="light" />
+      </div>
+      <main className="pb-mobile-service pb-corp-service">
+        <CorporateHero />
+        <CorporateCase />
+        <CorporateProjects />
+        <CorporateScope />
+        <CorporateSteps />
+        <CorporatePrice />
+        <CorporateQuestions />
+        <Contact
+          fitTitle
+          title="С чего начать, если нужен сайт?"
+          text="Начните с рассказа о своей компании. Что вы делаете, кто ваши клиенты и о чём они чаще всего спрашивают. Мы поможем собрать из этого структуру будущего сайта."
+          buttonLabel="Обсудить сайт"
+        />
+      </main>
+      <Footer />
+    </>
+  );
 }

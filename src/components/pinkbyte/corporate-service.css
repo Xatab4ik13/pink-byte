@@ -1,0 +1,134 @@
+.pb-corp-service .pb-corp-action {
+  height: auto;
+  font-size: 1rem;
+  padding: 1rem 1.6rem;
+  line-height: 1.3;
+  max-width: 100%;
+  white-space: normal;
+  justify-self: start;
+  align-self: start;
+}
+.pb-corp-service .pb-corp-outline {
+  border: 1px solid var(--foreground);
+  box-shadow: 0 14px 30px -16px color-mix(in oklab, var(--ink) 55%, transparent);
+}
+.pb-corp-rate {
+  font-size: clamp(1.35rem, 2.3vw, 1.875rem);
+}
+.pb-corp-link,
+.pb-corp-inline {
+  color: var(--foreground);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+.pb-corp-link {
+  display: inline-flex;
+  min-height: 44px;
+  gap: 0.4rem;
+  align-items: center;
+  max-width: 100%;
+}
+.pb-corp-link svg {
+  flex-shrink: 0;
+}
+
+.pb-corp-hero h1 {
+  font-size: clamp(3rem, 6.12vw, 5rem);
+  letter-spacing: -0.03em;
+  line-height: 1.01;
+}
+.pb-corp-wide-case {
+  width: 106%;
+  margin-left: -3%;
+}
+.pb-corp-captions {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 768px) {
+  .pb-corp-captions {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 0.9fr);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pb-corp-service .pb-app-steps details[open] p:not([data-wait-for-view]) {
+    animation: pb-faq-message 760ms cubic-bezier(0.34, 1.4, 0.5, 1) both;
+  }
+}
+.pb-corp-service .pb-app-price .pb-cost-title.pb-app-heading {
+  font-size: min(11.9cqi, 2.95rem);
+  text-wrap: pretty;
+}
+.pb-corp-service .pb-app-price .pb-cost-price {
+  font-size: min(15.6cqi, 3.75rem);
+}
+.pb-corp-term {
+  font-size: min(7.6cqi, 1.7rem);
+  line-height: 1.16;
+}
+@media (max-width: 767px) {
+  #top:has(+ .pb-corp-service) > header > div:first-child {
+    padding-block: 0.8rem;
+  }
+  .pb-corp-hero h1 {
+    font-size: clamp(1.68rem, 10.1vw, 2.94rem);
+  }
+  .pb-corp-hero p {
+    text-wrap: pretty;
+  }
+  .pb-corp-rate {
+    font-size: clamp(18px, 5.4vw, 24px);
+  }
+  .pb-corp-service .pb-corp-action {
+    width: 100%;
+    padding: 0.92rem 0.6rem;
+  }
+  .pb-corp-service .pb-corp-outline {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .pb-mobile-service.pb-corp-service .pb-app-heading:not(.pb-cost-title) {
+    font-size: clamp(1.5rem, 7.5vw, 2.1rem);
+  }
+  .pb-corp-service .pb-app-steps summary {
+    font-size: clamp(1rem, 4.8vw, 1.15rem);
+    overflow-wrap: anywhere;
+  }
+  .pb-corp-service .pb-app-price-art {
+    width: 100%;
+    inset: 0 0 auto;
+    height: 14rem;
+    mask-image:
+      linear-gradient(to left, black 3%, transparent 24%),
+      linear-gradient(to top, transparent, black 28%);
+    mask-composite: intersect;
+  }
+  .pb-corp-service .pb-app-price .pb-cost-title.pb-app-heading {
+    max-width: 83%;
+    font-size: min(9.5cqi, 2.25rem);
+  }
+  .pb-corp-service .pb-app-price .pb-cost-price {
+    font-size: min(13.4cqi, 3.1rem);
+    margin-top: 1.1rem;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pb-corp-service .pb-app-price {
+    padding-right: 26%;
+  }
+}
+@media (min-width: 1024px) {
+  .pb-corp-service .pb-app-price {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.23fr);
+    grid-template-rows: auto 1fr;
+    gap: 1.7rem min(4vw, 3.625rem);
+    padding-right: 17%;
+  }
+  .pb-corp-service .pb-app-price-art {
+    mask-image: linear-gradient(90deg, transparent 74%, #0001 83%, black 95%);
+  }
+  .pb-corp-service .pb-app-price-body {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+}

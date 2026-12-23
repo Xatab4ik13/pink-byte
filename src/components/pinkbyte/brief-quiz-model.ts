@@ -19,9 +19,11 @@ export const WEBAPP_PRODUCT = "Веб-приложение";
 export const MOBILE_APP_PRODUCT = "Приложение";
 export const CRM_PRODUCT = "CRM";
 export const CRM_SUBMIT = "Запросить расчёт CRM";
+export const CORPORATE_PRODUCT = "Сайт";
+export const CORPORATE_SUBMIT = "Запросить расчёт сайта";
 export const SHOP_PRODUCT = "Интернет-магазин";
 export const SHOP_SUBMIT = "Получить расчёт интернет-магазина";
-const PRODUCTS = [LANDING_PRODUCT, "Сайт", SHOP_PRODUCT, WEBAPP_PRODUCT, MOBILE_APP_PRODUCT, CRM_PRODUCT, ADS_PRODUCT, "Пока не знаю"];
+const PRODUCTS = [LANDING_PRODUCT, CORPORATE_PRODUCT, SHOP_PRODUCT, WEBAPP_PRODUCT, MOBILE_APP_PRODUCT, CRM_PRODUCT, ADS_PRODUCT, "Пока не знаю"];
 const MATERIALS = ["Действующий сайт", "Логотип и стиль", "Тексты и фото", "ТЗ", "Начинаем с нуля"];
 const LANDING_MATERIALS = ["Логотип и фирменный стиль", "Тексты", "Фотографии и видео", "Готовый дизайн", "Примеры понравившихся сайтов", "Начинаем с нуля"];
 const WEBAPP_MATERIALS = [
@@ -48,6 +50,17 @@ const ADS_MATERIALS = ["Действующий сайт", "Рекламный к
 
 const PRODUCT_MATERIALS: Record<string, string[]> = {
   [LANDING_PRODUCT]: LANDING_MATERIALS,
+  [CORPORATE_PRODUCT]: [
+    "Действующий сайт",
+    "Логотип и фирменный стиль",
+    "Описания услуг",
+    "Тексты",
+    "Фотографии",
+    "Каталог продукции",
+    "Примеры выполненных работ",
+    "Техническое задание",
+    "Нужна помощь с подготовкой",
+  ],
   [CRM_PRODUCT]: [
     "Excel или Google Таблицы",
     "Битрикс24",
@@ -79,7 +92,7 @@ export type BriefPreset = { product: string; label: string; submit?: string };
 /** Service pages open the brief with their product already chosen; label completes «Вы выбрали …». */
 const PRESETS: Record<string, BriefPreset> = {
   "/uslugi/lending": { product: LANDING_PRODUCT, label: "лендинг" },
-  "/uslugi/korporativny-sait": { product: "Сайт", label: "корпоративный сайт" },
+  "/uslugi/korporativny-sait": { product: CORPORATE_PRODUCT, label: "корпоративный сайт", submit: CORPORATE_SUBMIT },
   "/uslugi/internet-magazin": { product: SHOP_PRODUCT, label: "интернет-магазин", submit: SHOP_SUBMIT },
   "/uslugi/veb-prilozheniya": { product: WEBAPP_PRODUCT, label: "веб-приложение", submit: "Получить расчёт веб-приложения" },
   "/uslugi/crm-sistema": { product: CRM_PRODUCT, label: "CRM-систему", submit: CRM_SUBMIT },
@@ -104,7 +117,15 @@ const TASKS: Record<string, string[]> = {
     "Другое",
   ],
   [ADS_PRODUCT]: ["Запустить рекламу с нуля", "Улучшить действующую рекламу", "Снизить стоимость обращения", "Другое"],
-  Сайт: ["Получать заявки", "Презентовать компанию", "Продавать онлайн", "Другое"],
+  [CORPORATE_PRODUCT]: [
+    "Получать заявки на услуги",
+    "Показывать продукцию и принимать запросы цен",
+    "Представить компанию партнёрам",
+    "Показывать выполненные проекты",
+    "Обновить существующий сайт",
+    "Пока не знаю",
+    "Другое",
+  ],
   [SHOP_PRODUCT]: [
     "Запустить интернет-магазин",
     "Обновить действующий магазин",
@@ -132,15 +153,25 @@ export function getQuizQuestions(answers: QuizAnswer[]): QuizQuestion[] {
   const webApp = product === WEBAPP_PRODUCT;
   const shop = product === SHOP_PRODUCT;
   const crm = product === CRM_PRODUCT;
+  const corporate = product === CORPORATE_PRODUCT;
   return [
     { title: "Продукт", question: "Что хотите сделать?", hint: "Если пока не определились, поможем выбрать формат.", options: PRODUCTS },
     {
       title: "Задача",
-      question: crm ? "Что хотите наладить в первую очередь?" : shop ? "Что хотите сделать?" : webApp ? "Что хотите разработать?" : "Какая основная задача?",
-      hint: crm || webApp || shop ? "Выберите один вариант." : "Выберите то, что важнее всего для вашего проекта.",
+      question: corporate ? "Для чего вам нужен сайт компании?"
+        : crm ? "Что хотите наладить в первую очередь?"
+        : shop ? "Что хотите сделать?"
+        : webApp ? "Что хотите разработать?"
+        : "Какая основная задача?",
+      hint: corporate || crm || webApp || shop ? "Выберите один вариант." : "Выберите то, что важнее всего для вашего проекта.",
       options: TASKS[product] ?? ["Получать заявки", "Продавать онлайн", "Презентовать компанию", "Автоматизировать работу", "Другое"],
     },
-    crm ? {
+    corporate ? {
+      title: "Бизнес",
+      question: "Чем занимается компания и кто ваши клиенты?",
+      hint: "Например, производим мебель на заказ. Работаем с частными покупателями и дизайнерами. Хотим показывать готовые проекты с ценами.",
+      options: [], textOnly: true,
+    } : crm ? {
       title: "Бизнес",
       question: "Как вы сейчас работаете с клиентами и заказами?",
       hint: "Расскажите, чем занимаетесь, сколько человек участвует в работе и что хотелось бы упростить.",
@@ -157,10 +188,20 @@ export function getQuizQuestions(answers: QuizAnswer[]): QuizQuestion[] {
     },
     {
       title: "Материалы",
-      question: crm ? "Где сейчас ведёте клиентов и заказы?" : webApp || shop ? "Что у вас уже есть?" : "Что уже есть?",
+      question: corporate ? "Какие материалы уже есть?"
+        : crm ? "Где сейчас ведёте клиентов и заказы?"
+        : webApp || shop ? "Что у вас уже есть?"
+        : "Что уже есть?",
       hint: "Можно выбрать несколько вариантов.", options: PRODUCT_MATERIALS[product] ?? MATERIALS, multiple: true,
     },
-    { title: "Сроки", question: "Когда хотите запуститься?", hint: "Это ориентир, точные сроки обсудим после оценки задачи.", options: ["Как можно скорее", "В ближайшие месяцы", "Пока изучаю варианты"] },
+    {
+      title: "Сроки",
+      question: corporate ? "Когда хотите запустить сайт?" : "Когда хотите запуститься?",
+      hint: "Это ориентир, точные сроки обсудим после оценки задачи.",
+      options: corporate
+        ? ["Как можно скорее", "В ближайший месяц", "В течение нескольких месяцев", "Пока изучаю варианты"]
+        : ["Как можно скорее", "В ближайшие месяцы", "Пока изучаю варианты"],
+    },
     { title: "Бюджет", question: "Бюджет уже определён?", hint: "Если нет, оценим задачу и предложим варианты.", options: ["Да, укажу сумму", "Нужна ваша оценка"] },
   ];
 }
@@ -187,11 +228,15 @@ export function canAdvanceQuiz(step: number, answers: QuizAnswer[]) {
 export function updateQuizAnswer(answers: QuizAnswer[], step: number, answer: QuizAnswer) {
   const next = [...answers];
   next[step] = answer;
-    if (step === 0 && answers[0]?.selected[0] !== answer.selected[0]) {
-    // Tasks and materials differ between products: keep what the new product still offers, drop the rest.
+  if (step === 0 && answers[0]?.selected[0] !== answer.selected[0]) {
+    // Keep only choices the new service also offers, including the requested launch window.
     const questions = getQuizQuestions(next);
-    const task = next[1];
-    if (task && !task.selected.every((value) => questions[1]?.options.includes(value))) next[1] = { selected: [], text: "" };
+    for (const index of [1, 4]) {
+      const previous = next[index];
+      if (previous && !previous.selected.every((value) => questions[index]?.options.includes(value))) {
+        next[index] = { selected: [], text: "" };
+      }
+    }
     const materials = next[3];
     const offered = questions[3]?.options ?? [];
     if (materials) next[3] = { ...materials, selected: materials.selected.filter((value) => offered.includes(value)) };
@@ -225,7 +270,7 @@ export function quizProgress(step: number, preset: boolean) {
 }
 
 export function selectQuizOption(answer: QuizAnswer, option: string, multiple: boolean) {
-  if (!multiple) return { selected: [option], text: "" };
+  if (!multiple) return answer.selected[0] === option ? answer : { selected: [option], text: "" };
   if (NOTHING_YET.includes(option)) return { selected: answer.selected.includes(option) ? [] : [option], text: "" };
   const selected = answer.selected.filter((value) => !NOTHING_YET.includes(value));
   return { selected: selected.includes(option) ? selected.filter((value) => value !== option) : [...selected, option], text: "" };

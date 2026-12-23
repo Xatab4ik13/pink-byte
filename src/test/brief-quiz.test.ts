@@ -3,9 +3,9 @@ import { ADS_PRODUCT, briefPreset, canAdvanceQuiz, needsQuizNext, createQuizBrie
 
 const completed = (): QuizAnswer[] => [
   { selected: ["Сайт"], text: "" },
-  { selected: ["Получать заявки"], text: "" },
+  { selected: ["Получать заявки на услуги"], text: "" },
   { selected: [], text: "Продаём мебель" },
-  { selected: ["Логотип и стиль", "Тексты и фото"], text: "" },
+  { selected: ["Логотип и фирменный стиль", "Тексты", "Фотографии"], text: "" },
   { selected: ["Пока изучаю варианты"], text: "" },
   { selected: ["Нужна ваша оценка"], text: "" },
 ];

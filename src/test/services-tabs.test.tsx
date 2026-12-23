@@ -115,8 +115,9 @@ describe("services on the home page", () => {
     const closing = screen.getByRole("heading", { level: 3, name: "А если нужно всё вместе?" }).parentElement as HTMLElement;
     expect([...closing.querySelectorAll("p")].map((item) => item.textContent)).toEqual([
       "Представьте, что клиент оформил заказ в интернет-магазине, а вечером перенёс доставку в веб-приложении. Менеджер уже видит новую дату в CRM. Звонить и предупреждать его об изменениях не придётся.",
-      "Мы можем разработать все три продукта и связать их между собой. Если удобнее двигаться постепенно, вместе решим, с чего начать.",
+      "Мы можем разработать все три продукта и связать их между собой. Можно начать с корпоративного сайта, а магазин и личный кабинет добавить позже.",
     ]);
+    expect(within(closing).getByRole("link", { name: "корпоративного сайта" })).toHaveAttribute("href", "/uslugi/korporativny-sait");
     fireEvent.click(screen.getByRole("button", { name: "Обсудить задачу" }));
     expect(briefPreset(lastPage())).toBeNull();
   });

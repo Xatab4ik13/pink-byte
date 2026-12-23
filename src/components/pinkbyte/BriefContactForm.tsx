@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EMPTY_BRIEF_CONTACT, briefContactSchema, formatRuPhone } from "./brief-contact-model";
+import { CORPORATE_PRODUCT, CRM_PRODUCT } from "./brief-quiz-model";
 import { readLeadChannel } from "./lead-channel";
 import { submitBriefContact } from "./brief-contact.functions";
 
@@ -17,7 +18,7 @@ type Props = {
   hidden?: boolean;
   notice?: ReactNode;
   submitLabel?: string;
-  crm?: boolean;
+  product?: string;
   contactState?: [Contact, Dispatch<SetStateAction<Contact>>];
 };
 const FIELD_ERRORS = {
@@ -26,7 +27,9 @@ const FIELD_ERRORS = {
   phone: "Введите номер полностью: +7 и 10 цифр. Поле можно оставить пустым.",
 };
 
-export function BriefContactForm({ brief, onBack, onSaved, hidden, notice, submitLabel, contactState, crm }: Props) {
+export function BriefContactForm({ brief, onBack, onSaved, hidden, notice, submitLabel, contactState, product }: Props) {
+  const corporate = product === CORPORATE_PRODUCT;
+  const crm = product === CRM_PRODUCT;
   const local = useState(EMPTY_BRIEF_CONTACT);
   const [contact, setContact] = contactState ?? local;
   const { name, email, phone, pending, saved } = contact;
@@ -76,12 +79,14 @@ export function BriefContactForm({ brief, onBack, onSaved, hidden, notice, submi
       <div className="pb-brief-contact-fields min-h-0 flex-1 px-1 py-6">
         {notice}
         <h3 className="font-display text-3xl font-extrabold leading-tight">
-          {crm ? "Куда прислать расчёт CRM?" : "Обсудим вашу задачу."}
+          {corporate ? "Куда прислать расчёт сайта?" : crm ? "Куда прислать расчёт CRM?" : "Обсудим вашу задачу."}
         </h3>
         <p className="mb-6 mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-          {crm
-            ? "Изучим ваши ответы, предложим состав первой версии и свяжемся с вами для уточнения стоимости и сроков."
-            : "Оставьте контакты. Изучим ваши ответы и свяжемся с вами в течение дня."}
+          {corporate
+            ? "Изучим ваши ответы, предложим структуру сайта и свяжемся с вами для уточнения стоимости и сроков."
+            : crm
+              ? "Изучим ваши ответы, предложим состав первой версии и свяжемся с вами для уточнения стоимости и сроков."
+              : "Оставьте контакты. Изучим ваши ответы и свяжемся с вами в течение дня."}
         </p>
         {saved ? (
           <div role="status" className="border-t border-border py-6">

@@ -1,4 +1,4 @@
-/* CRM, shop and web application briefs share the compact layout for long lists of choices. */
+/* Corporate site, CRM, shop and web application briefs share the compact layout for long lists of choices. */
 @media (max-width: 640px) {
   .pb-quiz-dialog[data-web-brief] .pb-quiz-content {
     padding-block: 14px;

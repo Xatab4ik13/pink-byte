@@ -11,7 +11,9 @@ import { BriefContactForm } from "./BriefContactForm";
 import { EMPTY_BRIEF_CONTACT } from "./brief-contact-model";
 import { useBriefViewport } from "./use-brief-viewport";
 import {
-  CRM_PRODUCT, CRM_SUBMIT, MOBILE_APP_PRODUCT, SHOP_PRODUCT, SHOP_SUBMIT, WEBAPP_PRODUCT, QUIZ_STEP_COUNT, canAdvanceQuiz, createQuizBrief, getQuizQuestions, isQuizComplete,
+  CORPORATE_PRODUCT, CORPORATE_SUBMIT, CRM_PRODUCT, CRM_SUBMIT, MOBILE_APP_PRODUCT,
+  SHOP_PRODUCT, SHOP_SUBMIT, WEBAPP_PRODUCT, QUIZ_STEP_COUNT, canAdvanceQuiz,
+  createQuizBrief, getQuizQuestions, isQuizComplete,
   needsQuizNext, needsQuizText, openQuizWith, quizProgress, selectQuizOption, updateQuizAnswer,
   type BriefPreset, type QuizAnswer, type QuizState,
 } from "./brief-quiz-model";
@@ -31,7 +33,7 @@ type Props = {
 };
 
 function remembersContacts(product?: string) {
-  return product === CRM_PRODUCT || product === SHOP_PRODUCT;
+  return product === CORPORATE_PRODUCT || product === CRM_PRODUCT || product === SHOP_PRODUCT;
 }
 
 export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }: Props) {
@@ -80,10 +82,12 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
   const firstStep = preset ? 1 : 0;
   const showNext = question && needsQuizNext(question, step, answer);
   const mobileAppQuestion = !done && answers[0]?.selected[0] === MOBILE_APP_PRODUCT;
-  const webApp = step > 0 && answers[0]?.selected[0] === WEBAPP_PRODUCT;
-  const shop = step > 0 && answers[0]?.selected[0] === SHOP_PRODUCT;
-  const crm = step > 0 && answers[0]?.selected[0] === CRM_PRODUCT;
-  const owner = crm ? CRM_PRODUCT : shop ? SHOP_PRODUCT : null;
+  const product = step > 0 ? answers[0]?.selected[0] : undefined;
+  const webApp = product === WEBAPP_PRODUCT;
+  const shop = product === SHOP_PRODUCT;
+  const crm = product === CRM_PRODUCT;
+  const corporate = product === CORPORATE_PRODUCT;
+  const owner = product && remembersContacts(product) ? product : null;
   const compact = webApp || !!owner;
   const questionLayout = step === firstStep && !showNext ? "auto" : "step";
   // Reuse contact fields only for the same service on the same page, never across services.
@@ -105,7 +109,25 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
     };
   }, [router, owner, setDraftFields, onOpenChange]);
 
+  // A tap on another option, Back or Close must cancel the previous pending transition.
+  const advanceTimer = useRef<number | undefined>(undefined);
+  function cancelAdvance() {
+    window.clearTimeout(advanceTimer.current);
+    advanceTimer.current = undefined;
+  }
+  useEffect(() => cancelAdvance, [open, visit?.id, step]);
+
+  function revealExtraField() {
+    // Avoid moving the whole page or opening the keyboard before the user taps the field.
+    const scroller = dialog.current?.querySelector<HTMLElement>(".pb-quiz-content");
+    const field = scroller?.querySelector("label");
+    if (!scroller || !field) return;
+    const hidden = field.getBoundingClientRect().bottom + 8 - scroller.getBoundingClientRect().bottom;
+    if (hidden > 0) scroller.scrollTop += hidden;
+  }
+
   function moveTo(next: number) {
+    cancelAdvance();
     setQuiz((previous) => ({ ...previous, step: next }));
     if (next === QUIZ_STEP_COUNT) {
       setContactsOpened(!owner);
@@ -114,6 +136,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
       heading.current?.closest(".pb-quiz-content")?.scrollTo({ top: 0 });
+      if (next === 1 || next === 5) revealExtraField();
     });
   }
   function changeAnswer(next: QuizAnswer) {
@@ -121,6 +144,8 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
     setQuiz((previous) => ({ ...previous, answers: updateQuizAnswer(previous.answers, step, next) }));
   }
   function changeProduct() {
+    cancelAdvance();
+    setContactsOpened(false);
     setQuiz((previous) => ({ ...previous, preset: null, step: 0, changedOn: previous.preset?.product ?? previous.changedOn ?? null }));
     requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
   }
@@ -170,12 +195,16 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
             {/* Draft fields live above the dialog portal. Remount the form to require fresh consent. */}
             {(done || (contactsOpened && !owner)) && (
               <BriefContactForm
-                key={owner ? `${owner}-${visit?.id}` : "standard"}
+                key={`${product}-${visit?.id}`}
                 brief={brief}
                 hidden={!done}
                 notice={choice}
                 {...(owner
-                  ? { contactState: draftContact, submitLabel: crm ? CRM_SUBMIT : SHOP_SUBMIT, crm }
+                  ? {
+                      contactState: draftContact,
+                      submitLabel: corporate ? CORPORATE_SUBMIT : crm ? CRM_SUBMIT : SHOP_SUBMIT,
+                      product: owner,
+                    }
                   : { onSaved: () => setStandardSent(true), ...(preset?.submit ? { submitLabel: preset.submit } : {}) })}
                 onBack={() => moveTo(QUIZ_STEP_COUNT - 1)}
               />
@@ -194,14 +223,13 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
                         const selected = answer.selected.includes(option);
                         return (
                           <button key={option} type="button" aria-pressed={selected} className="pb-quiz-option" onClick={() => {
-                            const next = compact && selected && !question.multiple
-                              ? answer
-                              : selectQuizOption(answer, option, !!question.multiple);
+                            cancelAdvance();
+                            const next = selectQuizOption(answer, option, !!question.multiple);
                             changeAnswer(next);
-                            if (!needsQuizNext(question, step, next)) window.setTimeout(() => moveTo(step + 1), 180);
-                            else if (compact && needsQuizText(step, next)) {
-                              // Show the extra field below the list without bringing up the keyboard.
-                              requestAnimationFrame(() => dialog.current?.querySelector(".pb-quiz-content label")?.scrollIntoView?.({ block: "nearest" }));
+                            if (!needsQuizNext(question, step, next)) {
+                              advanceTimer.current = window.setTimeout(() => moveTo(step + 1), 180);
+                            } else if (needsQuizText(step, next)) {
+                              requestAnimationFrame(revealExtraField);
                             }
                           }}>
                             <span className={`pb-quiz-choice${question.multiple ? " pb-quiz-choice-multiple" : ""}`} aria-hidden="true">{selected && <Check className="size-3.5" />}</span>
@@ -220,8 +248,8 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
                         value={answer.text}
                         onChange={(event) => changeAnswer({ ...answer, text: event.target.value })}
                         placeholder={step === 2
-                          ? (crm ? "Как всё устроено сейчас" : shop ? "Мебель, около 300 товаров" : webApp ? "Сдаём фотостудии в аренду" : "Например: продаём мебель")
-                          : step === 5 ? "Например: 150 000 ₽" : "Коротко опишите задачу"}
+                          ? (corporate ? "Что предлагаете и кому" : crm ? "Как всё устроено сейчас" : shop ? "Мебель, около 300 товаров" : webApp ? "Сдаём фотостудии в аренду" : "Например: продаём мебель")
+                          : step === 5 ? (corporate ? "Ваш бюджет в рублях" : "Например: 150 000 ₽") : "Коротко опишите задачу"}
                       />
                     </label>
                   )}
