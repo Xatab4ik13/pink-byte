@@ -1,4 +1,4 @@
-/* Eight choices on the task and materials screens. The list scrolls independently of the actions. */
+/* Shop and web application briefs share the compact layout for long lists of choices. */
 @media (max-width: 640px) {
   .pb-quiz-dialog[data-web-brief] .pb-quiz-content {
     padding-block: 14px;

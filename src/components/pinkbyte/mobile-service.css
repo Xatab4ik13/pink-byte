@@ -127,9 +127,9 @@
 .pb-app-topic .pb-app-index {
   margin-top: 1.32rem;
 }
-.pb-app-topic-body,
+.pb-app-topic .pb-app-topic-body,
 .pb-app-steps p {
-  padding-bottom: 1.25rem;
+  padding: 0 0 1.25rem;
   line-height: 1.6;
   color: var(--muted-foreground);
 }
@@ -174,9 +174,6 @@
   border-bottom: 1px solid var(--border);
 }
 @media (max-width: 767px) {
-  .pb-app-topic[data-active="false"] .pb-app-topic-body {
-    display: none;
-  }
   .pb-app-topic:last-child {
     border-bottom: 1px solid var(--border);
   }
@@ -201,7 +198,16 @@
     background: var(--primary);
     border-radius: 1rem;
   }
-  .pb-app-topic-body {
+  /* At tablet widths and above each direction is always visible. */
+  .pb-app-topic .pb-faq-reveal {
+    visibility: visible;
+    grid-template-rows: 1fr;
+    transition: none;
+  }
+  .pb-app-topic .pb-faq-reveal[data-open] .pb-app-topic-body {
+    animation: none;
+  }
+  .pb-app-topic .pb-app-topic-body {
     margin-top: 0.7rem;
     padding-bottom: 0;
     max-width: 30rem;
@@ -323,4 +329,14 @@
     padding-right: 2.75rem;
     text-wrap: pretty;
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is([aria-labelledby="app-process-title"], [aria-labelledby="shop-steps-title"]) details[open] p {
+    animation: pb-faq-message 760ms cubic-bezier(0.34, 1.4, 0.5, 1) both;
+  }
+}
+.pb-mobile-service .pb-faq-reveal[data-open] .pb-faq-answer[data-wait-for-view],
+.pb-mobile-service .pb-app-steps details[open] p[data-wait-for-view] {
+  animation: none;
 }

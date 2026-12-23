@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/** In-memory only. Consent always belongs to the current presentation of the form. */
+export const EMPTY_BRIEF_CONTACT = { name: "", email: "", phone: "", pending: false, saved: false };
+
 export const briefContactSchema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(254),

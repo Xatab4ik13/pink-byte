@@ -11,6 +11,7 @@ import { CRM_OFFER } from "./crm-data";
 import { LANDING_OFFER } from "./landing-data";
 import { btn } from "./primitives";
 import { EXTRA_SERVICES, SERVICES } from "./service-data";
+import { SHOP_OFFER } from "./shop-offer";
 import { WEBAPP_OFFER } from "./webapp-data";
 
 // Keep the order and brief presets in sync with the services above.
@@ -39,12 +40,10 @@ const offers = {
   },
   shop: {
     short: "Интернет-магазин",
-    price: 60_000,
-    timing: "10 рабочих дней при готовых фото и описаниях",
-    delivery:
-      "Добавим в каталог от 100 товаров, сделаем корзину, подключим оплату и доставку. Покажем, как менять цены и остатки.",
-    factor:
-      "Цены можно менять в панели магазина или загружать из прайсов поставщиков. Обмен с поставщиками согласуем заранее. Домен и хостинг оплачиваются отдельно.",
+    price: SHOP_OFFER.priceFrom,
+    timing: `${SHOP_OFFER.workingDays} рабочих дней при готовых фото и описаниях`,
+    delivery: `Подготовим магазин к запуску. Загрузим до ${SHOP_OFFER.includedProducts} товаров, настроим корзину, оплату и доставку. Согласование с платёжными и другими сервисами в срок не входит.`,
+    factor: `Если товаров больше ${SHOP_OFFER.includedProducts}, загрузку остальных оценим отдельно. Обновление цен из прайсов поставщиков согласуем заранее. Домен и хостинг оплачивает заказчик.`,
   },
   crm: {
     short: "CRM-система",

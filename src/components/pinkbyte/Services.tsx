@@ -256,7 +256,7 @@ export function Services() {
       <Reveal className="pb-service-together">
         <h3 className="font-display text-3xl font-extrabold leading-tight md:text-4xl">А если нужно всё вместе?</h3>
         <div>
-          <p>Представьте, что клиент оформил заказ на сайте, а вечером перенёс доставку в <Link to="/uslugi/veb-prilozheniya" preload="intent" className="font-semibold text-foreground underline underline-offset-4">веб-приложении</Link>. Менеджер уже видит новую дату в CRM. Звонить и предупреждать его об изменениях не придётся.</p>
+          <p>Представьте, что клиент оформил заказ в <Link to="/uslugi/internet-magazin" preload="intent" className="font-semibold text-foreground underline underline-offset-4">интернет-магазине</Link>, а вечером перенёс доставку в <Link to="/uslugi/veb-prilozheniya" preload="intent" className="font-semibold text-foreground underline underline-offset-4">веб-приложении</Link>. Менеджер уже видит новую дату в CRM. Звонить и предупреждать его об изменениях не придётся.</p>
           <p className="mt-3">Мы можем разработать все три продукта и связать их между собой. Если удобнее двигаться постепенно, вместе решим, с чего начать.</p>
           {/* The general brief: "/" has no preset, so the active tab is never carried over. */}
           <Button onClick={(event) => openBrief(event, "/")} className={cn(btn.paper, "pb-service-outline mt-6 h-auto")}>Обсудить задачу</Button>

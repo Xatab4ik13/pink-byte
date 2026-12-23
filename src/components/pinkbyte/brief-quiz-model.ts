@@ -16,7 +16,9 @@ export const LANDING_PRODUCT = "Лендинг";
 /** Service that runs in the browser; kept apart from the mobile app and CRM, preset on its own page. */
 export const WEBAPP_PRODUCT = "Веб-приложение";
 export const MOBILE_APP_PRODUCT = "Приложение";
-const PRODUCTS = [LANDING_PRODUCT, "Сайт", "Интернет-магазин", WEBAPP_PRODUCT, MOBILE_APP_PRODUCT, "CRM", ADS_PRODUCT, "Пока не знаю"];
+export const SHOP_PRODUCT = "Интернет-магазин";
+export const SHOP_SUBMIT = "Получить расчёт интернет-магазина";
+const PRODUCTS = [LANDING_PRODUCT, "Сайт", SHOP_PRODUCT, WEBAPP_PRODUCT, MOBILE_APP_PRODUCT, "CRM", ADS_PRODUCT, "Пока не знаю"];
 const MATERIALS = ["Действующий сайт", "Логотип и стиль", "Тексты и фото", "ТЗ", "Начинаем с нуля"];
 const LANDING_MATERIALS = ["Логотип и фирменный стиль", "Тексты", "Фотографии и видео", "Готовый дизайн", "Примеры понравившихся сайтов", "Начинаем с нуля"];
 const WEBAPP_MATERIALS = [
@@ -43,6 +45,16 @@ const ADS_MATERIALS = ["Действующий сайт", "Рекламный к
 
 const PRODUCT_MATERIALS: Record<string, string[]> = {
   [LANDING_PRODUCT]: LANDING_MATERIALS,
+  [SHOP_PRODUCT]: [
+    "Фотографии товаров",
+    "Описания товаров",
+    "Таблица с товарами",
+    "Действующий интернет-магазин",
+    "1С",
+    "МойСклад",
+    "CRM",
+    "Начинаем с нуля",
+  ],
   [WEBAPP_PRODUCT]: WEBAPP_MATERIALS,
   [MOBILE_APP_PRODUCT]: MOBILE_APP_MATERIALS,
   [ADS_PRODUCT]: ADS_MATERIALS,
@@ -54,7 +66,7 @@ export type BriefPreset = { product: string; label: string; submit?: string };
 const PRESETS: Record<string, BriefPreset> = {
   "/uslugi/lending": { product: LANDING_PRODUCT, label: "лендинг" },
   "/uslugi/korporativny-sait": { product: "Сайт", label: "корпоративный сайт" },
-  "/uslugi/internet-magazin": { product: "Интернет-магазин", label: "интернет-магазин" },
+  "/uslugi/internet-magazin": { product: SHOP_PRODUCT, label: "интернет-магазин", submit: SHOP_SUBMIT },
   "/uslugi/veb-prilozheniya": { product: WEBAPP_PRODUCT, label: "веб-приложение", submit: "Получить расчёт веб-приложения" },
   "/uslugi/crm-sistema": { product: "CRM", label: "CRM-систему" },
   "/uslugi/mobilnoe-prilozhenie": { product: MOBILE_APP_PRODUCT, label: "мобильное приложение" },
@@ -79,7 +91,15 @@ const TASKS: Record<string, string[]> = {
   ],
   [ADS_PRODUCT]: ["Запустить рекламу с нуля", "Улучшить действующую рекламу", "Снизить стоимость обращения", "Другое"],
   Сайт: ["Получать заявки", "Презентовать компанию", "Продавать онлайн", "Другое"],
-  "Интернет-магазин": ["Запустить продажи онлайн", "Обновить действующий магазин", "Автоматизировать продажи", "Другое"],
+  [SHOP_PRODUCT]: [
+    "Запустить интернет-магазин",
+    "Обновить действующий магазин",
+    "Перенести магазин на другую платформу",
+    "Связать магазин с 1С или МойСклад",
+    "Автоматизировать продажи",
+    "Пока не знаю",
+    "Другое",
+  ],
   [MOBILE_APP_PRODUCT]: ["Запустить новый сервис", "Упростить работу клиентов", "Автоматизировать работу команды", "Другое"],
   CRM: ["Управлять клиентами и сделками", "Автоматизировать процессы", "Объединить данные и сервисы", "Другое"],
 };
@@ -87,23 +107,26 @@ const TASKS: Record<string, string[]> = {
 export function getQuizQuestions(answers: QuizAnswer[]): QuizQuestion[] {
   const product = answers[0]?.selected[0] ?? "";
   const webApp = product === WEBAPP_PRODUCT;
+  const shop = product === SHOP_PRODUCT;
   return [
     { title: "Продукт", question: "Что хотите сделать?", hint: "Если пока не определились, поможем выбрать формат.", options: PRODUCTS },
     {
       title: "Задача",
-      question: webApp ? "Что хотите разработать?" : "Какая основная задача?",
-      hint: webApp ? "Выберите один вариант." : "Выберите то, что важнее всего для вашего проекта.",
+      question: shop ? "Что хотите сделать?" : webApp ? "Что хотите разработать?" : "Какая основная задача?",
+      hint: webApp || shop ? "Выберите один вариант." : "Выберите то, что важнее всего для вашего проекта.",
       options: TASKS[product] ?? ["Получать заявки", "Продавать онлайн", "Презентовать компанию", "Автоматизировать работу", "Другое"],
     },
     {
-      title: "Бизнес", question: "Чем занимается ваш бизнес?",
-      hint: webApp
-        ? "Например, сдаём фотостудии в аренду, продаём оборудование или организуем доставку."
-        : "Достаточно пары слов. Например: продаём мебель или открываем кофейню.",
+      title: "Бизнес", question: shop ? "Что продаёте и сколько товаров в каталоге?" : "Чем занимается ваш бизнес?",
+      hint: shop
+        ? "Укажите примерное количество товаров. Если уже знаете, добавьте способы оплаты и доставки."
+        : webApp
+          ? "Например, сдаём фотостудии в аренду, продаём оборудование или организуем доставку."
+          : "Достаточно пары слов. Например: продаём мебель или открываем кофейню.",
       options: [], textOnly: true,
     },
     {
-      title: "Материалы", question: webApp ? "Что у вас уже есть?" : "Что уже есть?",
+      title: "Материалы", question: webApp || shop ? "Что у вас уже есть?" : "Что уже есть?",
       hint: "Можно выбрать несколько вариантов.", options: PRODUCT_MATERIALS[product] ?? MATERIALS, multiple: true,
     },
     { title: "Сроки", question: "Когда хотите запуститься?", hint: "Это ориентир, точные сроки обсудим после оценки задачи.", options: ["Как можно скорее", "В ближайшие месяцы", "Пока изучаю варианты"] },

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -7,9 +8,10 @@ import robot from "@/assets/robot-brief-seated.webp";
 import mark from "@/assets/mark-pb.png.asset.json";
 import { Logo } from "./primitives";
 import { BriefContactForm } from "./BriefContactForm";
+import { EMPTY_BRIEF_CONTACT } from "./brief-contact-model";
 import { useBriefViewport } from "./use-brief-viewport";
 import {
-  MOBILE_APP_PRODUCT, WEBAPP_PRODUCT, QUIZ_STEP_COUNT, canAdvanceQuiz, createQuizBrief, getQuizQuestions, isQuizComplete,
+  MOBILE_APP_PRODUCT, SHOP_PRODUCT, SHOP_SUBMIT, WEBAPP_PRODUCT, QUIZ_STEP_COUNT, canAdvanceQuiz, createQuizBrief, getQuizQuestions, isQuizComplete,
   needsQuizNext, needsQuizText, openQuizWith, quizProgress, selectQuizOption, updateQuizAnswer,
   type BriefPreset, type QuizAnswer, type QuizState,
 } from "./brief-quiz-model";
@@ -32,20 +34,32 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
   const [quiz, setQuiz] = useState<QuizState>({ step: 0, answers: [], preset: null });
   const [seenVisit, setSeenVisit] = useState(0);
   const [contactsOpened, setContactsOpened] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [standardSent, setStandardSent] = useState(false);
+  const router = useRouter({ warn: false });
+  const shopContact = useState(EMPTY_BRIEF_CONTACT);
+  const [shopFields, setShopFields] = shopContact;
+  const sent = standardSent || shopFields.saved;
   // Funnel goals fire once per page load, whatever the number of renders or returns to a step.
   const goals = useRef({ start: false, contacts: false });
   let { step, answers, preset } = quiz;
   if (visit && visit.id !== seenVisit) {
     // Derived during render, so the dialog never paints the product question a service page has answered.
-    const next = sent ? quiz : openQuizWith(quiz, visit.preset);
+    const newShopBrief = sent && (quiz.answers[0]?.selected[0] === SHOP_PRODUCT || visit.preset?.product === SHOP_PRODUCT);
+    const next = newShopBrief
+      ? openQuizWith({ step: 0, answers: [], preset: null }, visit.preset)
+      : sent ? quiz : openQuizWith(quiz, visit.preset);
+    if (newShopBrief) {
+      setStandardSent(false);
+      setContactsOpened(false);
+      setShopFields(EMPTY_BRIEF_CONTACT);
+    }
     setSeenVisit(visit.id);
     setQuiz(next);
     ({ step, answers, preset } = next);
   }
   // Answers live in this component even while the dialog is closed, so an automatic reload must wait for them.
   useEffect(() => {
-    setUnsavedWork("brief", goals.current.start && !sent);
+    setUnsavedWork("brief", goals.current.start && !sent && (answers[0]?.selected[0] !== SHOP_PRODUCT || answers.length > 1));
     return () => setUnsavedWork("brief", false);
   }, [answers, sent]);
   const dialog = useRef<HTMLDivElement>(null);
@@ -62,12 +76,29 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
   const showNext = question && needsQuizNext(question, step, answer);
   const mobileAppQuestion = !done && answers[0]?.selected[0] === MOBILE_APP_PRODUCT;
   const webApp = step > 0 && answers[0]?.selected[0] === WEBAPP_PRODUCT;
+  const shop = step > 0 && answers[0]?.selected[0] === SHOP_PRODUCT;
+  const compact = webApp || shop;
   const questionLayout = step === firstStep && !showNext ? "auto" : "step";
+  // Only a shop brief reopened on the same page can reuse these three fields.
+  if (!shop && shopFields !== EMPTY_BRIEF_CONTACT) setShopFields(EMPTY_BRIEF_CONTACT);
+  useEffect(() => {
+    if (!shop) return;
+    const clear = () => {
+      setShopFields(EMPTY_BRIEF_CONTACT);
+      onOpenChange(false);
+    };
+    const unsubscribe = router?.subscribe("onResolved", ({ pathChanged }) => { if (pathChanged) clear(); });
+    window.addEventListener("pagehide", clear);
+    return () => {
+      unsubscribe?.();
+      window.removeEventListener("pagehide", clear);
+    };
+  }, [router, shop, setShopFields, onOpenChange]);
 
   function moveTo(next: number) {
     setQuiz((previous) => ({ ...previous, step: next }));
     if (next === QUIZ_STEP_COUNT) {
-      setContactsOpened(true);
+      setContactsOpened(!shop);
       if (!goals.current.contacts) { goals.current.contacts = true; reachGoal("brief_contacts"); }
     }
     requestAnimationFrame(() => {
@@ -86,7 +117,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
   const choice = preset && !sent ? (
     <div className="pb-brief-choice">
       <span>Вы выбрали {preset.label}</span>
-      <button type="button" onClick={changeProduct}>Изменить</button>
+      <button type="button" disabled={shop && shopFields.pending} onClick={changeProduct}>Изменить</button>
     </div>
   ) : null;
 
@@ -95,7 +126,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
       <DialogContent
         ref={dialog}
         data-app-brief={mobileAppQuestion ? questionLayout : undefined}
-        data-web-brief={webApp ? (done ? "contacts" : questionLayout) : undefined}
+        data-web-brief={compact ? (done ? "contacts" : questionLayout) : undefined}
         className={`pb-brief-dialog pb-quiz-dialog gap-0 overflow-visible border-border bg-background p-0 text-foreground${done ? " pb-brief-complete" : ""}`}
         closeLabel="Закрыть бриф"
         onOpenAutoFocus={(event) => { event.preventDefault(); heading.current?.focus({ preventScroll: true }); }}
@@ -126,8 +157,19 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
               <span className="text-sm font-semibold text-foreground">{done ? "Контакты для связи" : "Расскажите о проекте"}</span>
               {!sent && <span className="ml-auto shrink-0 text-xs text-muted-foreground">{position.current} / {position.total}</span>}
             </div>
-            {/* Stays mounted once reached, so going back to a question keeps the typed contacts. */}
-            {(done || contactsOpened) && <BriefContactForm brief={brief} hidden={!done} notice={choice} {...(preset?.submit ? { submitLabel: preset.submit } : {})} onBack={() => moveTo(QUIZ_STEP_COUNT - 1)} onSaved={() => setSent(true)} />}
+            {/* Shop fields live above the dialog portal. Remount the form to require fresh consent. */}
+            {(done || (contactsOpened && !shop)) && (
+              <BriefContactForm
+                key={shop ? `shop-${visit?.id}` : "standard"}
+                brief={brief}
+                hidden={!done}
+                notice={choice}
+                {...(shop
+                  ? { contactState: shopContact, submitLabel: SHOP_SUBMIT }
+                  : { onSaved: () => setStandardSent(true), ...(preset?.submit ? { submitLabel: preset.submit } : {}) })}
+                onBack={() => moveTo(QUIZ_STEP_COUNT - 1)}
+              />
+            )}
             {done ? null : question ? (
               <form className="flex min-h-0 flex-1 flex-col" onSubmit={(event) => { event.preventDefault(); if (canAdvanceQuiz(step, answers)) moveTo(step + 1); }}>
                 <div className="pb-quiz-content min-h-0 flex-1 overflow-y-auto py-7">
@@ -140,12 +182,12 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
                         const selected = answer.selected.includes(option);
                         return (
                           <button key={option} type="button" aria-pressed={selected} className="pb-quiz-option" onClick={() => {
-                            const next = webApp && selected && !question.multiple
+                            const next = compact && selected && !question.multiple
                               ? answer
                               : selectQuizOption(answer, option, !!question.multiple);
                             changeAnswer(next);
                             if (!needsQuizNext(question, step, next)) window.setTimeout(() => moveTo(step + 1), 180);
-                            else if (webApp && needsQuizText(step, next)) {
+                            else if (compact && needsQuizText(step, next)) {
                               // Show the extra field below the list without bringing up the keyboard.
                               requestAnimationFrame(() => dialog.current?.querySelector(".pb-quiz-content label")?.scrollIntoView?.({ block: "nearest" }));
                             }
@@ -159,14 +201,14 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
                   )}
                   {needsQuizText(step, answer) && (
                     <label className="mt-5 block text-sm font-medium">
-                      {step === 2 ? "О вашем бизнесе" : step === 5 ? "Ориентир по бюджету" : "Ваша задача"}
+                      {step === 2 ? (shop ? "Товары и количество" : "О вашем бизнесе") : step === 5 ? "Ориентир по бюджету" : "Ваша задача"}
                       <Input
                         className="mt-2 h-12 rounded-lg bg-background text-base"
                         maxLength={500}
                         value={answer.text}
                         onChange={(event) => changeAnswer({ ...answer, text: event.target.value })}
                         placeholder={step === 2
-                          ? (webApp ? "Сдаём фотостудии в аренду" : "Например: продаём мебель")
+                          ? (shop ? "Мебель, около 300 товаров" : webApp ? "Сдаём фотостудии в аренду" : "Например: продаём мебель")
                           : step === 5 ? "Например: 150 000 ₽" : "Коротко опишите задачу"}
                       />
                     </label>

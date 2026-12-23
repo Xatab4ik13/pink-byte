@@ -1,3 +1,5 @@
+import { useAnswerEntrance } from "@/components/pinkbyte/use-answer-entrance";
+import { ServiceQuestions } from "@/components/pinkbyte/ServiceQuestions";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Minus, Plus } from "lucide-react";
@@ -110,6 +112,7 @@ function AppHero() {
 }
 
 function AppDirections() {
+  const firstAnswer = useAnswerEntrance<HTMLDivElement>();
   const [active, setActive] = useState<number | null>(0);
   return (
     <section className="container-pb pt-10 md:pt-16" aria-labelledby="app-directions-title">
@@ -146,14 +149,21 @@ function AppDirections() {
                     </span>
                   </button>
                 </h3>
-                <div id={`app-direction-${i}`} className="pb-app-topic-body">
-                  <p>{item.text}</p>
-                  {"link" in item && (
-                    <Link to={item.link.to} preload="intent" className="pb-app-related">
-                      {item.link.label}
-                      <ArrowUpRight aria-hidden size={17} />
-                    </Link>
-                  )}
+                <div id={`app-direction-${i}`} className="pb-faq-reveal" data-open={on}>
+                  <div className="pb-faq-answer-clip">
+                    <div
+                      ref={i === 0 ? firstAnswer : undefined}
+                      className="pb-faq-answer pb-app-topic-body"
+                    >
+                      <p>{item.text}</p>
+                      {"link" in item && (
+                        <Link to={item.link.to} preload="intent" className="pb-app-related">
+                          {item.link.label}
+                          <ArrowUpRight aria-hidden size={17} />
+                        </Link>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             </li>
@@ -203,6 +213,7 @@ function AppScope() {
 }
 
 function AppProcess() {
+  const firstStep = useAnswerEntrance<HTMLParagraphElement>();
   return (
     <section className="container-pb pt-16 md:pt-24" aria-labelledby="app-process-title">
       <div className="grid gap-7 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
@@ -227,7 +238,7 @@ function AppProcess() {
                   <Plus />
                 </span>
               </summary>
-              <p>{item.text}</p>
+              <p ref={i === 0 ? firstStep : undefined}>{item.text}</p>
             </details>
           ))}
         </div>
@@ -343,91 +354,60 @@ function AppPrice() {
 
 function AppQuestions() {
   const openBrief = useOpenBrief();
-  const [open, setOpen] = useState<number | null>(0);
   return (
-    <section className="container-pb pb-app-faq pt-16 md:pt-24" aria-labelledby="app-faq-title">
-      <div className="grid gap-8 lg:grid-cols-[1fr_1.45fr] lg:gap-14">
-        <h2 id="app-faq-title" className="pb-app-heading">
-          Вопросы о разработке приложений
-        </h2>
-        <div className="grid min-w-0 gap-3">
-          {APP_FAQ.map((item, index) => {
-            const on = open === index;
-            return (
-              <div key={item.q} className="rounded-2xl border border-border">
-                <h3>
+    <ServiceQuestions
+      headingId="app-faq-title"
+      prefix="app"
+      title="Вопросы о разработке приложений"
+      items={APP_FAQ.map((item) => ({
+        q: item.q,
+        answer: (
+          <>
+            <p>
+              {item.a}
+              {"brief" in item && (
+                <>
                   <button
                     type="button"
-                    onClick={() => setOpen(on ? null : index)}
-                    aria-expanded={on}
-                    aria-controls={`app-answer-${index}`}
-                    className="pb-faq-toggle"
+                    className="pb-faq-brief"
+                    aria-haspopup="dialog"
+                    title="Открыть бриф на мобильное приложение"
+                    onClick={openBrief}
                   >
-                    <span aria-hidden className="pb-faq-icon">
-                      {on ? <Minus /> : <Plus />}
-                    </span>
-                    <span>{item.q}</span>
+                    брифе
                   </button>
-                </h3>
-                <div
-                  id={`app-answer-${index}`}
-                  aria-hidden={!on}
-                  inert={!on}
-                  data-open={on}
-                  className="pb-faq-reveal"
+                  .
+                </>
+              )}
+            </p>
+            {"article" in item && (
+              <Link
+                className="pb-app-related"
+                to="/blog/$slug"
+                params={{ slug: item.article.slug }}
+                preload="intent"
+              >
+                {item.article.label}
+                <ArrowUpRight size={17} aria-hidden />
+              </Link>
+            )}
+            {"webApp" in item && (
+              <p className="mt-3">
+                Если сервисом удобнее пользоваться в браузере, рассмотрите{" "}
+                <Link
+                  className="font-semibold text-foreground underline underline-offset-4"
+                  to="/uslugi/veb-prilozheniya"
+                  preload="intent"
                 >
-                  <div className="pb-faq-answer-clip">
-                    <div className="pb-faq-answer">
-                      <p>
-                        {item.a}
-                        {"brief" in item && (
-                          <>
-                            <button
-                              type="button"
-                              className="pb-faq-brief"
-                              aria-haspopup="dialog"
-                              title="Открыть бриф на мобильное приложение"
-                              onClick={openBrief}
-                            >
-                              брифе
-                            </button>
-                            .
-                          </>
-                        )}
-                      </p>
-                      {"article" in item && (
-                        <Link
-                          className="pb-app-related"
-                          to="/blog/$slug"
-                          params={{ slug: item.article.slug }}
-                          preload="intent"
-                        >
-                          {item.article.label}
-                          <ArrowUpRight size={17} aria-hidden />
-                        </Link>
-                      )}
-                      {"webApp" in item && (
-                        <p className="mt-3">
-                          Если сервисом удобнее пользоваться в браузере, рассмотрите{" "}
-                          <Link
-                            className="font-semibold text-foreground underline underline-offset-4"
-                            to="/uslugi/veb-prilozheniya"
-                            preload="intent"
-                          >
-                            веб-приложение
-                          </Link>
-                          .
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
+                  веб-приложение
+                </Link>
+                .
+              </p>
+            )}
+          </>
+        ),
+      }))}
+    />
   );
 }
 

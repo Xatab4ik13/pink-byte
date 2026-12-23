@@ -1,28 +1,35 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { reachGoal } from "@/lib/metrika";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ArrowUpRight, Check, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { briefContactSchema, formatRuPhone } from "./brief-contact-model";
+import { EMPTY_BRIEF_CONTACT, briefContactSchema, formatRuPhone } from "./brief-contact-model";
 import { readLeadChannel } from "./lead-channel";
 import { submitBriefContact } from "./brief-contact.functions";
 
-type Props = { brief: string; onBack: () => void; onSaved?: () => void; hidden?: boolean; notice?: ReactNode; submitLabel?: string };
+type Contact = typeof EMPTY_BRIEF_CONTACT;
+type Props = {
+  brief: string;
+  onBack: () => void;
+  onSaved?: () => void;
+  hidden?: boolean;
+  notice?: ReactNode;
+  submitLabel?: string;
+  contactState?: [Contact, Dispatch<SetStateAction<Contact>>];
+};
 const FIELD_ERRORS = {
   name: "Укажите имя, хотя бы две буквы.",
   email: "Проверьте почту. Пример: name@example.ru",
   phone: "Введите номер полностью: +7 и 10 цифр. Поле можно оставить пустым.",
 };
 
-export function BriefContactForm({ brief, onBack, onSaved, hidden, notice, submitLabel }: Props) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+export function BriefContactForm({ brief, onBack, onSaved, hidden, notice, submitLabel, contactState }: Props) {
+  const local = useState(EMPTY_BRIEF_CONTACT);
+  const [contact, setContact] = contactState ?? local;
+  const { name, email, phone, pending, saved } = contact;
   const [consent, setConsent] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [touched, setTouched] = useState<{ name?: boolean; email?: boolean; phone?: boolean }>({});
   // A second tap can arrive before the pending state is rendered.
@@ -43,22 +50,25 @@ export function BriefContactForm({ brief, onBack, onSaved, hidden, notice, submi
       noValidate
       onSubmit={async (event) => {
         event.preventDefault();
+        if (hidden || sending.current || pending || saved) return;
         if (!valid) { setTouched({ name: true, email: true, phone: true }); return; }
-        if (sending.current || pending || saved) return;
         sending.current = true;
-        setPending(true);
+        const request = { ...contact, pending: true };
+        setContact(request);
         setError("");
         try {
           await send({ data: { name, email, phone, consent, brief, channel: readLeadChannel() } });
           reachGoal("brief_submit");
-          setSaved(true);
+          // The visitor may have closed this draft and opened another service while awaiting the server.
+          setContact((current) => current === request ? { ...EMPTY_BRIEF_CONTACT, saved: true } : current);
+          setConsent(false);
           onSaved?.();
         } catch {
+          setContact((current) => current === request ? contact : current);
           reachGoal("brief_error");
           setError("Заявка не отправлена. Ваши данные сохранены в форме, попробуйте ещё раз.");
         } finally {
           sending.current = false;
-          setPending(false);
         }
       }}
     >
@@ -91,7 +101,7 @@ export function BriefContactForm({ brief, onBack, onSaved, hidden, notice, submi
                 minLength={2}
                 maxLength={120}
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => setContact({ ...contact, name: e.target.value })}
                 placeholder="Как к вам обращаться"
                 disabled={pending}
                 onBlur={() => touch("name")}
@@ -110,7 +120,7 @@ export function BriefContactForm({ brief, onBack, onSaved, hidden, notice, submi
                   required
                   maxLength={254}
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => setContact({ ...contact, email: e.target.value })}
                   placeholder="you@example.ru"
                   disabled={pending}
                   onBlur={() => touch("email")}
@@ -128,7 +138,7 @@ export function BriefContactForm({ brief, onBack, onSaved, hidden, notice, submi
                   autoComplete="tel"
                   maxLength={32}
                   value={phone}
-                  onChange={(e) => setPhone(formatRuPhone(e.target.value, phone))}
+                  onChange={(e) => setContact({ ...contact, phone: formatRuPhone(e.target.value, phone) })}
                   placeholder="+7 (999) 000 00 00"
                   disabled={pending}
                   onBlur={() => touch("phone")}

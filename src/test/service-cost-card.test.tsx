@@ -13,6 +13,7 @@ vi.mock("@/components/pinkbyte/brief-context", () => ({ useOpenBrief: () => () =
 
 import { Route as Landing } from "@/routes/uslugi.lending";
 import { Route as Aquarius } from "@/routes/portfolio_.aquarius";
+import { Route as CityMebel } from "@/routes/portfolio_.citymebel";
 
 const routes = join(process.cwd(), "src/routes");
 const pages = readdirSync(routes).filter((name) => name.startsWith("uslugi.")).map((name) => ({ name, code: readFileSync(join(routes, name), "utf8") }));
@@ -79,5 +80,16 @@ describe("Aquarius case", () => {
     const links = [...page(Aquarius).querySelectorAll('a[href="/uslugi/lending"]')];
     expect(links).toHaveLength(1);
     expect(links[0]?.closest("p")?.textContent).toContain("Сайт собрали одной страницей");
+  });
+});
+
+describe("CityMebel case", () => {
+  it("keeps the corporate project and offers a shop only for ready-made furniture", () => {
+    const root = page(CityMebel);
+    expect(root.querySelector("dl")).toHaveTextContent("Корпоративный сайт");
+    expect(root.querySelector('main a[href="/uslugi/korporativny-sait"]')).toBeTruthy();
+    const shops = root.querySelectorAll('main a[href="/uslugi/internet-magazin"]');
+    expect(shops).toHaveLength(1);
+    expect(shops[0]?.closest("p")).toHaveTextContent("Если вы продаёте готовую мебель");
   });
 });

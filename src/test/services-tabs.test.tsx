@@ -40,6 +40,7 @@ describe("services on the home page", () => {
     render(<Services />);
     expect(screen.getAllByRole("tab").map((item) => item.textContent)).toEqual(PAGES.map((page) => page[0]));
     expect(tab("Мобильное приложение")).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("link", { name: "интернет-магазине" })).toHaveAttribute("href", "/uslugi/internet-magazin");
     const layers = [...document.querySelectorAll<HTMLElement>(".pb-service-tablet")];
     expect(layers.map((layer) => layer.dataset["service"])).toEqual(["app", "webapp", "shop", "crm", "corporate"]);
     expect(layers.map((layer) => (layer.querySelector("img")?.getAttribute("src") ? 1 : 0)).join("")).toBe("10000");
@@ -113,7 +114,7 @@ describe("services on the home page", () => {
     fireEvent.click(tab("Интернет-магазин"));
     const closing = screen.getByRole("heading", { level: 3, name: "А если нужно всё вместе?" }).parentElement as HTMLElement;
     expect([...closing.querySelectorAll("p")].map((item) => item.textContent)).toEqual([
-      "Представьте, что клиент оформил заказ на сайте, а вечером перенёс доставку в веб-приложении. Менеджер уже видит новую дату в CRM. Звонить и предупреждать его об изменениях не придётся.",
+      "Представьте, что клиент оформил заказ в интернет-магазине, а вечером перенёс доставку в веб-приложении. Менеджер уже видит новую дату в CRM. Звонить и предупреждать его об изменениях не придётся.",
       "Мы можем разработать все три продукта и связать их между собой. Если удобнее двигаться постепенно, вместе решим, с чего начать.",
     ]);
     fireEvent.click(screen.getByRole("button", { name: "Обсудить задачу" }));

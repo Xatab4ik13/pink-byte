@@ -118,7 +118,7 @@ function CityMebelCase() {
         <section className="container-pb mt-16 flex flex-col items-start gap-6 border-t border-border pt-10 md:flex-row md:items-center md:justify-between">
           <div className="max-w-2xl">
             <p className="text-2xl font-semibold leading-tight">Нужен сайт для вашего производства?</p>
-            <p className="mt-3 text-base text-muted-foreground">Состав работ, сроки и стоимость: <Link to="/uslugi/korporativny-sait" preload="intent" className="pb-tap font-semibold text-foreground underline underline-offset-4">разработка корпоративных сайтов</Link>.</p>
+            <p className="mt-3 text-base text-muted-foreground">Состав работ, сроки и стоимость: <Link to="/uslugi/korporativny-sait" preload="intent" className="pb-tap font-semibold text-foreground underline underline-offset-4">разработка корпоративных сайтов</Link>. Если вы продаёте готовую мебель, можем сделать <Link to="/uslugi/internet-magazin" preload="intent" className="font-semibold text-foreground underline underline-offset-4">интернет-магазин</Link> с корзиной и онлайн-оплатой.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Button onClick={openBrief} className={`${btn.lime} h-auto px-10 py-4`}>Получить расчёт сайта</Button>

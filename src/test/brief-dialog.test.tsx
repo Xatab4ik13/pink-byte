@@ -239,7 +239,7 @@ describe("brief dialog", () => {
     // Another service page brings its own service instead.
     view.rerender(<BriefDialog open onOpenChange={noop} visit={{ id: 3, preset: briefPreset("/uslugi/internet-magazin") }} />);
     expect(screen.getByText("Вы выбрали интернет-магазин")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Какая основная задача?" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Что хотите сделать?" })).toBeInTheDocument();
     expect(goals("brief_start")).toBe(1);
   });
 

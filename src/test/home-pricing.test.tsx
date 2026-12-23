@@ -23,7 +23,7 @@ const OFFERS = [
     "60 000",
     "/uslugi/internet-magazin",
     "10 рабочих дней при готовых фото и описаниях",
-    /от 100 товаров/,
+    /до 100 товаров/,
   ],
   ["CRM-система", "100 000", "/uslugi/crm-sistema", "От 15 рабочих дней", /этапы продаж/],
   [
@@ -95,6 +95,23 @@ describe("home page pricing", () => {
         page,
       );
     });
+  });
+
+  it("separates shop launch preparation from third-party approvals and extra work", () => {
+    renderPricing();
+    fireEvent.click(screen.getByRole("button", { name: /^Интернет-магазин/ }));
+    const offer = within(screen.getByRole("article"));
+    const scope = offer.getByText(/Подготовим магазин к запуску/);
+    expect(scope).toHaveAttribute("aria-hidden", "false");
+    expect(scope).toHaveTextContent("Загрузим до 100 товаров");
+    expect(scope).toHaveTextContent(
+      "Согласование с платёжными и другими сервисами в срок не входит",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Что влияет на цену?" }));
+    const extras = offer.getByText(/Если товаров больше 100, загрузку остальных оценим отдельно/);
+    expect(extras).toHaveAttribute("aria-hidden", "false");
+    expect(extras).toHaveTextContent("Обновление цен из прайсов поставщиков согласуем заранее");
+    expect(extras).toHaveTextContent("Домен и хостинг оплачивает заказчик");
   });
 
   it("switches between the scope and price factors and resets to the scope on selection", () => {
