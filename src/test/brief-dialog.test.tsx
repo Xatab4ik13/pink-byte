@@ -97,6 +97,42 @@ describe("brief dialog", () => {
     expect(screen.getByRole("button", { name: "Интернет-магазин" })).toBeInTheDocument();
   });
 
+  it("keeps the mobile app brief at six steps, preserves materials on return and offers Next for a custom task", async () => {
+    render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset: briefPreset("/uslugi/mobilnoe-prilozhenie") }} />);
+    const button = (name: string) => screen.getByRole("button", { name });
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-app-brief", "auto");
+    fireEvent.click(button("Другое"));
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-app-brief", "step");
+    expect(button("Далее")).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Ваша задача"), { target: { value: "Запись на тренировку" } });
+    fireEvent.click(button("Далее"));
+    fireEvent.change(screen.getByLabelText("О вашем бизнесе"), { target: { value: "Фитнес-клуб" } });
+    fireEvent.click(button("Далее"));
+    expect(screen.getByText("Шаг 3 из 6")).toBeInTheDocument();
+    fireEvent.click(button("Пока есть только идея"));
+    fireEvent.click(button("Готовый дизайн или прототип"));
+    expect(button("Пока есть только идея")).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(button("Пока есть только идея"));
+    expect(button("Готовый дизайн или прототип")).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(button("Действующий сайт или интернет-магазин"));
+    fireEvent.click(button("CRM или другая система учёта"));
+    fireEvent.click(button("Далее"));
+    await pick("Как можно скорее", "Бюджет уже определён?");
+    await pick("Нужна ваша оценка", "Обсудим вашу задачу.");
+    expect(screen.getByText("Шаг 6 из 6")).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).not.toHaveAttribute("data-app-brief");
+    for (let i = 0; i < 3; i++) fireEvent.click(button("Назад"));
+    expect(button("CRM или другая система учёта")).toHaveAttribute("aria-pressed", "true");
+    expect(button("Действующий сайт или интернет-магазин")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(button("Назад"));
+    expect(screen.getByLabelText("О вашем бизнесе")).toHaveValue("Фитнес-клуб");
+    fireEvent.click(button("Назад"));
+    expect(screen.getByLabelText("Ваша задача")).toHaveValue("Запись на тренировку");
+    expect(goals("brief_start")).toBe(1);
+    expect(goals("brief_contacts")).toBe(1);
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it("opens the web application scenario without counting it as a start and names its final button", async () => {
     render(<BriefDialog open onOpenChange={noop} visit={{ id: 1, preset: briefPreset("/uslugi/veb-prilozheniya") }} />);
     expect(screen.getByText("Вы выбрали веб-приложение")).toBeInTheDocument();

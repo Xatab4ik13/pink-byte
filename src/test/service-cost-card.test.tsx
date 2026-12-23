@@ -37,7 +37,7 @@ describe("landing page headings", () => {
 });
 
 describe("service cost card on narrow phones", () => {
-  const cards = pages.filter((item) => item.code.includes("Сколько стоит разработка"));
+  const cards = pages.filter((item) => item.code.includes("pb-cost-title"));
   // Самая длинная цена («От 40 000 ₽») занимает 6,17 высоты шрифта; берём с запасом.
   const PRICE_EMS = 6.2;
   const rule = /\.pb-cost-price \{ font-size: clamp\(([\d.]+)rem, calc\(([\d.]+)vw - ([\d.]+)px\), ([\d.]+)rem\); \}/.exec(css);

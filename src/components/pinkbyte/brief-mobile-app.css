@@ -1,0 +1,45 @@
+/* The first preset task advances on tap. Keep the footer when «Другое» needs a typed answer. */
+@media (max-width: 640px) and (max-height: 740px) {
+  .pb-quiz-dialog[data-app-brief="auto"] .pb-quiz-actions,
+  .pb-quiz-dialog[data-app-brief="auto"] .pb-brief-robot,
+  .pb-quiz-dialog[data-app-brief] .pb-quiz-actions button:disabled[type="button"] {
+    display: none;
+  }
+
+  .pb-quiz-dialog[data-app-brief] .pb-quiz-content {
+    padding-block: 12px;
+  }
+  .pb-quiz-dialog[data-app-brief] .pb-brief-choice {
+    margin-bottom: 10px;
+  }
+  .pb-quiz-dialog[data-app-brief] .pb-quiz-content h3 {
+    font-size: 22px;
+  }
+  .pb-quiz-dialog[data-app-brief] .pb-quiz-content > p {
+    margin-block: 6px 12px;
+    font-size: 13px;
+  }
+  .pb-quiz-dialog[data-app-brief] .pb-quiz-option {
+    min-height: 48px;
+    padding-block: 8px;
+  }
+  .pb-quiz-dialog[data-app-brief] .pb-quiz-actions {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pb-quiz-dialog[data-app-brief] .pb-quiz-actions button {
+    width: auto;
+  }
+  .pb-quiz-dialog[data-app-brief] .pb-quiz-actions button[type="submit"] {
+    margin-left: auto;
+  }
+
+  .pb-quiz-dialog[data-app-brief]:not([data-keyboard]) .pb-brief-robot {
+    width: 56px;
+  }
+  .pb-quiz-dialog[data-app-brief]:not([data-keyboard]) .pb-quiz-actions {
+    min-height: calc(76px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 12px max(8px, env(safe-area-inset-bottom, 0px)) 72px !important;
+  }
+}

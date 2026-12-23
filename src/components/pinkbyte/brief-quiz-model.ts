@@ -15,13 +15,29 @@ export const ADS_PRODUCT = "Контекстная реклама";
 export const LANDING_PRODUCT = "Лендинг";
 /** Service that runs in the browser; kept apart from the mobile app and CRM, preset on its own page. */
 export const WEBAPP_PRODUCT = "Веб-приложение";
-const PRODUCTS = [LANDING_PRODUCT, "Сайт", "Интернет-магазин", WEBAPP_PRODUCT, "Приложение", "CRM", ADS_PRODUCT, "Пока не знаю"];
+export const MOBILE_APP_PRODUCT = "Приложение";
+const PRODUCTS = [LANDING_PRODUCT, "Сайт", "Интернет-магазин", WEBAPP_PRODUCT, MOBILE_APP_PRODUCT, "CRM", ADS_PRODUCT, "Пока не знаю"];
 const MATERIALS = ["Действующий сайт", "Логотип и стиль", "Тексты и фото", "ТЗ", "Начинаем с нуля"];
 const LANDING_MATERIALS = ["Логотип и фирменный стиль", "Тексты", "Фотографии и видео", "Готовый дизайн", "Примеры понравившихся сайтов", "Начинаем с нуля"];
 const WEBAPP_MATERIALS = ["Техническое задание", "Готовый дизайн", "Прототип", "Описание процессов", "Примеры похожих сервисов", "Пока есть только идея"];
+const MOBILE_APP_MATERIALS = [
+  "Пока есть только идея",
+  "Описание функций или техническое задание",
+  "Готовый дизайн или прототип",
+  "Действующий сайт или интернет-магазин",
+  "CRM или другая система учёта",
+  "Приложение, которое нужно доработать",
+];
 /** Options that cannot be combined with the others in the materials question. */
 const NOTHING_YET = ["Начинаем с нуля", "Пока есть только идея"];
 const ADS_MATERIALS = ["Действующий сайт", "Рекламный кабинет", "Яндекс Метрика", "Начинаем с нуля"];
+
+const PRODUCT_MATERIALS: Record<string, string[]> = {
+  [LANDING_PRODUCT]: LANDING_MATERIALS,
+  [WEBAPP_PRODUCT]: WEBAPP_MATERIALS,
+  [MOBILE_APP_PRODUCT]: MOBILE_APP_MATERIALS,
+  [ADS_PRODUCT]: ADS_MATERIALS,
+};
 
 /** submit: text of the final button when the page asks for its own. */
 export type BriefPreset = { product: string; label: string; submit?: string };
@@ -32,7 +48,7 @@ const PRESETS: Record<string, BriefPreset> = {
   "/uslugi/internet-magazin": { product: "Интернет-магазин", label: "интернет-магазин" },
   "/uslugi/veb-prilozheniya": { product: WEBAPP_PRODUCT, label: "веб-приложение", submit: "Получить расчёт веб-приложения" },
   "/uslugi/crm-sistema": { product: "CRM", label: "CRM-систему" },
-  "/uslugi/mobilnoe-prilozhenie": { product: "Приложение", label: "мобильное приложение" },
+  "/uslugi/mobilnoe-prilozhenie": { product: MOBILE_APP_PRODUCT, label: "мобильное приложение" },
   "/uslugi/kontekstnaya-reklama": { product: ADS_PRODUCT, label: "контекстную рекламу" },
 };
 
@@ -46,7 +62,7 @@ const TASKS: Record<string, string[]> = {
   [ADS_PRODUCT]: ["Запустить рекламу с нуля", "Улучшить действующую рекламу", "Снизить стоимость обращения", "Другое"],
   Сайт: ["Получать заявки", "Презентовать компанию", "Продавать онлайн", "Другое"],
   "Интернет-магазин": ["Запустить продажи онлайн", "Обновить действующий магазин", "Автоматизировать продажи", "Другое"],
-  Приложение: ["Запустить новый сервис", "Упростить работу клиентов", "Автоматизировать работу команды", "Другое"],
+  [MOBILE_APP_PRODUCT]: ["Запустить новый сервис", "Упростить работу клиентов", "Автоматизировать работу команды", "Другое"],
   CRM: ["Управлять клиентами и сделками", "Автоматизировать процессы", "Объединить данные и сервисы", "Другое"],
 };
 
@@ -56,7 +72,7 @@ export function getQuizQuestions(answers: QuizAnswer[]): QuizQuestion[] {
     { title: "Продукт", question: "Что хотите сделать?", hint: "Если пока не определились, поможем выбрать формат.", options: PRODUCTS },
     { title: "Задача", question: "Какая основная задача?", hint: "Выберите то, что важнее всего для вашего проекта.", options: TASKS[product] ?? ["Получать заявки", "Продавать онлайн", "Презентовать компанию", "Автоматизировать работу", "Другое"] },
     { title: "Бизнес", question: "Чем занимается ваш бизнес?", hint: "Достаточно пары слов. Например: продаём мебель или открываем кофейню.", options: [], textOnly: true },
-    { title: "Материалы", question: "Что уже есть?", hint: "Можно выбрать несколько вариантов.", options: product === ADS_PRODUCT ? ADS_MATERIALS : product === LANDING_PRODUCT ? LANDING_MATERIALS : product === WEBAPP_PRODUCT ? WEBAPP_MATERIALS : MATERIALS, multiple: true },
+    { title: "Материалы", question: "Что уже есть?", hint: "Можно выбрать несколько вариантов.", options: PRODUCT_MATERIALS[product] ?? MATERIALS, multiple: true },
     { title: "Сроки", question: "Когда хотите запуститься?", hint: "Это ориентир, точные сроки обсудим после оценки задачи.", options: ["Как можно скорее", "В ближайшие месяцы", "Пока изучаю варианты"] },
     { title: "Бюджет", question: "Бюджет уже определён?", hint: "Если нет, оценим задачу и предложим варианты.", options: ["Да, укажу сумму", "Нужна ваша оценка"] },
   ];

@@ -129,6 +129,27 @@ describe("brief opened from a service page", () => {
     expect(quizProgress(1, true)).toEqual({ current: 1, total: 6 });
     expect(quizProgress(6, true)).toEqual({ current: 6, total: 6 });
   });
+  it("accepts the mobile app materials, keeps only compatible answers and rejects mixed starting states", () => {
+    const answers = updateQuizAnswer(completed(), 0, { selected: ["Приложение"], text: "" });
+    const question = getQuizQuestions(answers)[3]!;
+    expect(question.multiple).toBe(true);
+    expect(question.options).toEqual([
+      "Пока есть только идея", "Описание функций или техническое задание", "Готовый дизайн или прототип",
+      "Действующий сайт или интернет-магазин", "CRM или другая система учёта", "Приложение, которое нужно доработать",
+    ]);
+    expect(answers[3]?.selected).toEqual([]);
+    answers[1] = { selected: ["Запустить новый сервис"], text: "" };
+    answers[3] = { selected: ["Пока есть только идея", "Готовый дизайн или прототип"], text: "" };
+    expect(canAdvanceQuiz(3, answers)).toBe(false);
+    answers[3] = selectQuizOption(answers[3], "Пока есть только идея", true);
+    expect(answers[3].selected).toEqual([]);
+    answers[3] = { selected: ["CRM или другая система учёта", "Готовый дизайн или прототип"], text: "" };
+    expect(isQuizComplete(answers)).toBe(true);
+    expect(createQuizBrief(answers)).toContain("Материалы: CRM или другая система учёта · Готовый дизайн или прототип");
+    const site = updateQuizAnswer(answers, 0, { selected: ["Сайт"], text: "" });
+    expect(site[3]?.selected).toEqual([]);
+    for (const step of [2, 4, 5]) expect(site[step]).toEqual(completed()[step]);
+  });
   it("completes an advertising brief and drops materials other products do not offer", () => {
     let answers = openQuizWith(empty, briefPreset("/uslugi/kontekstnaya-reklama")).answers;
     answers = updateQuizAnswer(answers, 1, { selected: ["Запустить рекламу с нуля"], text: "" });

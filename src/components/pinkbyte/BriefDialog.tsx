@@ -9,7 +9,7 @@ import { Logo } from "./primitives";
 import { BriefContactForm } from "./BriefContactForm";
 import { useBriefViewport } from "./use-brief-viewport";
 import {
-  QUIZ_STEP_COUNT, canAdvanceQuiz, createQuizBrief, getQuizQuestions, isQuizComplete,
+  MOBILE_APP_PRODUCT, QUIZ_STEP_COUNT, canAdvanceQuiz, createQuizBrief, getQuizQuestions, isQuizComplete,
   needsQuizNext, needsQuizText, openQuizWith, quizProgress, selectQuizOption, updateQuizAnswer,
   type BriefPreset, type QuizAnswer, type QuizState,
 } from "./brief-quiz-model";
@@ -17,6 +17,7 @@ import { reachGoal } from "@/lib/metrika";
 import { setUnsavedWork } from "@/lib/chunk-recovery";
 import { pic } from "@/lib/responsive";
 import { BRIEF_ROBOT_SIZES } from "./brief-context";
+import "./brief-mobile-app.css";
 
 type Props = {
   open: boolean;
@@ -57,6 +58,8 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
   const filled = sent ? 1 : (position.current - 1) / position.total;
   const stepLabel = sent ? "Заявка отправлена" : `Шаг ${position.current} из ${position.total}`;
   const firstStep = preset ? 1 : 0;
+  const showNext = question && needsQuizNext(question, step, answer);
+  const mobileAppQuestion = !done && answers[0]?.selected[0] === MOBILE_APP_PRODUCT;
 
   function moveTo(next: number) {
     setQuiz((previous) => ({ ...previous, step: next }));
@@ -88,6 +91,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         ref={dialog}
+        data-app-brief={mobileAppQuestion ? (step === firstStep && !showNext ? "auto" : "step") : undefined}
         className={`pb-brief-dialog pb-quiz-dialog gap-0 overflow-visible border-border bg-background p-0 text-foreground${done ? " pb-brief-complete" : ""}`}
         closeLabel="Закрыть бриф"
         onOpenAutoFocus={(event) => { event.preventDefault(); heading.current?.focus({ preventScroll: true }); }}
@@ -152,7 +156,7 @@ export default function BriefDialog({ open, onOpenChange, visit, onCloseFocus }:
                 </div>
                 <div className="pb-brief-composer pb-quiz-actions flex shrink-0 items-center justify-between gap-3">
                   <Button type="button" variant="ghost" disabled={step <= firstStep} onClick={() => moveTo(step - 1)} className="rounded-full"><ArrowLeft className="size-4" />Назад</Button>
-                  {needsQuizNext(question, step, answer) && <Button type="submit" disabled={!canAdvanceQuiz(step, answers)} className="h-11 rounded-full px-6">{step === QUIZ_STEP_COUNT - 1 ? "К контактам" : "Далее"}<ArrowRight className="size-4" /></Button>}
+                  {showNext && <Button type="submit" disabled={!canAdvanceQuiz(step, answers)} className="h-11 rounded-full px-6">{step === QUIZ_STEP_COUNT - 1 ? "К контактам" : "Далее"}<ArrowRight className="size-4" /></Button>}
                 </div>
               </form>
             ) : null}
