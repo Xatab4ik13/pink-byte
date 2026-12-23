@@ -923,7 +923,8 @@ body:has(dialog[open], [role="dialog"][data-state="open"]) .pb-cookie, html.pb-m
   .pb-hero-actions { margin-top: 1rem; }
 }
 @media (max-width: 1023.98px) and (max-height: 600px) {
-  #top > header > div:first-child { padding-block: .625rem; }
+  /* Keep the header height stable above the app service CTAs during scroll. */
+  #top:not(:has(+ .pb-mobile-service)) > header > div:first-child { padding-block: .625rem; }
   .pb-hero-first { padding-top: 0; }
   .pb-hero-grid { gap: 1rem; }
   .pb-hero-lead { font-size: 1rem; }

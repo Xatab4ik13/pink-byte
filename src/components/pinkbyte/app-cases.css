@@ -33,7 +33,7 @@
   position: relative;
   overflow: hidden;
   margin-inline: auto;
-  height: clamp(22rem, min(63svh, 128vw), 31rem);
+  height: clamp(22rem, 120vw, 31rem);
   border-radius: 1rem;
   box-shadow:
     0 0 0 1px var(--border),
