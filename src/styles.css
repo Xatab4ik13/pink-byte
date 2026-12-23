@@ -656,6 +656,12 @@
 .pb-faq-answer-clip { min-height: 0; overflow: hidden; }
 .pb-faq-answer { padding: 0 46px 24px 0; font-size: 16px; line-height: 1.5; color: var(--muted-foreground); }
 .pb-faq-item .pb-faq-answer { padding-left: 48px; }
+.pb-faq-brief {
+  color: var(--foreground); font-weight: 650; cursor: pointer; min-height: 24px;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.pb-faq-brief:focus-visible { outline-color: var(--foreground); outline-offset: 2px; }
+.pb-faq-brief, .pb-faq-toggle { scroll-margin-top: 88px; }
 .pb-faq-reveal[data-open="true"] .pb-faq-answer { animation: pb-faq-message 760ms cubic-bezier(.34, 1.4, .5, 1) both; }
 @keyframes pb-faq-message {
   0% { opacity: 0; transform: translate3d(-24px, 8px, 0); }
@@ -686,7 +692,11 @@
   .pb-process-steps p { font-size: 16px; padding-right: 10px; }
   .pb-studio-faq { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 56px; padding-bottom: 40px; }
   .pb-faq-art { min-width: 0; padding: 0; }
-  .pb-faq-art .pb-studio-title { font-size: 36px; }
+  /* Leave the floating 56px menu its own lane without shrinking the illustration. */
+  .pb-faq-art .pb-studio-title {
+    padding-inline-end: 3.5rem;
+    font-size: clamp(1.625rem, (100vw - 6rem) / 8.6, 2.25rem);
+  }
   .pb-faq-art img { position: static; width: 100%; max-width: 400px; margin: 8px auto 0; }
   .pb-faq-toggle { font-size: 19px; font-weight: 700; min-height: 64px; line-height: 1.2; }
   .pb-faq-toggle > span:first-child { min-width: 0; }
@@ -694,7 +704,6 @@
 }
 @media (max-width: 374px) {
   .pb-studio-heading .pb-studio-title { font-size: 34px; }
-  .pb-faq-art .pb-studio-title { font-size: 32px; }
 }
 .pb-contact-seat,
 .pb-contact-robot { width: min(300px, 62vw); }
