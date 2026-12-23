@@ -4,7 +4,7 @@ import { Projects } from "@/components/pinkbyte/Projects";
 import { Services } from "@/components/pinkbyte/Services";
 import { Contact, Footer } from "@/components/pinkbyte/Closing";
 import { StudioSections } from "@/components/pinkbyte/StudioSections";
-import { CHANNELS, EMAIL, PHONE_HREF } from "@/components/pinkbyte/company-data";
+import { EMAIL, PHONE_HREF } from "@/components/pinkbyte/company-data";
 import { organizationLd, pageUrl, shareImage, websiteLd } from "@/lib/seo";
 
 const TITLE = "Pink Byte · разработка сайтов и веб-сервисов";
@@ -29,7 +29,14 @@ export const Route = createFileRoute("/")({
       organizationLd({
         email: EMAIL,
         telephone: PHONE_HREF.replace("tel:", ""),
-        sameAs: CHANNELS.filter((channel) => channel.name === "Telegram").map((channel) => channel.href),
+        // Only public profiles of the studio itself, not personal accounts or individual projects.
+        sameAs: [
+          "https://ruward.ru/catalog/pinkbyte-pro/",
+          "https://dprofile.ru/pinkbytepro",
+          "https://vc.ru/id6226363",
+          "https://yandex.ru/profile/223737255574",
+          "https://freelance.ru/studio/id1479",
+        ],
       }),
       websiteLd(),
     ],

@@ -82,6 +82,22 @@ describe("search metadata of public pages", () => {
     for (const url of pages.filter((page) => page.includes("/blog/"))) expect(types(url)).toContain("BlogPosting");
   });
 
+  it("identifies Pink Byte by its five studio profiles on the homepage", () => {
+    const organizations = (headOf(`${SITE_URL}/`).scripts ?? [])
+      .map((script) => JSON.parse(script.children ?? "{}") as { "@type"?: string; sameAs?: string[] })
+      .filter((record) => record["@type"] === "Organization");
+    expect(organizations).toHaveLength(1);
+    const profiles = organizations[0]?.sameAs ?? [];
+    expect(profiles).toHaveLength(5);
+    expect(profiles).toEqual(expect.arrayContaining([
+      "https://ruward.ru/catalog/pinkbyte-pro/",
+      "https://dprofile.ru/pinkbytepro",
+      "https://vc.ru/id6226363",
+      "https://yandex.ru/profile/223737255574",
+      "https://freelance.ru/studio/id1479",
+    ]));
+  });
+
   it("drops campaign parameters and fragments from canonical addresses", () => {
     expect(pageUrl("/uslugi/crm-sistema?utm_source=yandex&yclid=1#top")).toBe("https://pinkbyte.pro/uslugi/crm-sistema");
     expect(pageUrl("/")).toBe("https://pinkbyte.pro/");
