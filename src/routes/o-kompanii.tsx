@@ -3,6 +3,7 @@ import { pageUrl, shareImage, breadcrumbsLd } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/pinkbyte/Hero";
 import { Projects } from "@/components/pinkbyte/Projects";
+import { ClientLetters } from "@/components/pinkbyte/ClientLetters";
 import { Contact, Footer } from "@/components/pinkbyte/Closing";
 import { Reveal, btn } from "@/components/pinkbyte/primitives";
 import team from "@/assets/pinkbyte-about-hero.webp.asset.json";
@@ -207,6 +208,8 @@ function AboutPage() {
       </section>
 
       <Projects title={<>Наш подход<br />виден в работе.</>} text="Показываем интерфейсы и решения, которые разработали для заказчиков." />
+
+      <ClientLetters />
 
       <section className="container-pb pt-16 md:pt-24" aria-labelledby="handoff-title">
         <div className="grid items-center gap-6 overflow-hidden rounded-3xl bg-muted p-6 md:grid-cols-[0.9fr_1.2fr] md:p-12">

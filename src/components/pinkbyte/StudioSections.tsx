@@ -7,6 +7,7 @@ import questions from "@/assets/studio-questions.webp.asset.json";
 import { pic } from "@/lib/responsive";
 import { useOpenBrief } from "./brief-context";
 import { HomePricing } from "./HomePricing";
+import { ClientLetters } from "./ClientLetters";
 
 const STEPS = [
   { title: "Задача", text: "Определяем цели и сценарии" },
@@ -124,6 +125,7 @@ export function StudioSections({ winter = false }: { winter?: boolean }) {
       </section>
 
       <HomePricing />
+      <ClientLetters />
 
       <section aria-labelledby="questions-title" className="container-pb pb-studio-faq">
         <div className="pb-faq-art">
