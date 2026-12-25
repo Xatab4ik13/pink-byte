@@ -65,4 +65,7 @@ export const SHARE_IMAGES: Record<string, string> = {
   "/blog": og29.url,
   "/uslugi/lending": og30.url,
   "/uslugi/veb-prilozheniya": og31.url,
+  "/blog/stoimost-veb-prilozheniya": "/og/blog-studio-booking-4c295b1e68a7.jpg",
+  "/blog/gotovaya-crm-ili-razrabotka-na-zakaz": "/og/blog-crm-choice-5d59b944db3d.jpg",
+  "/blog/mobilnoe-prilozhenie-internet-magazina": "/og/blog-repeat-orders-2aff76894a8c.jpg",
 };

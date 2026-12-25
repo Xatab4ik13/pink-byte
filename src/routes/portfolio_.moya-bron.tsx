@@ -17,9 +17,9 @@ import m1 from "@/assets/bron-mobile-1.webp.asset.json";
 import m2 from "@/assets/bron-mobile-2.webp.asset.json";
 import { pic, SIZES } from "@/lib/responsive";
 
-const TITLE = "Моя Бронь: приложение и сайт бронирования отелей · кейс Pink Byte";
+const TITLE = "Веб-приложение «Моя Бронь» для бронирования отелей | Pink Byte";
 const DESC =
-  "Как мы сделали сервис бронирования отелей «Моя Бронь»: поиск и фильтры, карточки отелей, приложение для iOS и Android, мини-приложение в Telegram и мобильную версию.";
+  "Как мы сделали поиск и бронирование отелей в браузере. Показываем, где сравнить цены, проверить условия отмены и выбрать номер с двумя кроватями.";
 
 export const Route = createFileRoute("/portfolio_/moya-bron")({
   head: () => ({
@@ -72,7 +72,7 @@ function MoyaBronCase() {
         <header className="container-pb pt-8 md:pt-10">
           <Link to="/portfolio" preload="intent" className="pb-tap text-sm font-semibold text-muted-foreground underline underline-offset-4">Все проекты</Link>
           <h1 className="pb-service-title mt-4 font-display font-extrabold">Моя Бронь</h1>
-          <p className="mt-4 max-w-3xl text-2xl font-semibold leading-tight md:text-4xl">Сервис бронирования отелей по всей России: поиск с фильтрами на сайте, приложения для iOS и Android и мини-приложение в Telegram.</p>
+          <p className="mt-4 max-w-3xl text-2xl font-semibold leading-tight md:text-4xl">Мы разработали сервис бронирования отелей по России. Покажем, как выбрать номер на двоих, если в командировку едут коллеги.</p>
           <dl className="mt-8 grid gap-4 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4">
             {FACTS.map((f) => <div key={f.k}><dt className="text-sm text-muted-foreground">{f.k}</dt><dd className="mt-1 font-semibold">{f.v}</dd></div>)}
           </dl>
@@ -82,8 +82,8 @@ function MoyaBronCase() {
         <section className="container-pb mt-16 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
           <h2 className="font-display text-3xl font-extrabold md:text-5xl">Задача</h2>
           <div className="space-y-4 text-lg leading-relaxed text-muted-foreground">
-            <p>«Моя Бронь» это агрегатор размещения по России: отели, гостиницы, апартаменты, хостелы, санатории, базы отдыха и глэмпинги. Пользователь приходит с коротким вопросом: где ночевать в конкретные даты и сколько это стоит.</p>
-            <p>Значит, сервис должен отвечать на него за секунды: поиск по городу и датам, честные карточки с ценой и рейтингом, понятные фильтры и оплата российской картой или через СБП. Всё это нужно было собрать воедино на сайте и в приложении, чтобы человек начинал бронирование с любого экрана. Сайт сделали как <Link to="/uslugi/veb-prilozheniya" preload="intent" className="font-semibold text-foreground underline underline-offset-4">веб-приложение на заказ</Link>: поиск, фильтры и бронирование работают прямо в браузере.</p>
+            <p>Двое коллег едут в Москву на конференцию. Им нужен один номер с двумя отдельными кроватями. Даты ещё могут измениться, так что пригодится бесплатная отмена.</p>
+            <p>Мы сделали <Link to="/uslugi/veb-prilozheniya" preload="intent" className="font-semibold text-foreground underline underline-offset-4">веб-приложение для бронирования</Link>, в котором можно сравнить отели, выбрать номер и оплатить его прямо в браузере. У «Моей Брони» также есть приложения для iOS и Android и мини-приложение в Telegram.</p>
           </div>
         </section>
 
@@ -99,12 +99,12 @@ function MoyaBronCase() {
           Дальше идут готовые подборки: «Отели в России» с городами от Москвы и Санкт-Петербурга до Казани, Калининграда и Иркутска, и «Отдых на море» с Сочи, Севастополем, Анапой, Геленджиком и Ялтой. Человек, который ещё не выбрал место, попадает в нужную выдачу в один клик, а ссылка «Все города» ведёт в полный каталог.
         </Block>
 
-        <Block src={listing.url} alt="Страница выдачи «Отели в Москве» с фильтрами слева и карточками отелей с рейтингом и ценой" title="Выдача без сюрпризов">
-          В выдаче видно сразу: название, звёздность, оценку гостей, расстояние до центра, набор удобств и цену за ночь с числом гостей. Если номер по этой цене почти разобрали, карточка предупреждает об этом заранее. Ссылка «Все варианты» открывает все доступные номера отеля, чтобы не пришлось сравнивать вручную.
+        <Block src={listing.url} alt="Страница выдачи «Отели в Москве» с фильтрами слева и карточками отелей с рейтингом и ценой" title="Двое гостей, одна кровать">
+          В первой карточке на макете цена указана за двоих. Кровать одна. Мы поместили описание номера рядом с ценой, чтобы такие детали были видны ещё в списке отелей. Если сама гостиница подходит, по кнопке «Все варианты» можно посмотреть остальные номера.
         </Block>
 
-        <Block src={filters.url} alt="Фильтры выдачи: тип размещения, удобства отеля и номера, питание и условия отмены, плюс описание района" title="Фильтры и тексты для поиска">
-          Слева работают фильтры по типу размещения, удобствам отеля и номера, питанию и условиям отмены, сверху сортировка, диапазон цены, оценка гостей и звёздность. Под выдачей размечены текстовые блоки про конкретные районы города, поэтому человек понимает, чем отель в центре у Кремля отличается от варианта у вокзала, и поисковик видит эти описания.
+        <Block src={filters.url} alt="Фильтры выдачи: тип размещения, удобства отеля и номера, питание и условия отмены, плюс описание района" title="Что входит в цену номера">
+          В отеле «Балчуг Кемпински Москва» нашёлся номер с двумя односпальными кроватями. Питание в цену не входит. Если коллегам важно, чтобы завтрак уже входил в стоимость номера, они могут отметить «Завтрак» в фильтрах слева. Чуть ниже есть и «Бесплатная отмена» на случай, если конференцию перенесут.
         </Block>
 
         <section className="container-pb mt-16">
@@ -117,8 +117,8 @@ function MoyaBronCase() {
 
         <section className="container-pb mt-16 grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
           <div>
-            <h2 className="font-display text-3xl font-extrabold md:text-5xl">Удобно с телефона</h2>
-            <p className="mt-6 text-lg leading-relaxed text-muted-foreground">В мобильной версии поиск превращается в вертикальную карточку: город, даты и гости идут друг под другом, кнопка «Найти» всегда под рукой. В выдаче фильтры собраны в чипсы: сортировка, цена за ночь, звёзды и оценка гостей.</p>
+            <h2 className="font-display text-3xl font-extrabold md:text-5xl">Поиск с телефона</h2>
+            <p className="mt-6 text-lg leading-relaxed text-muted-foreground">На компьютере фильтры занимают целую колонку. На телефоне мы вынесли над списком отелей сортировку и фильтры по цене, звёздам и оценке гостей. Рядом с ценой за ночь оставили подпись «2 гостя». Сразу понятно, что сумма уже за двоих.</p>
             <h2 className="mt-12 font-display text-3xl font-extrabold md:text-5xl">Дальше по сценарию</h2>
             <p className="mt-6 text-lg leading-relaxed text-muted-foreground">Для тех, кто не хочет ничего устанавливать, есть мини-приложение в Telegram. А в подвале сайта остаются ссылки «Подключить отель», «Все города России», блог и служба поддержки, кнопки магазинов приложений и переключатель светлой или тёмной темы.</p>
           </div>
@@ -130,11 +130,11 @@ function MoyaBronCase() {
 
         <section className="container-pb mt-16 flex flex-col items-start gap-6 border-t border-border pt-10 md:flex-row md:items-center md:justify-between">
           <div className="max-w-2xl">
-            <p className="text-2xl font-semibold leading-tight">Нужно приложение для бронирования или услуг?</p>
-            <p className="mt-3 text-base text-muted-foreground">Состав работ, сроки и стоимость: <Link to="/uslugi/mobilnoe-prilozhenie" preload="intent" className="pb-tap font-semibold text-foreground underline underline-offset-4">разработка мобильных приложений</Link>.</p>
+            <p className="text-2xl font-semibold leading-tight">Что будут бронировать ваши клиенты?</p>
+            <p className="mt-3 text-base text-muted-foreground">Расскажите, что клиент выбирает сам и в какой момент вы готовы подтвердить бронь. Предложим, как организовать запись в браузере. Если планируете <Link to="/uslugi/mobilnoe-prilozhenie" preload="intent" className="pb-tap font-semibold text-foreground underline underline-offset-4">мобильное приложение</Link>, обсудим и его.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Button onClick={openBrief} className={`${btn.lime} h-auto px-10 py-4`}>Получить расчёт приложения</Button>
+            <Button onClick={(event) => openBrief(event, "/uslugi/veb-prilozheniya")} className={`${btn.lime} h-auto px-10 py-4`}>Обсудить веб-приложение</Button>
             <Button asChild variant="outline" className="h-auto rounded-full px-8 py-4 font-semibold">
               <a href="https://moyabron.ru/" target="_blank" rel="noreferrer">Смотреть сайт</a>
             </Button>

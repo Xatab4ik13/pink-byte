@@ -26,8 +26,8 @@ function headOf(url: string): Head {
 }
 
 describe("search metadata of public pages", () => {
-  it("lists thirty-one public pages and no private ones in the sitemap", () => {
-    expect(pages).toHaveLength(32);
+  it("lists all public pages and no private ones in the sitemap", () => {
+    expect(pages).toHaveLength(35);
     expect(new Set(pages).size).toBe(pages.length);
     for (const url of pages) {
       expect(url.startsWith(`${SITE_URL}/`)).toBe(true);
@@ -50,7 +50,7 @@ describe("search metadata of public pages", () => {
     }
   });
 
-  it("serves thirty-one share images that differ by content, each a 1200x630 JPEG", () => {
+  it("serves share images that differ by content, each a 1200x630 JPEG", () => {
     const hashes = new Set<string>();
     for (const url of pages) {
       const meta = headOf(url).meta ?? [];
@@ -63,7 +63,14 @@ describe("search metadata of public pages", () => {
       expect([bytes.readUInt16BE(frame + 7), bytes.readUInt16BE(frame + 5)]).toEqual([1200, 630]);
       hashes.add(createHash("sha256").update(bytes).digest("hex"));
     }
-    expect(hashes.size).toBe(32);
+    expect(hashes.size).toBe(pages.length);
+  });
+
+  it.each(pages.filter((page) => page.includes("/blog/")))("uses the publication date and social image for %s", (page) => {
+    const head = headOf(page);
+    const data = head.scripts?.map((script) => JSON.parse(script.children ?? "{}")).find((schema) => schema["@type"] === "BlogPosting");
+    expect(data.image).toBe(head.meta?.find((tag) => tag["property"] === "og:image")?.["content"]);
+    expect(data.datePublished).toMatch(/^\d{4}-\d{2}-\d{2}/);
   });
 
   it("gives every page a unique title and description", () => {

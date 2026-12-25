@@ -14,9 +14,9 @@ import mHome from "@/assets/chinar-mobile-home.webp.asset.json";
 import mSchedule from "@/assets/chinar-mobile-schedule.webp.asset.json";
 import { pic, SIZES } from "@/lib/responsive";
 
-const TITLE = "CHINAR: сайт центра китайского языка · кейс Pink Byte";
+const TITLE = "Сайт центра китайского языка CHINAR с расписанием | Pink Byte";
 const DESC =
-  "Как мы сделали сайт центра китайского языка CHINAR: расписание групповых занятий с записью, карточки преподавателей, тарифы HSK и мобильная версия.";
+  "Как мы сделали сайт CHINAR. Здесь можно сравнить курсы китайского языка, записаться на занятия и найти расписание по преподавателю или номеру группы.";
 
 export const Route = createFileRoute("/portfolio_/chinar")({
   head: () => ({
@@ -59,7 +59,7 @@ function ChinarCase() {
         <header className="container-pb pt-8 md:pt-10">
           <Link to="/portfolio" preload="intent" className="pb-tap text-sm font-semibold text-muted-foreground underline underline-offset-4">Все проекты</Link>
           <h1 className="pb-service-title mt-4 font-display font-extrabold">CHINAR</h1>
-          <p className="mt-4 max-w-3xl text-2xl font-semibold leading-tight md:text-4xl">Сайт центра китайского языка, на котором можно выбрать преподавателя и записаться на занятие за пару минут.</p>
+          <p className="mt-4 max-w-3xl text-2xl font-semibold leading-tight md:text-4xl">Сайт центра китайского языка для тех, кто выбирает первый курс, и тех, кто просто хочет проверить, во сколько сегодня урок.</p>
           <dl className="mt-8 grid gap-4 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4">
             {FACTS.map((f) => <div key={f.k}><dt className="text-sm text-muted-foreground">{f.k}</dt><dd className="mt-1 font-semibold">{f.v}</dd></div>)}
           </dl>
@@ -69,8 +69,8 @@ function ChinarCase() {
         <section className="container-pb mt-16 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
           <h2 className="font-display text-3xl font-extrabold md:text-5xl">Задача</h2>
           <div className="space-y-4 text-lg leading-relaxed text-muted-foreground">
-            <p>CHINAR учит китайскому русскоязычных студентов: групповые курсы по уровням HSK, индивидуальные занятия, подготовка к экзаменам и поступлению. Ученику, который выбирает курс, важно сразу понять, когда ближайшая группа и кто её ведёт.</p>
-            <p>Центру был нужен сайт, который сам отвечает на эти вопросы: какие есть курсы и сколько они стоят, кто преподаёт и когда можно прийти. И при этом выглядит живо, без привычной для языковых школ скуки.</p>
+            <p>Школе нужен был свой канал продаж. Мы собрали на сайте программы, цены и карточки преподавателей, а в шапку вынесли кнопку «Записаться».</p>
+            <p>Там же разместили ссылку «Расписание». Ученик, который уже ходит на занятия, открывает календарь и находит свою группу по номеру.</p>
           </div>
         </section>
 
@@ -85,23 +85,26 @@ function ChinarCase() {
         <section className="container-pb mt-16">
           <Reveal><Shot src={schedule.url} w={1440} h={900} alt="Расписание групповых занятий CHINAR по дням с поиском по номеру группы и выбором преподавателя" /></Reveal>
           <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
-            <h2 className="font-display text-3xl font-extrabold md:text-5xl">Расписание на любую неделю</h2>
-            <p className="text-lg leading-relaxed text-muted-foreground">Главная часть сайта: живой календарь групповых занятий. Дни листаются стрелками, у каждого занятия видно время, уровень HSK, длительность и преподавателя. Расписание можно смотреть целиком или по конкретному педагогу, а нужную группу найти по номеру. Из карточки преподавателя тоже ведёт кнопка в его расписание.</p>
+            <h2 className="font-display text-3xl font-extrabold md:text-5xl">Когда ведёт занятия этот преподаватель?</h2>
+            <p className="text-lg leading-relaxed text-muted-foreground">Если вы можете заниматься только после работы, из карточки преподавателя сразу переходите в его расписание. Там видно, ведёт ли он вечерние группы вашего уровня. Если время не подходит, в общем расписании можно посмотреть, кто ещё ведёт занятия по вечерам.</p>
           </div>
         </section>
 
         <section className="container-pb mt-16">
           <Reveal><Shot src={prices.url} w={1440} h={780} alt="Тарифы CHINAR: HSK1 за 3 месяца, HSK2 за 4 месяца и индивидуальный китайский онлайн" /></Reveal>
           <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.4fr]">
-            <h2 className="font-display text-3xl font-extrabold md:text-5xl">Понятные тарифы</h2>
-            <p className="text-lg leading-relaxed text-muted-foreground">Курсы описаны так, чтобы сразу было ясно, за что платишь: сколько занятий, в каком составе группы, есть ли пробные экзамены и куратор. HSK1 за 3 месяца, HSK2 за 4 месяца и индивидуальные занятия стоят рядом, цена указана в каждой карточке, кнопка выбора тарифа тут же.</p>
+            <h2 className="font-display text-3xl font-extrabold md:text-5xl">Что входит в стоимость курса</h2>
+            <div className="space-y-4 text-lg leading-relaxed text-muted-foreground">
+              <p>Курс HSK 1 включает 12 занятий за три месяца. На курсе HSK 2 ученики за четыре месяца проходят 16 уроков. В обеих группах занятие длится полтора часа.</p>
+              <p>Мы поставили групповые курсы и индивидуальные занятия рядом. Цену, размер группы и условия обучения можно сравнить на одной странице и тут же выбрать тариф.</p>
+            </div>
           </div>
         </section>
 
         <section className="container-pb mt-16 grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
           <div>
-            <h2 className="font-display text-3xl font-extrabold md:text-5xl">Удобно с телефона</h2>
-            <p className="mt-6 text-lg leading-relaxed text-muted-foreground">Расписание часто смотрят с телефона, поэтому мобильную версию продумывали отдельно. Дни расписания листаются пальцем, переключение между общим расписанием и преподавателями крупное, меню прячется под одну кнопку.</p>
+            <h2 className="font-display text-3xl font-extrabold md:text-5xl">Свою группу проще найти по номеру</h2>
+            <p className="mt-6 text-lg leading-relaxed text-muted-foreground">На телефоне мы поставили поиск по номеру группы над календарём. Сегодняшний день выделили красным. Если нужно свериться с планами на следующую неделю, даты можно листать пальцем.</p>
             <h2 className="mt-12 font-display text-3xl font-extrabold md:text-5xl">Преподаватели и отзывы</h2>
             <p className="mt-6 text-lg leading-relaxed text-muted-foreground">Каждый педагог представлен отдельной карточкой: уровень языка, специализация, где учился, и пара слов от себя. Ниже собраны истории учеников. Ещё до записи понятно, к кому идёшь и чего ждать от занятий.</p>
           </div>
@@ -117,11 +120,11 @@ function ChinarCase() {
 
         <section className="container-pb mt-16 flex flex-col items-start gap-6 border-t border-border pt-10 md:flex-row md:items-center md:justify-between">
           <div className="max-w-2xl">
-            <p className="text-2xl font-semibold leading-tight">Нужен сайт для вашей школы или студии?</p>
-            <p className="mt-3 text-base text-muted-foreground">Состав работ, сроки и стоимость: <Link to="/uslugi/korporativny-sait" preload="intent" className="pb-tap font-semibold text-foreground underline underline-offset-4">разработка корпоративных сайтов</Link>. Для расписания и записи на занятия можно сделать отдельное <Link to="/uslugi/veb-prilozheniya" preload="intent" className="font-semibold text-foreground underline underline-offset-4">веб-приложение</Link>.</p>
+            <p className="text-2xl font-semibold leading-tight">Нужен сайт для вашей школы?</p>
+            <p className="mt-3 text-base text-muted-foreground">Покажите программу курса и расписание одной группы. Предложим, как связать их с записью на <Link to="/uslugi/korporativny-sait" preload="intent" className="pb-tap font-semibold text-foreground underline underline-offset-4">сайте школы</Link>. Если в планах личный кабинет, где ученики смогут сами переносить занятия, отдельно обсудим <Link to="/uslugi/veb-prilozheniya" preload="intent" className="font-semibold text-foreground underline underline-offset-4">веб-приложение</Link>.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Button onClick={openBrief} className={`${btn.lime} h-auto px-10 py-4`}>Получить расчёт сайта</Button>
+            <Button onClick={(event) => openBrief(event, "/uslugi/korporativny-sait")} className={`${btn.lime} h-auto px-10 py-4`}>Получить расчёт сайта</Button>
             <Button asChild variant="outline" className="h-auto rounded-full px-8 py-4 font-semibold">
               <a href="https://onlinechinar.ru/" target="_blank" rel="noreferrer">Смотреть сайт</a>
             </Button>
