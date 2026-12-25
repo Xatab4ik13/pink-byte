@@ -8,31 +8,54 @@ import crmRollout from "@/assets/blog-crm-rollout.webp";
 import appMvp from "@/assets/blog-app-mvp.webp";
 import appPlatform from "@/assets/blog-app-platform.webp";
 import appOrSite from "@/assets/blog-app-or-site.webp";
+import { DECEMBER_POSTS } from "./blog-posts-december-2026";
 
 export const BLOG_CATEGORIES = ["Все статьи", "Интернет-магазины", "Сайты", "CRM", "Приложения"] as const;
 export type BlogCategory = Exclude<(typeof BLOG_CATEGORIES)[number], "Все статьи">;
-export type BlogService = "/uslugi/internet-magazin" | "/uslugi/korporativny-sait" | "/uslugi/crm-sistema" | "/uslugi/mobilnoe-prilozhenie";
+export type BlogService = "/uslugi/internet-magazin" | "/uslugi/korporativny-sait" | "/uslugi/crm-sistema" | "/uslugi/mobilnoe-prilozhenie" | "/uslugi/veb-prilozheniya";
+export type BlogLink = BlogService | "/uslugi/lending" | "/portfolio/moya-bron" | "/portfolio/aquarius";
+export type BlogParagraph = string | (
+  | string
+  | { strong: string }
+  | { text: string; to: BlogLink }
+  | { text: string; slug: string }
+)[];
+export interface BlogTable {
+  headers: string[];
+  rows: string[][];
+  /** Number of paragraphs preceding the table. Omit for a table at the end of the section. */
+  afterParagraph?: number;
+}
+export type BlogBlock =
+  | { paragraph: BlogParagraph }
+  | { quote: BlogParagraph[] }
+  | { table: BlogTable }
+  | { bullets: string[] };
 export interface BlogSection {
   id: string;
   title: string;
-  paragraphs: string[];
-  /** First occurrence of text in the section's paragraphs becomes a link; paragraphs stay plain for search. */
-  link?: { text: string; to: "/uslugi/veb-prilozheniya" | "/uslugi/lending" };
+  paragraphs: BlogParagraph[];
+  /** Earlier articles mark a link by its first occurrence in plain text. */
+  link?: { text: string; to: BlogLink };
   bullets?: string[];
-  table?: { headers: string[]; rows: string[][] };
+  table?: BlogTable;
+  quote?: { lines: BlogParagraph[]; afterParagraph: number };
 }
 export interface BlogPost {
   slug: string;
   title: string;
+  seoTitle?: string;
   description: string;
   category: BlogCategory;
   cover: string;
   coverAlt: string;
+  /** Preserve the top and bottom of a tall subject on wide article pages. */
+  coverFormat?: "16:9";
   publishedAt: string;
   service: BlogService;
   serviceLabel: string;
-  takeaway: string;
-  intro: string[];
+  takeaway?: string;
+  intro: BlogParagraph[];
   sections: BlogSection[];
   sources?: { label: string; url: string }[];
 }
@@ -41,6 +64,7 @@ export interface BlogPost {
 const date = "2026-10-30";
 
 export const BLOG_POSTS: BlogPost[] = [
+  ...DECEMBER_POSTS,
   {
     slug: "struktura-internet-magazina", title: "Структура интернет-магазина: каталог, фильтры и путь к заказу",
     description: "Как спроектировать категории, фильтры, карточки товаров и оформление заказа. Пример структуры каталога и проверки перед разработкой магазина.",
@@ -210,8 +234,41 @@ export function relatedPosts(post: BlogPost) {
     .sort((a, b) => Number(b.category === post.category) - Number(a.category === post.category)).slice(0, 3);
 }
 
+export function sectionBlocks({ paragraphs, link, bullets, table, quote }: BlogSection): BlogBlock[] {
+  const blocks: BlogBlock[] = [];
+  for (const [index, paragraph] of paragraphs.entries()) {
+    const at = link && typeof paragraph === "string" ? paragraph.indexOf(link.text) : -1;
+    if (link && typeof paragraph === "string" && at >= 0) {
+      blocks.push({ paragraph: [paragraph.slice(0, at), link, paragraph.slice(at + link.text.length)] });
+      link = undefined;
+    } else {
+      blocks.push({ paragraph });
+    }
+    if (table?.afterParagraph === index + 1) blocks.push({ table });
+    if (quote?.afterParagraph === index + 1) blocks.push({ quote: quote.lines });
+  }
+  if (bullets) blocks.push({ bullets });
+  if (table && table.afterParagraph === undefined) blocks.push({ table });
+  return blocks;
+}
+
+function paragraphText(paragraph: BlogParagraph) {
+  if (typeof paragraph === "string") return paragraph;
+  return paragraph.map((part) => typeof part === "string" ? part : "strong" in part ? part.strong : part.text).join("");
+}
+
 export function readingMinutes(post: BlogPost) {
-  const text = [...post.intro, ...post.sections.flatMap((section) => [section.title, ...section.paragraphs, ...(section.bullets ?? [])])].join(" ");
+  const text = [
+    ...post.intro.map(paragraphText),
+    ...post.sections.flatMap((section) => [
+      section.title,
+      ...section.paragraphs.map(paragraphText),
+      ...(section.bullets ?? []),
+      ...(section.table?.headers ?? []),
+      ...(section.table?.rows.flat() ?? []),
+      ...(section.quote?.lines.map(paragraphText) ?? []),
+    ]),
+  ].join(" ");
   return Math.max(1, Math.ceil(text.split(/\s+/).length / 160));
 }
 
